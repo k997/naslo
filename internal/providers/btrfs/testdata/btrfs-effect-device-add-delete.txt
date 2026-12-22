@@ -1,0 +1,52 @@
+===== BTRFS MOUNT + DEVICE ADD/DELETE (修改词形: device add <m> <path>; device delete <m> <path>) =====
+
+--- RUN: mount -o degraded /dev/disk/by-uuid/4e29c7d9-5596-499b-87bf-96d058ffae28 /mnt/pinbtrfs
+mount: /mnt/pinbtrfs: special device /dev/disk/by-uuid/4e29c7d9-5596-499b-87bf-96d058ffae28 does not exist.
+       dmesg(1) may have more information after failed mount system call.
+RC=32
+
+--- RUN: mount /dev/loop0 /mnt/pinbtrfs
+RC=0
+
+--- RUN: btrfs device add /dev/loop2 /mnt/pinbtrfs
+Performing full device TRIM /dev/loop2 (512.00MiB) ...
+RC=0
+
+--- RUN: btrfs filesystem show --raw
+Label: none  uuid: 9c8210e7-993f-422d-a62f-ec81e4dc7437
+	Total devices 1 FS bytes used 66629611520
+	devid    1 size 128849018880 used 107449679872 path /dev/sda2
+
+Label: none  uuid: 4e29c7d9-5596-499b-87bf-96d058ffae28
+	Total devices 3 FS bytes used 163840
+	devid    1 size 536870912 used 129171456 path /dev/loop0
+	devid    2 size 536870912 used 129171456 path /dev/loop1
+	devid    3 size 536870912 used 0 path /dev/loop2
+
+Label: none  uuid: 4639f3f1-e22f-4d79-b9ab-9c8e990f45d1
+	Total devices 1 FS bytes used 234410975232
+	devid    1 size 383003918336 used 321124302848 path /dev/sda3
+RC=0
+
+--- RUN: cat /mnt/pinbtrfs/evidence.txt
+naslo-btrfs-evidence
+RC=0
+
+--- RUN: btrfs device delete /dev/loop2 /mnt/pinbtrfs
+RC=0
+
+--- RUN: btrfs filesystem show --raw
+Label: none  uuid: 9c8210e7-993f-422d-a62f-ec81e4dc7437
+	Total devices 1 FS bytes used 66629611520
+	devid    1 size 128849018880 used 107449679872 path /dev/sda2
+
+Label: none  uuid: 4e29c7d9-5596-499b-87bf-96d058ffae28
+	Total devices 2 FS bytes used 163840
+	devid    1 size 536870912 used 129171456 path /dev/loop0
+	devid    2 size 536870912 used 129171456 path /dev/loop1
+
+Label: none  uuid: 4639f3f1-e22f-4d79-b9ab-9c8e990f45d1
+	Total devices 1 FS bytes used 234410975232
+	devid    1 size 383003918336 used 321124302848 path /dev/sda3
+RC=0
+

@@ -1,0 +1,25 @@
+2026年 10月 19日 星期一 22:28:07 CST
+quota applied: 20000000
+round 1 rc=0 dur=2.38s face=[]
+round 2 rc=0 dur=2.43s face=[]
+round 3 rc=0 dur=2.50s face=[]
+round 4 rc=0 dur=2.29s face=[]
+round 5 rc=0 dur=2.31s face=[]
+round 6 rc=0 dur=2.24s face=[]
+--- container logs tail (last 15):
+14:28:17 | vgw | 200 |     638.174µs | 172.17.0.1 | PUT | /probe-733412787/config | - | 
+14:28:17 | vgw | 200 |     215.121µs | 172.17.0.1 | GET | /probe-253727683/ | - | location=
+14:28:17 | vgw | 200 |     157.411µs | 172.17.0.1 | HEAD | /probe-253727683/ | - | 
+14:28:17 | vgw | 404 |     167.684µs | 172.17.0.1 | HEAD | /probe-253727683/config | - | 
+14:28:17 | vgw | 200 |     370.479µs | 172.17.0.1 | GET | /probe-253727683/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=keys%2F
+14:28:17 | vgw | 200 |     278.384µs | 172.17.0.1 | GET | /probe-253727683/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=snapshots%2F
+14:28:19 | vgw | 200 |     627.616µs | 172.17.0.1 | PUT | /probe-253727683/keys/2615cec44040e26653b69528aee3a5131cba2fc7703f85aefa8722b9a0c81a48 | - | 
+14:28:19 | vgw | 200 |     440.899µs | 172.17.0.1 | PUT | /probe-253727683/config | - | 
+14:28:19 | vgw | 200 |     260.331µs | 172.17.0.1 | GET | /probe-95323300/ | - | location=
+14:28:19 | vgw | 200 |     155.471µs | 172.17.0.1 | HEAD | /probe-95323300/ | - | 
+14:28:19 | vgw | 404 |     148.541µs | 172.17.0.1 | HEAD | /probe-95323300/config | - | 
+14:28:19 | vgw | 200 |     266.627µs | 172.17.0.1 | GET | /probe-95323300/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=keys%2F
+14:28:19 | vgw | 200 |     252.121µs | 172.17.0.1 | GET | /probe-95323300/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=snapshots%2F
+14:28:21 | vgw | 200 |     734.495µs | 172.17.0.1 | PUT | /probe-95323300/keys/aa77559c595e07886670e42c92bea4351212beeee6defe24dfd9a022ff8bd5a0 | - | 
+14:28:21 | vgw | 200 |     474.133µs | 172.17.0.1 | PUT | /probe-95323300/config | - | 
+2026年 10月 19日 星期一 22:28:21 CST

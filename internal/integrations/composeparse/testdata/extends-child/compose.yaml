@@ -1,0 +1,8 @@
+# extends-child — 跨文件 extends(引用 ../extends-base/compose.yaml 的
+# base 服务;image/restart 等字段逐字段合入)。
+name: extends-child
+services:
+  child:
+    extends:
+      file: ../extends-base/compose.yaml
+      service: base

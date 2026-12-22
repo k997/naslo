@@ -1,0 +1,57 @@
+/*
+ * User menu (shell-level panel, naslo-zy54). Tokens ONLY via the
+ * --naslo-* aliases (styles/tokens.css); no raw palette values. The
+ * panel hangs off the desktop top bar's right edge, same overlay layer
+ * as the launcher menu (--naslo-z-panel, tokens.css / styles/base.css).
+ */
+
+.usermenu-panel {
+  top: 52px;
+  right: var(--naslo-space-3);
+  width: min(320px, calc(100vw - 2 * var(--naslo-space-3)));
+  padding: var(--naslo-space-3);
+}
+
+.usermenu-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+}
+
+/* The one honest scope fact under the action (server semantics:
+ * logout revokes THIS session only). */
+.usermenu-hint {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* The sign-out action reads as the panel's primary verb. */
+.usermenu-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-2);
+  height: var(--naslo-control-height);
+  background: transparent;
+  color: var(--naslo-color-danger);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.usermenu-logout:hover {
+  border-color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+}
+
+.usermenu-logout:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.usermenu-logout:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}

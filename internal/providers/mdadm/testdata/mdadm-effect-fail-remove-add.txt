@@ -1,0 +1,94 @@
+===== MDADM FAIL/REMOVE (修改词形: <node> --fail <m> / <node> --remove <m>) =====
+
+--- RUN: mdadm /dev/md0 --fail /dev/loop1
+RC=0
+
+--- RUN: mdadm /dev/md0 --remove /dev/loop1
+mdadm: hot remove failed for /dev/loop1: Device or resource busy
+RC=1
+
+--- RUN: cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] 
+md0 : active raid1 loop1[1](F) loop0[0]
+      523264 blocks super 1.2 [2/1] [U_]
+      [===============>.....]  resync = 76.6% (401792/523264) finish=0.0min speed=200896K/sec
+      
+unused devices: <none>
+RC=0
+
+--- RUN: mdadm --detail /dev/md0
+/dev/md0:
+           Version : 1.2
+     Creation Time : Wed Oct  7 08:38:45 2026
+        Raid Level : raid1
+        Array Size : 523264 (511.00 MiB 535.82 MB)
+     Used Dev Size : 523264 (511.00 MiB 535.82 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Wed Oct  7 08:38:47 2026
+             State : clean, degraded, resyncing 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 1
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+     Resync Status : 76% complete
+
+              Name : eef6e7777939:0  (local to host eef6e7777939)
+              UUID : 7eebfe1f:49624e8a:5c71206a:6c6ef764
+            Events : 13
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      faulty   /dev/loop1
+RC=0
+
+===== MDADM ADD REBUILD (修改词形: <node> --add <m>) =====
+
+--- RUN: mdadm /dev/md0 --add /dev/loop1
+mdadm: Cannot open /dev/loop1: Device or resource busy
+RC=1
+
+--- RUN: cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] 
+md0 : active raid1 loop1[1](F) loop0[0]
+      523264 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+RC=0
+
+--- RUN: mdadm --detail /dev/md0
+/dev/md0:
+           Version : 1.2
+     Creation Time : Wed Oct  7 08:38:45 2026
+        Raid Level : raid1
+        Array Size : 523264 (511.00 MiB 535.82 MB)
+     Used Dev Size : 523264 (511.00 MiB 535.82 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Wed Oct  7 08:38:47 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 1
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : eef6e7777939:0  (local to host eef6e7777939)
+              UUID : 7eebfe1f:49624e8a:5c71206a:6c6ef764
+            Events : 17
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       -       0        0        1      removed
+
+       1       7        1        -      faulty   /dev/loop1
+RC=0
+

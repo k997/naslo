@@ -1,0 +1,25 @@
+2026年 10月 19日 星期一 22:28:21 CST
+quota applied: 1000000
+round 1 rc=0 dur=1.66s face=[]
+round 2 rc=0 dur=2.41s face=[]
+round 3 rc=0 dur=2.98s face=[]
+round 4 rc=0 dur=2.39s face=[]
+round 5 rc=0 dur=2.56s face=[]
+round 6 rc=0 dur=1.77s face=[]
+--- container logs tail (last 15):
+14:28:31 | vgw | 200 |     537.983µs | 172.17.0.1 | PUT | /probe-192471993/config | - | 
+14:28:31 | vgw | 200 |      176.05µs | 172.17.0.1 | GET | /probe-3052331557/ | - | location=
+14:28:31 | vgw | 200 |     203.155µs | 172.17.0.1 | HEAD | /probe-3052331557/ | - | 
+14:28:31 | vgw | 404 |     184.523µs | 172.17.0.1 | HEAD | /probe-3052331557/config | - | 
+14:28:31 | vgw | 200 |     244.699µs | 172.17.0.1 | GET | /probe-3052331557/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=keys%2F
+14:28:31 | vgw | 200 |   85.513138ms | 172.17.0.1 | GET | /probe-3052331557/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=snapshots%2F
+14:28:34 | vgw | 200 |  172.085519ms | 172.17.0.1 | PUT | /probe-3052331557/keys/17ba5382a6e0fb35fdbf2e328b96b8cb0661df45ef15a38634450bb543401728 | - | 
+14:28:34 | vgw | 200 |     457.767µs | 172.17.0.1 | PUT | /probe-3052331557/config | - | 
+14:28:34 | vgw | 200 |     182.043µs | 172.17.0.1 | GET | /probe-1612726334/ | - | location=
+14:28:34 | vgw | 200 |      124.97µs | 172.17.0.1 | HEAD | /probe-1612726334/ | - | 
+14:28:34 | vgw | 404 |     145.449µs | 172.17.0.1 | HEAD | /probe-1612726334/config | - | 
+14:28:34 | vgw | 200 |     346.208µs | 172.17.0.1 | GET | /probe-1612726334/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=keys%2F
+14:28:34 | vgw | 200 |     319.328µs | 172.17.0.1 | GET | /probe-1612726334/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=snapshots%2F
+14:28:35 | vgw | 200 |     928.682µs | 172.17.0.1 | PUT | /probe-1612726334/keys/3e729d8f6e3ede89d0e481341cf63d579ff48fd623725a22945e3be82e5ebf7a | - | 
+14:28:35 | vgw | 200 |     842.905µs | 172.17.0.1 | PUT | /probe-1612726334/config | - | 
+2026年 10月 19日 星期一 22:28:36 CST

@@ -1,0 +1,71 @@
+# 出处:nas-a,2026-10-12。命令模式:`sudo strace -f -yy -e trace=mkdir,openat,write,symlink -s 500 targetcli <cmd>`
+# 每段=观察到的精确 syscall 序列(rtslib-fb 2.1.53 对 kernel 6.12 configfs)。helper 的配方逐字对齐。
+
+## iblock backstore(targetcli /backstores/block create <name> <dev>)
+mkdir("/sys/kernel/config/target/core/iblock_1", 0777)              # 全新 HBA 目录!索引=下一个空闲号
+mkdir("/sys/kernel/config/target/core/iblock_1/naslo-ndrn-b5", 0777)
+write(.../udev_path>, "/dev/sdc")                                   # 属性文件,无换行
+write(.../control>, "udev_path=/dev/sdc")                           # control 只写(--w-------)
+write(.../control>, "readonly=0")
+write(.../enable>, "1\n")
+write(.../wwn/vpd_unit_serial>, "bce15c37-2ad6-4229-a787-9c429d3b17af\n")   # uuid4
+write(.../attrib/emulate_model_alias>, "1")
+# 关键实测:在既有 iblock_0 里手工复刻同一序列,enable 写入恒 "echo: I/O error",
+# info 停在 Major:0 Minor:0;换全新 HBA 目录后同一序列 enable=1 且 info 报 Major:8 Minor:32 CLAIMED: IBLOCK。
+# 因此 helper:每个 backstore 独占一个新建 core/<plugin>_<N>,删除时连 HBA 目录一起 rmdir。
+
+## fileio backstore(targetcli /backstores/fileio create <name> <file> <size>)
+mkdir("/sys/kernel/config/target/core/fileio_0", 0777)
+mkdir("/sys/kernel/config/target/core/fileio_0/naslo-ndrn-f1", 0777)
+write(.../control>, "fd_dev_name=/var/tmp/ndrn-f1.img,fd_dev_size=16777216")   # kernel 自建文件
+write(.../attrib/emulate_write_cache>, "1")                          # targetcli 缺省 write_back=true
+write(.../control>, "fd_buffered_io=1")
+write(.../udev_path>, "/var/tmp/ndrn-f1.img")
+write(.../enable>, "1\n")
+write(.../wwn/vpd_unit_serial>, "357196a1-...\n")
+write(.../attrib/emulate_model_alias>, "1")
+# helper 裁决:写透(write-through)为产品缺省——emulate_write_cache=0 且 fd_buffered_io=0 显式写,
+# 与 iblock 的 kernel 缺省写透一致,不跟随 targetcli 的 write_back=true 缺省。
+
+## iSCSI target(targetcli /iscsi create <iqn>;注意 targetcli 另自动建缺省 portal,rtslib Root 行为)
+mkdir("/sys/kernel/config/target/iscsi/iqn.2026-01.org.naslo.test:ndrn", 0777)
+mkdir(".../tpgt_1", 0777)
+write(.../tpgt_1/enable>, "1")
+write(.../tpgt_1/attrib/authentication>, "0")
+mkdir(".../tpgt_1/np/0.0.0.0:3260")                                  # targetcli 缺省 portal(auto_add_default_portal=true)
+# helper:portal 由 CreateTarget 显式建在配置地址上(np 词形 "<ipv4>:<port>"),不做缺省 portal 魔法。
+
+## ACL(targetcli /iscsi/<iqn>/tpg1/acls create <initiator-iqn>)—— 单条 mkdir
+mkdir(".../tpgt_1/acls/iqn.1998-10.org.naslo.test:host1", 0777)
+# 若 TPG 已有 LUN,rtslib 同步为 ACL 建映射(见下);helper 复刻该不变量。
+
+## LUN 映射(targetcli /iscsi/<iqn>/tpg1/luns create /backstores/block/<name>;ACL 已存在)
+mkdir(".../tpgt_1/lun/lun_0", 0777)
+symlink("/sys/kernel/config/target/core/iblock_0/naslo-ndrn-b1", ".../tpgt_1/lun/lun_0/cfaffd7ddc")
+mkdir(".../tpgt_1/acls/iqn.1998-10.org.naslo.test:host1/lun_0", 0777)          # 自动 ACL 映射
+symlink(".../tpgt_1/lun/lun_0", ".../acls/<init>/lun_0/4f97b13398")
+write(.../acls/<init>/lun_0/write_protect>, "0")
+# lun_<id>/ 内的 symlink 名任意(rtslib 用随机 hex);kernel 把绝对目标规范成相对链接
+# (readlink 得 "../../.../target/core/iblock_0/naslo-ndrn-b1")。helper 用 backstore 名作链接名,读回只认"恰一个 symlink"。
+
+## LUN 摘除(targetcli /iscsi/<iqn>/tpg1/luns delete 0)
+unlink(".../tpgt_1/acls/<init>/lun_0/4f97b13398")
+rmdir(".../tpgt_1/acls/<init>/lun_0")
+unlink(".../tpgt_1/lun/lun_0/cfaffd7ddc")
+rmdir(".../tpgt_1/lun/lun_0")
+
+## 销毁配方(kernel 原生,helper 顺序)
+# 空 target(无 ACL 无 LUN):rmdir 每个 np/<addr>:<port> → rmdir tpgt_1(kernel 清掉空的 np/lun/acls 子目录,
+# 实测通过)→ rmdir iscsi/<iqn>(tpgt_1 未摘时 rmdir iqn 报 ENOTEMPTY,实测钉死)。
+# ACL 撤销:lun_<n> 先摘(每个映射 unlink+rmdir)→ rmdir acls/<init>。
+
+## 多 target 共享 portal(引用计数,实测)
+# 两个 target 各 mkdir np/0.0.0.0:3260:双双成功,ss 只见一个 LISTEN 0.0.0.0:3260;
+# 摘除其一,np 仍在、socket 存活;双方都摘后 3260 释放。
+# ⇒ 端口冲突仅对外部 socket 或同端口异址 np(0.0.0.0 vs 具体 IP 互斥,EINVAL)。
+
+## 共享工具函数事实
+# control 文件只写不可读;info 可读(Status/Major/Minor/CLAIMED);enable 可读(0/1);
+# hba 目录内有 hba_info/hba_mode 文件;targetcli 删对象后 HBA 目录会残留(helper 删除时一并 rmdir)。
+# saveconfig 缺省路径 /etc/rtslib-fb-target/saveconfig.json(dbroot);
+# `targetcli saveconfig [path]` 非交互可用;每次保存向 backup/ 滚动存最多 10 份 gzip 备份。

@@ -1,0 +1,222 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  web-test:
+    name: web typecheck and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: web typecheck
+        working-directory: web
+        run: npm run typecheck
+      - name: web unit tests
+        working-directory: web
+        run: npm test
+      # Core 嵌入产物新鲜度门(naslo-2zq1m):入库 internal/web/dist 必须等于
+      # 当前 web/ 源码的构建输出——go:embed 消费的是入库 dist,web/src 变更
+      # 未重建即『源码修了、产物没修』(2026-10-22/11-22/12-12 三次同根因,
+      # naslo-1fmwv)。Makefile web-dist-check 在临时 outDir 重建后逐字节 diff。
+      - name: web dist freshness check
+        run: make web-dist-check
+      - name: preserve Vitest results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-vitest-results
+          path: web/test-artifacts/*.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  # 默认 lane:gofmt 检查(-l 输出为空才过)+ vet + build + test。
+  # -race 因 modernc.org/sqlite 的 20-30x 每语句慢化单独分道
+  # (docs/lessons/persistence.md §7),不与本 job 合并。
+  # CGO_ENABLED=0(naslo-ecg1):与产品构建链/部署链一致(Makefile 顶部
+  # 钉死 + tests/vm/scripts/deploy.sh);测试跑的就是部署形态的
+  # files-only os/user 语义。race lane 不设此变量(-race 需要 cgo)。
+  test:
+    name: test (default lane)
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: gofmt check
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then
+            echo "gofmt: unformatted files:"
+            echo "$out"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+      - name: go build
+        run: go build ./...
+      # -timeout 45m(naslo-yjua;naslo-wnrf/naslo-fs1e 修订):syncsftp 竖
+      # 切容器 apk 供给慢时单容器分钟级,jellyfin 三条真容器腿各自供给一
+      # 整个实例;两包竖切腿并行后包墙钟为单腿之最,默认 10m 包超时已可容
+      # 纳;45m 保留为整仓墙钟预算,与 Makefile test 目标同一预算。
+      - name: go test
+        run: go test -timeout 45m ./...
+      # 生成漂移门(Makefile gen-check):导出漏斗(schema 注册表快照)+
+      # sqlc 全量再生成,与入库产物逐字节比对。sqlc 经 go run pkg@version
+      # 调用(SQLC_VERSION 固定),runner 需可拉取模块代理。
+      - name: generation drift check
+        run: make gen-check
+
+  # 拒绝面覆盖矩阵腿(naslo-5z3f)。矩阵现状与证据:
+  #   臂                       环境                            钉什么
+  #   非 root+工具在场         默认 lane(ubuntu runner 非root)   非root 可跑的拒绝腿随全量测试真跑
+  #   非 root+工具缺席         本 job 容器臂(uid≠0,无 apt/nft)  faccess DAC 拒绝腿、ftpsftp 不可读
+  #                                                            拒绝腿、pkgmgr ENOENT spawn 腿、
+  #                                                            appnet 诚实缺席腿真跑(默认 lane 上
+  #                                                            ubuntu 自带 apt,pkgmgr 腿会 skip)
+  #   root                     本 job root 臂                   euid 门两腿干净 SKIP(不是 fail)——
+  #                                                            golden VM 轮以 root 跑全套,缺门的
+  #                                                            测试会在 VM 轮炸,skip 门本身是回归位
+  #   root+真二进制            tests/vm golden 轮(手动)          Provider 竖切(票面既有,不属 CI)
+  # 原「非 root 内核腿断言步」随 cmd/nasd 退役删除(naslo-mht4/c42332e):
+  # TestFilesAuthorizerKernelLeg 只存在于旧合一装配,两进程形态无对应物。
+  # 容器臂用 golang:alpine + 显式 uid(容器默认 root)与 CGO_ENABLED=0
+  # (与产品构建链钉死一致,naslo-ecg1);GOCACHE/GOMODCACHE 落 /tmp,
+  # 源树只读挂载可写卷之外,任何写都不进 checkout。
+  test-refusal-matrix:
+    name: test (refusal matrix, non-root tools-absent + root skip gates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: non-root tools-absent arm (refusal legs must run)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src \
+            -e HOME=/tmp -e CGO_ENABLED=0 -e GOFLAGS=-mod=readonly \
+            -e GOCACHE=/tmp/gocache -e GOMODCACHE=/tmp/gomodcache -e GOTMPDIR=/tmp \
+            --user 10001:10001 \
+            golang:1.27-alpine \
+            sh -ec '
+              assert() { # <test> <package> <verdict>
+                go test -count=1 -v -timeout 5m -run "^$1$" "$2" > /tmp/out 2>&1 || { cat /tmp/out; exit 1; }
+                cat /tmp/out
+                grep -q "^--- $3: $1 (" /tmp/out || { echo "refusal-matrix: $1 must end in $3 (got other verdict) in $2" >&2; exit 1; }
+              }
+              assert TestAccessProvenNoOnDeniedBits ./internal/platform/faccess/ PASS
+              assert TestApplyUnreadableExistingRefused ./internal/providers/ftpsftp/ PASS
+              assert TestExecDriverRealSpawnStartFailed ./internal/platform/pkgmgr/ PASS
+              assert TestRegisterExecClassAbsentNftHonest ./internal/platform/appnet/ PASS
+            '
+      - name: root arm (euid skip gates must hold, keeping root VM rounds green)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src \
+            -e HOME=/tmp -e CGO_ENABLED=0 -e GOFLAGS=-mod=readonly \
+            -e GOCACHE=/tmp/gocache -e GOMODCACHE=/tmp/gomodcache -e GOTMPDIR=/tmp \
+            golang:1.27-alpine \
+            sh -ec '
+              assert() { # <test> <package> <verdict>
+                go test -count=1 -v -timeout 5m -run "^$1$" "$2" > /tmp/out 2>&1 || { cat /tmp/out; exit 1; }
+                cat /tmp/out
+                grep -q "^--- $3: $1 (" /tmp/out || { echo "refusal-matrix: $1 must end in $3 (got other verdict) in $2" >&2; exit 1; }
+              }
+              assert TestAccessProvenNoOnDeniedBits ./internal/platform/faccess/ SKIP
+              assert TestApplyUnreadableExistingRefused ./internal/providers/ftpsftp/ SKIP
+            '
+
+  # race lane:与默认 lane 并行的独立 job。
+  test-race:
+    name: test (race lane)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: go test -race
+        # 90m 与 Makefile test-race 同步(naslo-4zxr):storage 包默认腿
+        # 233s,-race 20-30x 慢化下 45m 帽曾拦腰打断(均匀慢化,非挂死)。
+        run: go test -race -timeout 90m ./...
+
+  # e2e 真后端腿(naslo-39e5 → naslo-552w 建远程同批落网):六实例
+  # nasd-e2e harness + Playwright 全项目(desktop/core-only/manager-split/
+  # passkey/passkey-firefox/security,实例拓扑见 web/playwright.config.ts
+  # 文件头)。跑的就是部署形态——go:embed 消费入库 internal/web/dist,
+  # 这里不重建(新鲜度由 web-test 的 make web-dist-check 门独立把守,
+  # 此处重建反而掩盖「源码修了、产物没修」)。NASLO_E2E_MEDIA 不设:
+  # Jellyfin 真容器链不进本腿(媒体实机腿归本机/VM,既有裁决)。
+  # 先 go build 预热缓存:harness webServer 命令里是 go build 后 exec
+  # 直启(naslo-ngm6 生命周期裁决),GitHub runner 冷 GOCACHE 下首建
+  # 分钟级,会吃穿 webServer 60s/90s 就绪预算;预热后落秒级。
+  web-e2e:
+    name: web e2e (real-backend harness)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: install playwright browsers
+        working-directory: web
+        run: npx playwright install --with-deps chromium firefox
+      - name: warm go build cache (harness webServer builds hit this)
+        run: go build ./cmd/nasd-e2e/ ./cmd/contentd/ ./cmd/nas-manager/
+      - name: playwright e2e
+        working-directory: web
+        # --workers=1(naslo-6tbiy):runner 4 核上 6 个 harness 实例 + 浏览
+        # 器并行争抢,单操作长尾把时序窗测试(注入/取消结算/SSE 链)顶穿
+        # 预算;串行让每个用例拿满核份,墙钟 2.7m→~6m 可接受。本机开发
+        # 默认并行不变。
+        run: npx playwright test --workers=1
+      - name: preserve playwright results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: web/test-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # mobile 腿(naslo-39e5 → naslo-552w):analyze 0 issue + 全量
+  # flutter test(缝层钉测 + 闭环 widget 测试;e2e_nasd_test 无
+  # NASLO_E2E_* 环境变量时诚实跳过,不假绿)。版本钉 3.38.4(本仓
+  # 开发机同版,mobile/pubspec environment sdk ^3.10.3 同线)。
+  mobile:
+    name: mobile analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.4'
+          channel: stable
+          cache: true
+      - name: flutter pub get
+        working-directory: mobile
+        run: flutter pub get
+      - name: flutter analyze
+        working-directory: mobile
+        run: flutter analyze
+      - name: flutter test
+        working-directory: mobile
+        run: flutter test

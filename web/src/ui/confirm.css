@@ -1,0 +1,187 @@
+/*
+ * Confirmation dialog styles (naslo-53j.3). Tokens only.
+ */
+
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  /* Modal tier (naslo-9o28c): the dialog tops every floating chrome. */
+  z-index: var(--naslo-z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--naslo-scrim);
+  animation: confirm-scrim var(--naslo-motion-dialog) var(--naslo-ease-out);
+}
+
+.confirm-dialog {
+  width: min(420px, calc(100vw - 2 * var(--naslo-space-6)));
+  display: grid;
+  gap: var(--naslo-space-3);
+  padding: var(--naslo-space-4);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-window-active);
+  /* Dialog 160ms (reference 动效时长). */
+  animation: confirm-pop var(--naslo-motion-dialog) var(--naslo-ease-out);
+}
+
+@keyframes confirm-scrim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confirm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.confirm-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+}
+
+.confirm-message {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.confirm-strong-prompt {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-danger);
+}
+
+.confirm-resource-name {
+  display: block;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  font-family: monospace;
+  font-size: var(--naslo-font-size-sm);
+  background: var(--naslo-color-surface-raised);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  overflow-wrap: anywhere;
+}
+
+.confirm-input {
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+}
+
+.confirm-input:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--naslo-space-2);
+}
+
+.confirm-actions button {
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.confirm-cancel {
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.confirm-cancel:hover {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.confirm-ok {
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-text-inverse);
+  border: none;
+}
+
+.confirm-ok:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+/* Danger variant (naslo-9o28c): the settings surfaces' established
+ * destructive-action face (settings.css .settings-action-danger) — red
+ * text on a faint red border, a red wash on hover — so a confirm verb
+ * that changes an outcome irreversibly reads as one before it fires.
+ * Orthogonal to the tier: it only tints the button, never the gates. */
+.confirm-ok[data-variant="danger"] {
+  background: transparent;
+  color: var(--naslo-color-danger);
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-danger) 55%, transparent);
+}
+
+.confirm-ok[data-variant="danger"]:hover:not(:disabled) {
+  background: var(--naslo-color-danger-bg);
+  border-color: var(--naslo-color-danger);
+}
+
+.confirm-ok:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.confirm-actions button:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Prompt dialog (ui/prompt.ts): the field label wraps the input and gets
+ * the muted small face; the input itself reuses .confirm-input. */
+.confirm-fieldlabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  text-align: left;
+}
+
+/* Form dialog rows (ui/formDialog.ts): the same shell as confirm, with
+ * label-above-input rows instead of a single message+input pair. */
+.formdialog-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+}
+
+.formdialog-rows .formdialog-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.formdialog-rows input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+}
+
+.formdialog .confirm-dialog,
+.formdialog {
+  width: min(480px, calc(100vw - 2 * var(--naslo-space-6)));
+}

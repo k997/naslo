@@ -1,0 +1,6 @@
+name: include-main
+services:
+  included-svc:
+    image: included:1.0
+    ports:
+      - "9090:90"

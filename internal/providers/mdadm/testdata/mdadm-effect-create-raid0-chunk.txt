@@ -1,0 +1,75 @@
+===== MDADM CREATE RAID0 --chunk 512 (容量优先词形) =====
+
+--- RUN: mdadm --create /dev/md0 --run --metadata 1.2 --level 0 --raid-devices 2 --chunk 512 /dev/loop0 /dev/loop1
+mdadm: array /dev/md0 started.
+RC=0
+
+--- RUN: cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] 
+md0 : active raid0 loop1[1] loop0[0]
+      1044480 blocks super 1.2 512k chunks
+      
+unused devices: <none>
+RC=0
+
+--- RUN: mdadm --detail /dev/md0
+/dev/md0:
+           Version : 1.2
+     Creation Time : Wed Oct  7 08:38:51 2026
+        Raid Level : raid0
+        Array Size : 1044480 (1020.00 MiB 1069.55 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Wed Oct  7 08:38:51 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+            Layout : original
+        Chunk Size : 512K
+
+Consistency Policy : none
+
+              Name : eef6e7777939:0  (local to host eef6e7777939)
+              UUID : 619e8397:9f934ada:0d669096:f1aaa658
+            Events : 0
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      active sync   /dev/loop1
+RC=0
+
+--- RUN: mdadm -E /dev/loop0
+/dev/loop0:
+          Magic : a92b4efc
+        Version : 1.2
+    Feature Map : 0x1000
+     Array UUID : 619e8397:9f934ada:0d669096:f1aaa658
+           Name : eef6e7777939:0  (local to host eef6e7777939)
+  Creation Time : Wed Oct  7 08:38:51 2026
+     Raid Level : raid0
+   Raid Devices : 2
+
+ Avail Dev Size : 1044480 sectors (510.00 MiB 534.77 MB)
+    Data Offset : 4096 sectors
+   Super Offset : 8 sectors
+   Unused Space : before=4016 sectors, after=0 sectors
+          State : clean
+    Device UUID : ea8e25f6:cb820410:4c0b7005:dc585c6c
+
+    Update Time : Wed Oct  7 08:38:51 2026
+  Bad Block Log : 512 entries available at offset 8 sectors
+       Checksum : fe9d2ce1 - correct
+         Events : 0
+
+         Layout : original
+     Chunk Size : 512K
+
+   Device Role : Active device 0
+   Array State : AA ('A' == active, '.' == missing, 'R' == replacing)
+RC=0
+

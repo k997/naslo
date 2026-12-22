@@ -1,0 +1,13 @@
+● 1: lo
+                   Link File: n/a
+                Network File: n/a
+                       State: carrier (unmanaged)
+                Online state: unknown
+                        Type: loopback
+            Hardware Address: 00:00:00:00:00:00
+                         MTU: 65536
+                       QDisc: noqueue
+IPv6 Address Generation Mode: eui64
+    Number of Queues (Tx/Rx): 1/1
+                     Address: 127.0.0.1
+                              ::1

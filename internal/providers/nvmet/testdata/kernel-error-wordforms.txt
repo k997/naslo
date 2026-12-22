@@ -1,0 +1,63 @@
+# nvmet configfs 内核拒绝词形(naslo-hk3x,纪律 9 实机钉死)
+
+采集:nas-a,2026-10-12 23:13–23:15 +08:00,内核 6.12.107+deb13-amd64。
+全部经主 checkout tests/vm ./vm exec sudo bash;configfs 原始写(无 helper)。
+bash 对 syscall 错误的渲染即下列词形;helper 的 nvmetApplyError 包装这些
+errno(raw errno → typed DEPENDENCY_BLOCKED/UNCERTAIN),不吞词形。
+
+## 重复 mkdir subsystem(`sudo mkdir …/subsystems/nqn.2026-01.org.naslo:hk3x-main`,对象已在)
+
+mkdir: cannot create directory '/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main': File exists
+rc=1
+→ EEXIST;helper create 前置 Lstat 先给 typed ALREADY_EXISTS,不撞内核
+
+## 非法 trtype 写入(`echo banana > ports/2/addr_trtype`,ports/2 为新建空 port)
+
+sh: 1: echo: echo: I/O error
+rc=1
+→ 内核对枚举外值回 EIO(不是 EINVAL)
+
+## namespace 无 device_path 直接 enable(`echo 1 > …/namespaces/1/enable`)
+
+sh: 1: echo: echo: I/O error
+rc=1
+
+## device_path 指向不存在文件:写路径 rc=0,enable 才爆
+
+sudo sh -c "echo /dev/naslo-missing > …/namespaces/1/device_path"  → rc=0(内核不校验!)
+sudo sh -c "echo 1 > …/namespaces/1/enable"                        → I/O error, rc=1
+→ 校验在 enable 时刻;helper 先 device_path 后 enable 的顺序即对齐此词形,
+   且 gate 在 spawn 前就拒绝越界/缺席路径
+
+## 同 svcid 双 port:内核静默接受,监听仍只有一个
+
+sudo sh -c "echo tcp > ports/2/addr_trtype && echo ipv4 > ports/2/addr_adrfam && echo 0.0.0.0 > ports/2/addr_traddr && echo 4420 > ports/2/addr_trsvcid"
+→ configure rc=0(内核不查 4420 重复!)
+ss -ltnp | grep 4420 → 只有一行 0.0.0.0:4420 LISTEN
+→ svcid 唯一性完全是 userspace 责任:helper nvmetPortOccupied 的 configfs
+   扫描是必要的,不是多余的(实测抓到的第二形状):
+   helper nvmet.port.probe → {"available":true,"occupied":true,
+   "detail":"configfs port 2 already uses TCP service 4420"}
+
+## 非空 subsystem rmdir(`sudo rmdir …/subsystems/nqn.2026-01.org.naslo:hk3x-main`,有 namespaces/allowed_hosts)
+
+rmdir: failed to remove '…': Device or resource busy
+rc=1
+→ EBUSY;helper destroy 前置 children 检查(typed DEPENDENCY_BLOCKED),
+   撤销顺序 revoke→unmap→destroy 不撞内核
+
+## default group rmdir(`sudo rmdir …/subsystems/<nqn>/namespaces`,组内已空)
+
+rmdir: failed to remove '…': Operation not permitted
+rc=1
+→ EPERM;正确清理=对 subsystem 目录本身 rmdir
+
+## 撤销后的全局 host 对象(红→绿修复的实测依据)
+
+修复前(revoke 只删 allowed_hosts 链接):
+  find /sys/kernel/config/nvmet/hosts -mindepth 1 → 2 个对象留驻
+  nvmetcli save 快照 "hosts":[{…},{…}] 非空,永不回空态
+修复后(helper 顺带删除无引用 host 对象,见 actions_nvmet.go
+ removeOrphanNvmetHost):
+  find /sys/kernel/config/nvmet/hosts -mindepth 1 | wc -l → 0
+  快照 "hosts":[]

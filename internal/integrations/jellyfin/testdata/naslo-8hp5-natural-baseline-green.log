@@ -1,0 +1,21 @@
+2026年 10月 19日 星期一 19:16:42 CST
+=== RUN   TestMfe2CollectionAddDualFaceProbeRealDocker
+    dockerorphans.go:219: docker-orphans: project nas-8441f39d4d54c76b owner=DEAD (owner pid 3233405 gone) — reaping
+    dockerorphans.go:291: docker-orphans: project nas-8441f39d4d54c76b reaped 4 container(s): fcff5fdd9dc7
+        4112b7ec24d2
+        729a95b3c3ab
+        ff08063281aa
+    dockerorphans.go:302: docker-orphans: project nas-8441f39d4d54c76b reaped network(s): nas-8441f39d4d54c76b_app
+    dockerorphans.go:454: docker-orphans: no bare vertical containers in the sweep namespaces on host
+=== PAUSE TestMfe2CollectionAddDualFaceProbeRealDocker
+=== CONT  TestMfe2CollectionAddDualFaceProbeRealDocker
+    mfe2_probe_test.go:122: round 0 settle=668ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:122: round 1 settle=615ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:122: round 2 settle=643ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:122: round 3 settle=626ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:122: round 4 settle=641ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:122: round 5 settle=614ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+--- PASS: TestMfe2CollectionAddDualFaceProbeRealDocker (286.91s)
+PASS
+ok  	naslo/internal/integrations/jellyfin	286.948s
+2026年 10月 19日 星期一 19:21:35 CST

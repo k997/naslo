@@ -1,0 +1,8 @@
+# tests/vm 运行时产物（大文件/密钥/本地配置，不入 git）
+cache
+images
+runtime
+keys
+build
+custody/
+config.env.local

@@ -1,0 +1,13 @@
+2026年 10月 19日 星期一 19:40:25 CST
+=== RUN   TestMfe2CollectionAddDualFaceProbeRealDocker
+    dockerorphans.go:203: docker-orphans: no nas-* compose stacks on host
+    dockerorphans.go:454: docker-orphans: no bare vertical containers in the sweep namespaces on host
+=== PAUSE TestMfe2CollectionAddDualFaceProbeRealDocker
+=== CONT  TestMfe2CollectionAddDualFaceProbeRealDocker
+    mfe2_probe_test.go:122: round 0 settle=690ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:84: collection add 1: OPERATION_UNCERTAIN: jellyfin accepted member set of collection 20168b3cb0dc0de96f1269ce6233d1f8 (items c764aac50062dc92142bf7b9503306fb,abddf1d62af7205a7145377d298a3a0c) but the read-back did not settle within 15s
+--- FAIL: TestMfe2CollectionAddDualFaceProbeRealDocker (372.34s)
+FAIL
+FAIL	naslo/internal/integrations/jellyfin	372.349s
+FAIL
+2026年 10月 19日 星期一 19:46:38 CST

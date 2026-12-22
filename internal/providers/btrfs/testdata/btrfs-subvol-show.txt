@@ -1,0 +1,54 @@
+===== BTRFS SUBVOLUME SHOW(探测词形:subvolume/非 subvolume/非 btrfs 三态;naslo-d3z.9)=====
+===== provenance:2026-10-08 特权容器 root 腿(Arch btrfs-progs v7.1,与 d3z.3 同法;回环盘实建)。 =====
+===== 探测裁决只认:rc=0 = 是 subvolume;Flags 行「readonly」= 只读;rc=1 = 不是 subvolume/不是 btrfs。=====
+
+--- RUN: btrfs subvolume show /mnt/bt  (顶层 subvolume(FS_TREE,id 5):rc=0,Flags 为 "-")
+/
+	Name: 			<FS_TREE>
+	UUID: 			41b8fac3-a4be-4c33-aee0-91ff26946ff6
+	Parent UUID: 		-
+	Received UUID: 		-
+	Creation time: 		2026-10-07 17:09:00 +0000
+	Subvolume ID: 		5
+	Generation: 		9
+	Gen at creation: 	0
+	Parent ID: 		0
+	Top level ID: 		0
+	Flags: 			-
+	Send transid: 		0
+	Send time: 		2026-10-07 17:09:00 +0000
+	Receive transid: 	0
+	Receive time: 		-
+	Snapshot(s):
+			snapshot/snap-001
+	Quota group:		n/a
+RC=0
+
+--- RUN: btrfs subvolume show /mnt/bt/snapshot/snap-001  (只读快照:rc=0,Flags=readonly,首行=树内相对路径)
+snapshot/snap-001
+	Name: 			snap-001
+	UUID: 			2520a41d-d949-eb43-9c69-cfae5bee2219
+	Parent UUID: 		41b8fac3-a4be-4c33-aee0-91ff26946ff6
+	Received UUID: 		-
+	Creation time: 		2026-10-07 17:09:00 +0000
+	Subvolume ID: 		256
+	Generation: 		9
+	Gen at creation: 	9
+	Parent ID: 		5
+	Top level ID: 		5
+	Flags: 			readonly
+	Send transid: 		0
+	Send time: 		2026-10-07 17:09:00 +0000
+	Receive transid: 	0
+	Receive time: 		-
+	Snapshot(s):
+	Quota group:		n/a
+RC=0
+
+--- RUN: btrfs subvolume show /mnt/bt/docs  (btrfs 内普通目录:rc=1,不可快照形态)
+ERROR: Not a Btrfs subvolume: Invalid argument
+RC=1
+
+--- RUN: btrfs subvolume show /tmp/notbtrfs  (非 btrfs 路径:rc=1)
+ERROR: not a btrfs filesystem: /tmp/notbtrfs
+RC=1

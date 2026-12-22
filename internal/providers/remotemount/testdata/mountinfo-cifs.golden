@@ -1,0 +1,4 @@
+# 真实捕获(2026-10-05,arch cifs-utils 7.8-1,容器内 root 真挂载 SMB3.1.1,
+# 密码经 PASSWD_FD=0 投递,证据链存 bd 票 naslo-d3z.4)。
+# 注意:fstype token = cifs;选项带 username=(无密码);默认即 soft。
+481 959 0:136 / /mnt/cifs rw,relatime - cifs //remotesrv/smbshare rw,vers=3.1.1,cache=strict,upcall_target=app,username=naslo,uid=0,noforceuid,gid=0,noforcegid,addr=172.30.0.2,file_mode=0755,dir_mode=0755,soft,nounix,serverino,mapposix,reparse=nfs,nativesocket,symlink=native,rsize=4194304,wsize=4194304,bsize=1048576,echo_interval=60,actimeo=1,closetimeo=1

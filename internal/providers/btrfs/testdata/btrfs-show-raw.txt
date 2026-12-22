@@ -1,0 +1,12 @@
+Label: none  uuid: 9c8210e7-993f-422d-a62f-ec81e4dc7437
+	Total devices 1 FS bytes used 65346547712
+	devid    1 size 128849018880 used 107449679872 path /dev/sda2
+
+Label: 'b1'  uuid: 28e86d4c-8241-41af-95af-fada3f71bc1e
+	Total devices 2 FS bytes used 163840
+	devid    1 size 536870912 used 129171456 path /dev/loop6
+	devid    2 size 536870912 used 129171456 path /dev/loop7
+
+Label: none  uuid: 4639f3f1-e22f-4d79-b9ab-9c8e990f45d1
+	Total devices 1 FS bytes used 270219599872
+	devid    1 size 383003918336 used 327566753792 path /dev/sda3

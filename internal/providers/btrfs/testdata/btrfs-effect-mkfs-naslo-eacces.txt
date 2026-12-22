@@ -1,0 +1,23 @@
+btrfs-effect-mkfs-naslo-eacces.txt — 执行身份无权时的 mkfs.btrfs 失败词形(naslo-n1fi)
+
+出处:tests/vm 真机 nas-a(Debian 13, btrfs-progs v6.14)2026-10-09 实测。
+命令:`sudo -u naslo mkfs.btrfs -d raid1 -m raid1
+      /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1
+      /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK2`。
+前置观察:两块成员盘空白(lsblk 无 FSTYPE、blkid 无输出,rc=2)——失败与
+遗留签名/盘面内容无关;成因是执行身份(nasd 生产单元 User=naslo,uid 999,
+无补充组)对 brw-rw---- root:disk 的成员设备节点无打开权。mkfs.btrfs 把
+open EACCES 折成「probe … failed / cannot detect existing filesystem /
+use -f to force overwrite」的伪因词形,把身份缺口伪因归到盘面——本词形
+是 nasd 侧聚合身份预检(preflightAggregationIdentity,naslo-n1fi)要在
+spawn 前折掉的那类回答。退出码 1。
+
+-- 逐字输出(2026-10-09) --
+ERROR: btrfs-progs v6.14
+See https://btrfs.readthedocs.io for more information.
+
+probe of /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1 failed, cannot detect existing filesystem
+WARNING: cannot read superblock on /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1, please check manually
+
+ERROR: use the -f option to force overwrite of /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1
+rc=1

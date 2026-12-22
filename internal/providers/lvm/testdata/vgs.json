@@ -1,0 +1,12 @@
+  {
+      "report": [
+          {
+              "vg": [
+                  {"vg_name":"vg0", "vg_uuid":"yERbme-96KE-yy8c-fxkr-kVHo-Zj6T-xxNt7H", "vg_size":"1065353216B", "vg_free":"750780416B", "lv_count":"1", "pv_count":"2", "vg_attr":"wz--n--"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }

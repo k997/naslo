@@ -1,0 +1,988 @@
+/*
+ * Base layout for the skeleton pages. All visual values reference
+ * --naslo-* tokens from tokens.css — no raw colors/spacing live here.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute must always win over class display rules — a
+ * class like `.launcher-menu { display: flex }` otherwise defeats
+ * hidden="" and the "closed" menu keeps intercepting pointer events
+ * (caught by the real-backend e2e: a click landed on the invisible
+ * launcher instead of the Files toolbar). */
+[hidden] {
+  display: none !important;
+}
+
+/* Shared interaction states. Feature styles own their hover feedback
+ * (naslo-62rx: the reference board shows background/tint hover on every
+ * control, never an outline box — each surface below defines its own
+ * hover state, and the KEYBOARD focus ring stays global here). Disabled
+ * controls keep a clear affordance, invalid fields share the same
+ * token-backed error edge. */
+:where(button, input, select, textarea, a[href], [role="button"]):focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Native checkboxes/radios/progress take the accent instead of the UA
+ * default blue — the form controls keep their native shape but stop
+ * clashing with the NASlo palette (naslo-l0be baseline). */
+:where(input[type="checkbox"], input[type="radio"], progress, input[type="range"]) {
+  accent-color: var(--naslo-color-primary);
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled="true"]) {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+:where(button[aria-busy="true"], [aria-busy="true"], [data-loading="true"]) {
+  cursor: progress;
+}
+
+button[aria-busy="true"]:disabled {
+  cursor: progress;
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--naslo-color-danger);
+  box-shadow: 0 0 0 1px var(--naslo-color-danger-bg);
+}
+
+/* Shared page-header actions stay together beside their title. Settings
+ * appearance preferences use their own grid in settings.css. */
+.naslo-pagehead-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+/* The desktop shell is a full-window surface and must never scroll: #app
+ * centers a 100vh .desktop-page inside its padding, which mathematically
+ * leaves a 2x-padding scrollable overflow — any scroll trigger (wheel over
+ * the chrome, find-in-page, focus scroll, the test driver's
+ * scrollIntoViewIfNeeded) then shifted the whole shell AND tripped a
+ * headless-compositor stale-layer artifact that painted windows ~100px off
+ * their layout box (naslo-739g flake hunt: offsetTop 0 while the rect and
+ * the paint sat at layer.top - 101 with scrollY 48, persisting across
+ * reflows). The clip lives on HTML because Chromium does not propagate
+ * overflow: clip from body to the viewport (measured: the page still
+ * scrolled with a body-only rule). Clip is deliberate: unlike hidden it is
+ * not a scroll container at all, so nothing can scroll the viewport
+ * programmatically either. Pages without the shell keep scrolling. */
+html:has(.desktop-page) {
+  overflow: clip;
+}
+
+body {
+  background: var(--naslo-color-bg);
+  color: var(--naslo-color-text);
+  font-family: var(--naslo-font-family-ui);
+  font-size: var(--naslo-font-size-md);
+  line-height: var(--naslo-line-height);
+}
+
+#app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--naslo-space-6);
+}
+
+/* Desktop mode: give #app a definite height so the 100%-tall shell exactly
+ * fills the grid cell. A 100vh shell inside padded auto-height #app left a
+ * 2x-padding scrollable overflow — the whole shell could be scrolled
+ * (wheel over the chrome, find-in-page, test-driver scrolls), which both
+ * clips the chrome and tripped a headless-compositor stale-layer artifact
+ * painting windows off their layout box (naslo-739g flake hunt). The
+ * framed gutters now match on all four sides; the compact ≤840px mode
+ * below keeps its own full-bleed rules. */
+@media (min-width: 841px) {
+  #app:has(.desktop-page) {
+    height: 100vh;
+  }
+}
+
+/* Login and first-install wizard share the desktop's official wallpaper
+ * (theme-addressable --naslo-wallpaper): the brand surface starts at the
+ * first pixel, not on a bare background — the desktop hands over to a
+ * page that already looks like the product. Longhand background props
+ * mirror the .desktop-page application (multi-layer gradient token). */
+#app:has(.login-page),
+#app:has(.wizard-page) {
+  background: var(--naslo-wallpaper);
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+}
+
+.login-page {
+  width: min(420px, 100%);
+  background: color-mix(in srgb, var(--naslo-color-surface) 94%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-border) 80%, transparent);
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-window-active);
+  padding: var(--naslo-space-6);
+  display: grid;
+  gap: var(--naslo-space-4);
+}
+
+.login-header {
+  font-size: var(--naslo-font-size-md);
+  color: var(--naslo-color-text-muted);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.login-header span {
+  color: var(--naslo-color-text);
+  font-weight: 700;
+}
+
+.login-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--naslo-space-2);
+}
+
+.login-toolbar button {
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.login-toolbar button:hover {
+  color: var(--naslo-color-text);
+  border-color: var(--naslo-color-border-strong);
+}
+
+/* The language/theme dropdowns sit in the same card as relaxed 36px form
+ * controls — match their height so the toolbar stops reading as a stray
+ * native control (naslo-l0be login acceptance). */
+.login-toolbar .naslo-selector {
+  height: var(--naslo-control-height-relaxed);
+}
+
+/* Passkey sign-in is a secondary peer of the primary submit: same control
+ * height and radius as the form controls (it rendered with the browser's
+ * native button face before this rule existed). */
+.login-passkey {
+  height: var(--naslo-control-height-relaxed);
+  padding: 0 var(--naslo-space-3);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.login-passkey:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.login-passkey:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: default;
+}
+
+.login-passkey:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.login-page h1 {
+  margin: 0;
+  font-size: var(--naslo-font-size-xl);
+  font-weight: 600;
+}
+
+.login-form {
+  display: grid;
+  gap: var(--naslo-space-2);
+}
+
+.login-form label {
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+.login-form input {
+  height: var(--naslo-control-height-relaxed);
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  transition: border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.login-form input:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-color-bg);
+}
+
+.login-form input:focus-visible,
+.login-toolbar button:focus-visible,
+.login-form button[type="submit"]:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.login-form button[type="submit"] {
+  margin-top: var(--naslo-space-2);
+  height: var(--naslo-control-height-relaxed);
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-text-inverse);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.login-form button[type="submit"]:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+.login-form button[type="submit"]:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: progress;
+}
+
+.login-error {
+  margin: 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: var(--naslo-color-danger-bg);
+  color: var(--naslo-color-danger);
+  border: var(--naslo-border-width) solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.login-success {
+  margin: 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: var(--naslo-color-success-bg);
+  color: var(--naslo-color-success);
+  border: var(--naslo-border-width) solid var(--naslo-color-success);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+}
+
+/*
+ * Dual-mode login (naslo-3oc): password login is the primary form; the
+ * first-install bootstrap is a collapsed disclosure below a divider. All
+ * visual values reference --naslo-* tokens from tokens.css.
+ */
+.login-bootstrap {
+  display: grid;
+  gap: var(--naslo-space-2);
+  padding-top: var(--naslo-space-3);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.login-bootstrap-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  color: var(--naslo-color-text-muted);
+}
+
+.login-disclosure {
+  justify-self: start;
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.login-disclosure:hover {
+  color: var(--naslo-color-text);
+  border-color: var(--naslo-color-border-strong);
+}
+
+.login-disclosure:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/*
+ * Desktop shell (issue naslo-53j.2): top bar, window layer, taskbar,
+ * launcher menu, global search. All visual values reference --naslo-*
+ * tokens from tokens.css.
+ */
+
+.desktop-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  /* 100% of the definite grid cell (see the #app:has(.desktop-page) rule
+   * above) — never taller than the cell, so the shell leaves no page
+   * overflow to scroll (naslo-739g). */
+  height: 100%;
+}
+
+/* Top bar = the reference menu bar (①): a slim translucent strip floating
+ * over the wallpaper — brand wordmark on the left, global search next to
+ * it, status entries pushed to the right edge. No solid surface, no
+ * hairline: the blur separates it from the windows underneath. */
+.desktop-topbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-3);
+  min-height: 44px;
+  padding: var(--naslo-space-1) var(--naslo-space-4);
+  background: var(--naslo-color-glass-chrome);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* Brand wordmark (reference top-left "NASlo"): pure chrome artwork, so it
+ * lives in CSS — the top bar DOM stays search + status entries only. */
+.desktop-topbar::before {
+  content: "NASlo";
+  flex: none;
+  font-family: var(--naslo-font-family-brand);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--naslo-color-text);
+  text-shadow: var(--naslo-glow-on-wallpaper);
+}
+
+/* The status entries (task center / notification center / transfer) mount
+ * after the search box; the first one pulls the group to the right edge. */
+.desktop-topbar > .taskcenter-button {
+  margin-left: auto;
+}
+
+/* Menu-bar clock (naslo-g30og): the macOS status-cluster convention —
+ * quiet ambient text at the bar's right edge, after the status entries. */
+.topbar-clock {
+  flex: none;
+  color: var(--naslo-color-text-muted);
+  font-family: var(--naslo-font-family-ui);
+  font-size: var(--naslo-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.global-search {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+
+/* Quiet spotlight-style field on the translucent bar (reference ①: the
+ * status bar carries only what is needed; search reads as a pill, not a
+ * boxed form control). */
+.global-search-input {
+  width: 100%;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  background: color-mix(in srgb, var(--naslo-color-surface) 62%, transparent);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-border) 70%, transparent);
+  border-radius: var(--naslo-radius-pill);
+  font-size: var(--naslo-font-size-md);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.global-search-input:hover {
+  background: color-mix(in srgb, var(--naslo-color-surface) 82%, transparent);
+  border-color: var(--naslo-color-border);
+}
+
+.global-search-input:focus-visible,
+.launcher-app:focus-visible,
+.dock-item:focus-visible,
+.dock-launcher:focus-visible,
+.desktop-icon:focus-visible,
+.window-control:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.global-search-results {
+  position: absolute;
+  top: calc(100% + var(--naslo-space-1));
+  left: 0;
+  right: 0;
+  /* Panel tier (naslo-9o28c): the dropdown is a global floating surface,
+   * same tier as the launcher menu (4000 was the pre-tier ad-hoc value;
+   * inside the top bar's stacking context the swap is notation only). */
+  z-index: var(--naslo-z-panel);
+  max-height: min(480px, 60vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--naslo-space-1);
+  list-style: none;
+  background: var(--naslo-color-surface);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  box-shadow: var(--naslo-shadow-window-active);
+}
+
+.global-search-open {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.global-search-open:hover {
+  background: var(--naslo-color-surface-raised);
+}
+
+/* naslo-g30og (Spotlight 键盘契约): the ArrowUp/Down row carries the same
+ * face as hover, plus the focus ring when it got focus via Enter. */
+.global-search-open.global-search-active {
+  background: var(--naslo-color-surface-raised);
+}
+
+.global-search-no-results-line {
+  display: block;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+/* Indexed-file leg (naslo-rvj): the source label separates the content-index
+ * results from the local ones; the snippet rides muted under the file name
+ * (verbatim product data, title carries the same text). */
+.global-search-section-label {
+  display: block;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.global-search-indexed-name {
+  margin-right: var(--naslo-space-2);
+}
+
+.global-search-indexed-snippet {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.global-search-supplement-line {
+  display: block;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.desktop-windows {
+  position: relative;
+  /* Clip, not hidden: the layer is the windows' positioning plate and must
+   * not be a scroll container either — programmatic scrolls (e.g. the test
+   * driver's scrollIntoViewIfNeeded) would shift every window at once
+   * (naslo-739g, same class as the viewport scroll artifact). */
+  overflow: clip;
+  flex: 1;
+  /* The layer is a full-surface positioning plate painted AFTER the icon
+   * grid (same stacking level, later tree order — desktop.css puts the
+   * grid at z-index: 0). As a plain box it swallowed every click aimed at
+   * the desktop icons underneath (naslo-u0ja: the real-browser hit test
+   * failed with "desktop-windows intercepts pointer events"). The plate
+   * is click-through; only the windows floating in it take pointers. */
+  pointer-events: none;
+}
+
+.desktop-windows > .window {
+  pointer-events: auto;
+}
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--naslo-color-glass-window);
+  backdrop-filter: blur(20px) saturate(1.16);
+  -webkit-backdrop-filter: blur(20px) saturate(1.16);
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-border) 78%, var(--naslo-color-glass-edge));
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-window-inactive);
+  overflow: hidden;
+  /* Window Open 180ms (reference 动效): plays once on node creation
+   * (windows are keyed and reused across renders, so drags never replay
+   * it). */
+  animation: window-in var(--naslo-motion-window) var(--naslo-ease-out);
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.window[data-status="maximized"] {
+  /* Maximize fills the WINDOW LAYER, not the DESKTOP_AREA table: the wm
+   * numeric model stays 1920x1080, but the layer is viewport-sized and
+   * overflow:hidden — applying the model px verbatim pushed the window's
+   * far side (and the body scrollbar with it) out of the visible area,
+   * so maximized content was unreachable and the wheel appeared dead
+   * (naslo-739g). The !important declarations override the inline
+   * geometry sync exactly like the ≤840px fitted-window rule below;
+   * unmaximize re-syncs the inline geometry. */
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.window[data-focused="true"] {
+  border-color: var(--naslo-color-border-strong);
+  box-shadow: var(--naslo-shadow-window-active);
+}
+
+/* Window chrome: traffic lights — three round dots on the titlebar's LEFT
+ * edge (DOM order in desktop.ts: close/min/max/title), the title optically
+ * centered over the full bar. Form comes from the naslo-62rx design board;
+ * semantics follow TRUE macOS (2026-10-10 user ruling, naslo-7vsj):
+ * leftmost red = close / middle yellow = minimize / rightmost green =
+ * maximize. The rules below bind each class to its same-named token, so
+ * the macOS mapping lives in the token VALUES (tokens.css) and these
+ * bindings follow it unchanged — the dots keep their visual form. (fnOS,
+ * the product reference, has no colored lights at all.) The bar itself
+ * melts into the window surface; only a hairline separates it from the
+ * body. */
+.window-titlebar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  min-height: 38px;
+  padding: var(--naslo-space-1) var(--naslo-space-3);
+  background: var(--naslo-color-glass-chrome);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  cursor: grab;
+  user-select: none;
+}
+
+.window[data-focused="true"] .window-titlebar {
+  border-bottom-color: var(--naslo-color-border-strong);
+}
+
+/* Absolutely centered so the unequal flanks (dots vs empty right edge)
+ * never pull the label off center; clips before it can reach the dots. */
+.window-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 130px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--naslo-font-size-title);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* --- traffic lights -------------------------------------------------------
+ * Always-visible colored dots (reference form); the glyph is revealed on
+ * titlebar hover (macOS affordance). Unfocused windows mute the dots to a
+ * single neutral — hover restores the colors. */
+.window-control {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  background: var(--naslo-traffic-min);
+  color: var(--naslo-traffic-glyph);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out),
+    filter var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+/* naslo-9o28c (红绿灯命中区): the visual dot stays 12px (the naslo-62rx
+ * board form), but a 12px target is far under any comfortable pointer
+ * size. The ::before spreads the clickable/pressable area to ≥24px around
+ * the dot without repainting it (transparent, borderless); it is part of
+ * the button element, so hover/active/focus and the drag-handler's
+ * "never on a button" exclusion all keep working — the keyboard focus
+ * ring still draws on the button box itself. Adjacent lights' hot zones
+ * overlap slightly (macOS does the same); the later DOM sibling wins the
+ * overlap, matching the left-to-right slot order. */
+.window-control::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.traffic-max {
+  background: var(--naslo-traffic-max);
+}
+
+.traffic-close {
+  background: var(--naslo-traffic-close);
+}
+
+.window-control svg {
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+  transition: opacity var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.window-titlebar:hover .window-control svg,
+.window-control:focus-visible svg {
+  opacity: 1;
+}
+
+.window-control:hover {
+  filter: brightness(0.88);
+}
+
+.window-control:active {
+  filter: brightness(0.78);
+}
+
+/* Unfocused window: dots collapse to one quiet neutral until the pointer
+ * enters the titlebar (macOS inactive-state behavior). */
+.window[data-focused="false"] .window-control:not(:focus-visible) {
+  background: var(--naslo-color-border-strong);
+}
+
+.window[data-focused="false"] .window-titlebar:hover .window-control:not(:focus-visible) {
+  background: var(--naslo-traffic-min);
+}
+
+.window[data-focused="false"] .window-titlebar:hover .traffic-max {
+  background: var(--naslo-traffic-max);
+}
+
+.window[data-focused="false"] .window-titlebar:hover .traffic-close {
+  background: var(--naslo-traffic-close);
+}
+
+.window-body {
+  flex: 1;
+  padding: var(--naslo-space-3);
+  overflow: auto;
+  font-size: var(--naslo-font-size-md);
+  /* 窗口内容盒 = 应用级 @container 查询的"祖先容器"(naslo-9o28c):
+   * @container 规则永远匹配不了容器元素自身(没有更靠外的容器可查),
+   * 所以 .files-app ≤680 的列翻转、.dashboard ≤520 的紧凑内衬这类
+   * "容器自身"规则此前是死规则——390px 移动端 Files 侧栏挤压、按钮
+   * 文字逐字竖排、文件名整列消失(实机截图取证)。给 window-body 设
+   * inline-size 容器后,app 根元素作为它的后代即可按窗口宽度查询;
+   * app 内部后代仍解析到更近的 app 容器,语义不变。window-body 的
+   * 宽度来自窗口交叉轴拉伸,与内容无关,inline-size 收纳安全。 */
+  container-type: inline-size;
+}
+
+/* App-managed surfaces go edge-to-edge under the titlebar (macOS app
+ * window anatomy: toolbar/content own their insets; the generic 12px
+ * body padding would draw a white frame around the settings sidebar and
+ * the files toolbar). Every builtin app root already boxes itself
+ * (dashboard/network/media carry padding; files/photos get toolbar
+ * padding in their stylesheets), so the body becomes a pure flex plate.
+ * Unknown/non-app windows keep the generic padding. */
+.window-body:has(> .settings-root),
+.window-body:has(> .files-app),
+.window-body:has(> .media-app),
+.window-body:has(> .photos-app),
+.window-body:has(> .dashboard),
+.window-body:has(> .network-root) {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.window-body:has(> .settings-root) > .settings-root,
+.window-body:has(> .files-app) > .files-app,
+.window-body:has(> .media-app) > .media-app,
+.window-body:has(> .photos-app) > .photos-app,
+.window-body:has(> .dashboard) > .dashboard,
+.window-body:has(> .network-root) > .network-root {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Thin, quiet scrollbars inside windows (macOS overlay feel): the track
+ * disappears, the thumb only shows against the surface. */
+.window-body,
+.window-body * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--naslo-color-text) 22%, transparent) transparent;
+}
+
+.app-files {
+  display: flex;
+  gap: var(--naslo-space-2);
+  align-items: baseline;
+}
+
+.app-files-path {
+  font-family: monospace;
+  color: var(--naslo-color-text);
+}
+
+.window-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  /* The titlebar's own rule (user-select:none above): a drag that starts
+   * here must resize, never box-select the window's text — the selection
+   * anchors at the press target, so none on the handle blocks it (naslo-
+   * ktrf). Pure CSS on purpose: preventDefault on the mousedown would
+   * work too, but CSS keeps the gesture contract in one place. */
+  user-select: none;
+}
+
+/* Motion (spec §7) honors the OS reduce setting globally: any surface that
+ * declared a transition/animation collapses instead of moving. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Narrow screens use the same application surfaces in a full-screen
+ * layout. Desktop discovery chrome (wallpaper icons, global search and
+ * Dock) gives way to each app's own navigation; the window title remains
+ * as a compact app bar, with no window-management controls. */
+@media (max-width: 840px) {
+  #app {
+    min-height: 100dvh;
+    height: 100dvh;
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .desktop-page {
+    min-width: 0;
+    height: 100dvh;
+    background: var(--naslo-color-bg);
+  }
+
+  .desktop-topbar,
+  .desktop-icons {
+    display: none;
+  }
+
+  .desktop-windows {
+    min-height: 0;
+    position: absolute;
+    inset: 0 0 calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .window {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The maximized case is owned by the global .window[data-status=
+   * "maximized"] fill rule above (naslo-739g): at compact widths it
+   * naturally fills the fitted layer with no extra override. */
+
+  .window-titlebar {
+    min-height: calc(48px + env(safe-area-inset-top, 0px));
+    flex: 0 0 auto;
+    gap: var(--naslo-space-2);
+    padding: env(safe-area-inset-top, 0px) var(--naslo-space-4) 0;
+    cursor: default;
+    touch-action: manipulation;
+  }
+
+  .window-titlebar .window-control {
+    display: none;
+  }
+
+  .window-title {
+    left: var(--naslo-space-4);
+    transform: none;
+    max-width: calc(100% - 32px);
+    text-align: left;
+  }
+
+  .window-resize {
+    display: none;
+  }
+
+  .desktop-page .dock {
+    position: absolute;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0;
+    padding: 0 var(--naslo-space-3) env(safe-area-inset-bottom, 0px);
+    border: 0;
+    border-top: var(--naslo-border-width) solid var(--naslo-color-glass-edge);
+    border-radius: 0;
+    background: var(--naslo-color-glass-dock);
+    box-shadow: var(--naslo-shadow-glass-inset);
+    scrollbar-width: none;
+  }
+
+  .desktop-page .dock-launcher,
+  .desktop-page .dock-item {
+    width: 44px;
+    height: 44px;
+    transform: none !important;
+  }
+
+  .desktop-page .dock-launcher svg,
+  .desktop-page .dock-item svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .desktop-page .dock-launcher:hover,
+  .desktop-page .dock-item:hover {
+    background: transparent;
+  }
+}
+
+.launcher-menu {
+  position: absolute;
+  /* The launcher trigger lives in the Dock (spec §2): the menu pops ABOVE
+   * the dock zone instead of under the old top bar. Panel tier
+   * (naslo-9o28c). */
+  bottom: 104px;
+  left: var(--naslo-space-3);
+  z-index: var(--naslo-z-panel);
+  min-width: 224px;
+  padding: var(--naslo-space-2);
+  background: color-mix(in srgb, var(--naslo-color-surface) 88%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-window-active);
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  animation: launcher-in var(--naslo-motion-menu) var(--naslo-ease-out);
+}
+
+@keyframes launcher-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* macOS-launcher row language (reference ③): quiet "启动器" caption, then
+ * small icon + title rows that highlight as one soft pill. */
+.launcher-title {
+  margin: 0;
+  padding: var(--naslo-space-1) var(--naslo-space-2) 0;
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  color: var(--naslo-color-text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.launcher-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.launcher-app {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  font-size: var(--naslo-font-size-md);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.launcher-app:hover {
+  background: color-mix(in srgb, var(--naslo-color-primary) 14%, transparent);
+}
+
+.launcher-app-icon {
+  /* The 1.5em square the row budgets for the icon (macOS-launcher row
+   * shape: small icon + title on one centered row). appIcon() injects a
+   * 64px-attr SVG; without an explicit box + SVG constraint it rendered
+   * at intrinsic size and overflowed/misaligned the entry (naslo-flpu,
+   * e2e: svg 64px inside a 21.5px budget). */
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.5em;
+  height: 1.5em;
+  text-align: center;
+}
+
+.launcher-app-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,0 +1,16 @@
+2026年 10月 19日 星期一 19:30:02 CST
+=== RUN   TestMfe2CollectionAddDualFaceProbeRealDocker
+    dockerorphans.go:203: docker-orphans: no nas-* compose stacks on host
+    dockerorphans.go:454: docker-orphans: no bare vertical containers in the sweep namespaces on host
+=== PAUSE TestMfe2CollectionAddDualFaceProbeRealDocker
+=== CONT  TestMfe2CollectionAddDualFaceProbeRealDocker
+    mfe2_probe_test.go:122: round 0 settle=665ms admin=[YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY] user=[2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY,2:YY]
+    mfe2_probe_test.go:122: round 1 settle=13.6s admin=[YY] user=[2:YY]
+    mfe2_probe_test.go:122: round 2 settle=13.7s admin=[YY] user=[2:YY]
+    mfe2_probe_test.go:122: round 3 settle=12.799s admin=[YY] user=[2:YY]
+    mfe2_probe_test.go:122: round 4 settle=21.999s admin=[YY] user=[2:YY]
+    mfe2_probe_test.go:122: round 5 settle=13.801s admin=[YY] user=[2:YY]
+--- PASS: TestMfe2CollectionAddDualFaceProbeRealDocker (518.62s)
+PASS
+ok  	naslo/internal/integrations/jellyfin	518.634s
+2026年 10月 19日 星期一 19:38:42 CST

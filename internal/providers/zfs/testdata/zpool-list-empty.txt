@@ -1,0 +1,4 @@
+# zpool list 无池(leg1,rc=0,stdout 逐字)——"诚实空集"不是空渲染
+no pools available
+# zpool import 无池(leg1,rc=0,stdout 逐字)
+no pools available to import

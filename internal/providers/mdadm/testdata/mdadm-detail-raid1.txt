@@ -1,0 +1,28 @@
+/dev/md1:
+           Version : 1.2
+     Creation Time : Mon Oct  5 22:49:21 2026
+        Raid Level : raid1
+        Array Size : 523264 (511.00 MiB 535.82 MB)
+     Used Dev Size : 523264 (511.00 MiB 535.82 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Mon Oct  5 22:49:21 2026
+             State : clean, resyncing 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+     Resync Status : 38% complete
+
+              Name : 5fb6525d01da:1  (local to host 5fb6525d01da)
+              UUID : 4da886f9:7b153b10:161612e9:d8c0f6eb
+            Events : 6
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      active sync   /dev/loop1

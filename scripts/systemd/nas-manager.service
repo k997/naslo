@@ -1,0 +1,87 @@
+# nas-manager.service — naslo 可选 NAS Manager systemd 单元（由
+# scripts/install.sh 安装到 /etc/systemd/system/；两进程部署形态见
+# docs/architecture.md §1/§1.1：Manager 与 Core 同机部署，仅经 Core 固定
+# 同源路由 /api/v1/manager/* 对外，不直接暴露）。
+#
+# 字段来源（逐项对到 cmd/nas-manager/main.go serve 的真实 flag）：
+#   ExecStart   nas-manager serve -addr <host:port> -core-url <url>
+#               -data-dir <path>
+#               缺省即 127.0.0.1:8092 / http://127.0.0.1:8091 与
+#               /var/lib/naslo-manager；此处显式写出，与代码缺省一致，
+#               读单元即见部署姿态。
+#   监听门：Manager 只接受裸 loopback 字面量 127.0.0.1/[::1]
+#   （managercore.ValidateLoopbackListenAddr，contentd 的收紧版——Manager
+#   面是服务令牌认证，任何非 loopback 监听都等于把弱认证面暴露到网络）。
+#
+# 安全裁决（非 root 运行 + 硬化；与 contentd.service 在案裁决同形）：
+#   - Manager 是 helper 的唯一授权调用方（§1「nas-helper 本机 root 执行
+#     器，仅接受 Manager 调用」）：专用系统账号 naslo-manager（install.sh
+#     创建，主组 naslo，nologin），helper 单元的 -allow-uid 钉死本账号
+#     数字 uid——contentd 的 uid（naslo）即使被攻破，其动作呼叫也在
+#     SO_PEERCRED 的 allow-uid 门被拒（helper 拒绝执行任何动作），特权
+#     路径与网络面进程分离。授权分两层，如实记录：socket 文件层
+#     （0660 root:naslo）按组放行——naslo 与 naslo-manager 同主组 naslo，
+#     socket connect 都成立；动作授权层（协议内 SO_PEERCRED allow-uid）
+#     只放行 naslo-manager。Group=naslo 是 helper socket 面的组可达性：
+#     systemd 与 OpenRC/runit 三种 init 用同一「主组 naslo」表达
+#     （OpenRC 的 command_user 只收单组，无 SupplementaryGroups 等价物；
+#     主组统一是跨 init 的一致形状）。
+#   - 数据目录 /var/lib/naslo-manager 由 systemd StateDirectory 保障存在
+#     与属主（0700）：管理控制库 naslo-manager.db、share_bindings 台账、
+#     mount_records 挂载台账、apps/apps-compose 布局、证书代际、网络
+#     回退台账（network/pending-rollback.json）都在这里，与 Core 的
+#     naslo-content 互不重叠（两库不互写，§1.1）。0700 owner-only：
+#     naslo（contentd）对 Manager 状态目录零读面。
+#   - ProtectSystem=full 而非 strict、不设 ProtectHome：Manager 的受控
+#     写面在状态目录内，但观察面要读全盘（磁盘扫描/挂载表/服务枚举），
+#     只读保护系统代码与配置即可，与产品读面一致的诚实基线。
+#   - RestrictAddressFamilies 含 AF_NETLINK：Manager 进程内自跑 iproute2
+#     观察命令（network.link.addr.show 命令类）与 lsblk 等块设备枚举，
+#     都走 netlink 套接字（nas-helper.service naslo-t55k 在案教训：
+#     缺 AF_NETLINK 的沙箱内 spawn 即败）。helper 调用走 AF_UNIX，
+#     Core 协调通道走 AF_INET（loopback）。
+#   - CapabilityBoundingSet= 置空：特权动作全部经 helper（root），本
+#     进程零能力，显式置空防 exec 链意外取回。
+#   - 不设 PrivateTmp/Protect* 等 mount-namespace 开关：Manager 是
+#     helper 的调用方与宿主观察者，效应必须落在真实世界（nas-helper
+#     .service naslo-w10 在案取证：任何隐含 mount namespace 的开关都会
+#     把观察面与效应面隔进私有 ns）。
+#
+# 服务令牌：EnvironmentFile=/etc/naslo/manager-token（install.sh 铸造，
+# 0600 root:root；systemd 以 PID1 身份读取注入 env，文件本身不进进程
+# 可见面）。env NASLO_MANAGER_TOKEN 是启动必填（空令牌拒绝启动，
+# fail-closed——恒放行门不存在这种部署）。
+#
+# 单元拓扑：After=network.target 仅因绑定 TCP 监听。与 contentd 无跨单
+# 元依赖（§1.1：Core 停止/升级不影响 Manager 的单元生命周期；Manager
+# 启动也不等待 Core——协调通道对端不可达时逐请求 typed 诚实呈现，
+# 观察循环照常运行）。
+
+[Unit]
+Description=naslo NAS Manager (nas-manager, optional management plane)
+After=network.target
+
+[Service]
+Type=simple
+User=naslo-manager
+Group=naslo
+StateDirectory=naslo-manager
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/naslo/manager-token
+ExecStart=/usr/local/bin/nas-manager serve -addr 127.0.0.1:8092 -core-url http://127.0.0.1:8091 -data-dir /var/lib/naslo-manager
+
+# 长驻服务：异常退出拉起；SIGTERM 优雅关停（nas-manager 自带 10s drain）。
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+# 硬化基线（与上述裁决一致的子集；无任何隐含 mount namespace 的开关）。
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

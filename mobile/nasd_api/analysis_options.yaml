@@ -1,0 +1,7 @@
+# GENERATED PACKAGE - managed by tools/regenerate_client.sh; do not hand-edit.
+# The dart template emits template-artifact analyzer warnings; severity-mapped
+# here so "flutter analyze 0 issue" stays a real gate. Analyzer *errors*
+# cannot be silenced this way and will still fail the build.
+analyzer:
+  errors:
+    unnecessary_null_comparison: ignore

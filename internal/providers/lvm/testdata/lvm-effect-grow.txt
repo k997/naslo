@@ -1,0 +1,54 @@
+===== LVM VGEXTEND+LVEXTEND (修改词形: vgextend <vg> <new-pv>; lvextend -l +100%FREE <vg/lv>) =====
+
+--- RUN: mdadm --zero-superblock /dev/loop0
+mdadm: Unrecognised md component device - /dev/loop0
+RC=0
+
+--- RUN: wipefs -a /dev/loop0
+RC=0
+
+--- RUN: pvcreate /dev/loop0
+  Physical volume "/dev/loop0" successfully created.
+RC=0
+
+--- RUN: vgextend naslopintest /dev/loop0
+  Volume group "naslopintest" successfully extended
+RC=0
+
+--- RUN: vgs --reportformat json --units b -o vg_name,vg_uuid,vg_size,vg_free,lv_count,pv_count,vg_attr
+  {
+      "report": [
+          {
+              "vg": [
+                  {"vg_name":"naslopintest", "vg_uuid":"Lao8aV-X98r-YNND-hdwb-0Kym-BGt2-010eXD", "vg_size":"1598029824B", "vg_free":"532676608B", "lv_count":"1", "pv_count":"3", "vg_attr":"wz--n--"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
+RC=0
+
+--- RUN: lvextend -l +100%FREE naslopintest/data
+  Size of logical volume naslopintest/data changed from 1016.00 MiB (254 extents) to <1.49 GiB (381 extents).
+  Logical volume naslopintest/data successfully resized.
+RC=0
+
+--- RUN: lvs --reportformat json --units b -o lv_name,vg_name,lv_uuid,lv_size,lv_attr,lv_layout,segtype,lv_path,lv_dm_path
+  {
+      "report": [
+          {
+              "lv": [
+                  {"lv_name":"data", "vg_name":"naslopintest", "lv_uuid":"6eIyoc-tEG8-vVFc-zt2y-z8Zb-qNKW-Orfxsh", "lv_size":"1598029824B", "lv_attr":"-wi-a-----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/naslopintest/data", "lv_dm_path":"/dev/mapper/naslopintest-data"},
+                  {"lv_name":"data", "vg_name":"naslopintest", "lv_uuid":"6eIyoc-tEG8-vVFc-zt2y-z8Zb-qNKW-Orfxsh", "lv_size":"1598029824B", "lv_attr":"-wi-a-----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/naslopintest/data", "lv_dm_path":"/dev/mapper/naslopintest-data"},
+                  {"lv_name":"data", "vg_name":"naslopintest", "lv_uuid":"6eIyoc-tEG8-vVFc-zt2y-z8Zb-qNKW-Orfxsh", "lv_size":"1598029824B", "lv_attr":"-wi-a-----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/naslopintest/data", "lv_dm_path":"/dev/mapper/naslopintest-data"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
+RC=0
+

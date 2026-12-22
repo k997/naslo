@@ -1,0 +1,1 @@
+ALTER TABLE upload_sessions ADD COLUMN staging_btime INTEGER NOT NULL DEFAULT 0;

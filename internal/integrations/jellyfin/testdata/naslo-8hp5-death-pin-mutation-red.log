@@ -1,0 +1,6 @@
+=== RUN   TestWaitForSettledUpstreamDeathIsTypedAndImmediate
+    playlist_settle_test.go:71: dead upstream during member-set read-back: err=OPERATION_UNCERTAIN: jellyfin accepted member set of collection coll-dead (items feature) but the read-back did not settle within 15s state=operation_uncertain, want typed DEPENDENCY_BLOCKED/backend_unavailable
+--- FAIL: TestWaitForSettledUpstreamDeathIsTypedAndImmediate (15.13s)
+FAIL
+FAIL	naslo/internal/integrations/jellyfin	15.151s
+FAIL

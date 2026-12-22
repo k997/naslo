@@ -1,0 +1,6 @@
+===== LVM VGCHANGE -ay (导入/激活词形) =====
+
+--- RUN: vgchange -ay naslopintest
+  0 logical volume(s) in volume group "naslopintest" now active
+RC=0
+

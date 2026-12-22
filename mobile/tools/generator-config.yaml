@@ -1,0 +1,7 @@
+# openapi-generator dart 生成器配置(naslo-awk)。
+# 生成物为入库工件(mobile/nasd_api/,全部提交);再生成只经
+# tools/regenerate_client.sh,手工编辑会被下一次再生成无声覆盖。
+pubName: nasd_api
+pubLibrary: nasd_api
+pubVersion: 0.1.0
+pubDescription: nasd API client generated from docs/api/openapi.yaml (naslo-awk; AUTO-GENERATED, DO NOT HAND-EDIT)

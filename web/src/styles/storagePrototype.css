@@ -1,0 +1,287 @@
+/* --- Spaces & Disks visual prototype, converged direction (naslo-ywch) ---
+ * Single dev-only direction converged from the naslo-e9rd variants:
+ * spaces as a scannable card directory, supporting subsections in
+ * production order, detail as a hairline record. Scoped to the prototype
+ * marker; the production page keeps its own layout.
+ *
+ * Breakpoint contract: the card/record treatments live in ≥841px. Below
+ * that every wrapper goes display:contents so the production responsive
+ * rules (data-mobile-cards, stacked subsections) render untouched — zero
+ * mobile regression surface. Components consume --naslo-* tokens only. */
+
+.storage-prototype-list,
+.storage-prototype-directory,
+.storage-prototype-detail,
+.storage-prototype-detail-alerts,
+.storage-prototype-detail-resources,
+.storage-prototype-detail-record {
+  min-width: 0;
+}
+
+@media (min-width: 841px) {
+  /* --- list scaffolding -------------------------------------------------- */
+
+  .storage-prototype-list {
+    display: grid;
+    gap: var(--naslo-space-4);
+  }
+
+  /* --- spaces directory: rows become cards ------------------------------- */
+
+  .storage-prototype-directory [data-testid="storage-spaces-list"] {
+    display: block;
+    border: 0;
+    border-radius: 0;
+    border-spacing: 0;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .storage-prototype-directory [data-testid="storage-spaces-list"] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .storage-prototype-directory [data-testid="storage-spaces-list"] tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--naslo-space-3);
+  }
+
+  .storage-prototype-directory [data-testid="storage-space-row"] {
+    display: flex;
+    flex-direction: column;
+    padding: var(--naslo-space-3) var(--naslo-space-4);
+    border: var(--naslo-border-width) solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-lg);
+    background: var(--naslo-color-surface);
+    box-shadow: var(--naslo-shadow-raised);
+    transition:
+      border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+      box-shadow var(--naslo-motion-hover) var(--naslo-ease-out),
+      transform var(--naslo-motion-hover) var(--naslo-ease-out);
+  }
+
+  .storage-prototype-directory [data-testid="storage-space-row"]:hover {
+    border-color: var(--naslo-color-border-strong);
+    box-shadow: var(--naslo-shadow-popover);
+    transform: translateY(-1px);
+  }
+
+  /* The production row-hover wash fills card edges square; the card lift
+   * above is the whole hover signal. (0,3,1) beats the production
+   * `.settings-table tbody tr:hover td` (0,2,2). */
+  .storage-prototype-directory [data-testid="storage-space-row"]:hover td,
+  .storage-prototype-directory [data-testid="storage-space-row"] td:hover {
+    background: transparent;
+  }
+
+  .storage-prototype-directory [data-testid="storage-space-row"] td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--naslo-space-2);
+    padding: var(--naslo-space-1) 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .storage-prototype-directory [data-testid="storage-space-row"] td::before {
+    content: attr(data-label);
+    color: var(--naslo-color-text-muted);
+    font-size: var(--naslo-font-size-sm);
+    font-weight: 400;
+  }
+
+  /* Name leads the card; drift and relation badges wrap beneath it. */
+  .storage-prototype-directory [data-testid="storage-space-row"] td:first-child {
+    display: block;
+    padding: 0 0 var(--naslo-space-2);
+    margin-bottom: var(--naslo-space-1);
+    border-bottom: var(--naslo-border-width) solid
+      color-mix(in srgb, var(--naslo-color-border) 62%, transparent);
+    font-size: var(--naslo-font-size-lg);
+    font-weight: 600;
+  }
+
+  .storage-prototype-directory [data-testid="storage-space-row"] td:first-child::before {
+    content: none;
+  }
+
+  /* --- empty state: frame it, don't leave a bare line -------------------- */
+
+  .storage-prototype-directory [data-testid="storage-spaces-empty"] {
+    margin: 0;
+    padding: var(--naslo-space-6) var(--naslo-space-4);
+    border: var(--naslo-border-width) dashed var(--naslo-color-border);
+    border-radius: var(--naslo-radius-lg);
+    color: var(--naslo-color-text-muted);
+    text-align: center;
+  }
+
+  /* --- supporting subsections --------------------------------------------
+   * Topology / disks / init keep the production subsection language (top
+   * hairline); the wrapper adds no chrome of its own. */
+
+  .storage-prototype-list > .settings-subsection {
+    min-width: 0;
+  }
+
+  /* Size column reads right-aligned with tabular figures; the expanded
+   * device-details fold squeezes it, so keep sizes on one line. Status
+   * badges don't break mid-word either. */
+  .storage-prototype-list [data-testid="storage-disks-list"] th:nth-child(2),
+  .storage-prototype-list [data-testid="storage-disks-list"] td:nth-child(2) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .storage-prototype-list [data-testid="storage-disks-list"] .settings-device-state {
+    white-space: nowrap;
+  }
+
+  /* --- space detail: hairline record ------------------------------------- */
+
+  .storage-prototype-detail {
+    display: grid;
+    gap: var(--naslo-space-4);
+  }
+
+  .storage-prototype-detail-record {
+    padding: var(--naslo-space-2) var(--naslo-space-4);
+    border: var(--naslo-border-width) solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-lg);
+    background: var(--naslo-color-surface);
+    box-shadow: var(--naslo-shadow-raised);
+  }
+
+  .storage-prototype-detail-record .settings-detailtitle {
+    margin: var(--naslo-space-2) 0;
+    font-size: var(--naslo-font-size-xl);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .storage-prototype-detail-record .settings-field {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--naslo-space-4);
+    padding: var(--naslo-space-2) 0;
+    border-bottom: var(--naslo-border-width) solid
+      color-mix(in srgb, var(--naslo-color-border) 62%, transparent);
+  }
+
+  .storage-prototype-detail-record .settings-field:last-child {
+    border-bottom: 0;
+  }
+
+  .storage-prototype-detail-record .settings-fieldlabel {
+    color: var(--naslo-color-text-muted);
+    font-size: var(--naslo-font-size-sm);
+    font-weight: 400;
+  }
+
+  .storage-prototype-detail-alerts:empty {
+    display: none;
+  }
+
+  .storage-prototype-detail-alerts > .settings-subsection {
+    margin-top: 0;
+  }
+
+  /* Resources are objects, not page sections: cards matching the directory
+   * card language (bindings, grants). */
+  .storage-prototype-detail-resources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--naslo-space-4);
+  }
+
+  .storage-prototype-detail-resources > .settings-subsection {
+    margin-top: 0;
+    padding: var(--naslo-space-2) var(--naslo-space-4) var(--naslo-space-3);
+    border: var(--naslo-border-width) solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-lg);
+    background: var(--naslo-color-surface);
+    box-shadow: var(--naslo-shadow-raised);
+  }
+
+  .storage-prototype-detail-resources > .settings-subsection > h4 {
+    margin-top: var(--naslo-space-2);
+  }
+}
+
+/* --- dev switcher pill ----------------------------------------------------- */
+
+.storage-prototype-switcher {
+  position: fixed;
+  z-index: 10000;
+  right: var(--naslo-space-4);
+  bottom: var(--naslo-space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-1);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-pill);
+  background: color-mix(in srgb, var(--naslo-color-surface) 94%, transparent);
+  box-shadow: var(--naslo-shadow-popover);
+  backdrop-filter: blur(14px);
+}
+
+.storage-prototype-flag {
+  padding: 2px var(--naslo-space-2);
+  border-radius: var(--naslo-radius-pill);
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.storage-prototype-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  border: 0;
+  border-radius: var(--naslo-radius-pill);
+  background: transparent;
+  color: var(--naslo-color-text);
+  cursor: pointer;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.storage-prototype-toggle:hover {
+  background: var(--naslo-fill-hover);
+}
+
+.storage-prototype-toggle:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- narrow windows: hand the page back to production ---------------------- */
+
+@media (max-width: 840px) {
+  .storage-prototype-list,
+  .storage-prototype-directory,
+  .storage-prototype-detail,
+  .storage-prototype-detail-alerts,
+  .storage-prototype-detail-resources {
+    display: contents;
+  }
+
+  .storage-prototype-switcher {
+    right: var(--naslo-space-2);
+    bottom: calc(var(--naslo-space-6) + 72px);
+  }
+}

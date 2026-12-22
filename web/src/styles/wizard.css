@@ -1,0 +1,267 @@
+/*
+ * First-install wizard layout (issue naslo-53j.3). Visual language and
+ * density mirror the login page in base.css; every value references the
+ * --naslo-* tokens from tokens.css — no raw colors/spacing live here.
+ */
+
+.wizard-page {
+  width: min(560px, 100%);
+  /* naslo-s5747 (登录/向导材质统一): the main card joins the login page's
+   * glass family — the glass-window token, the SAME backdrop blur values
+   * as base.css .login-page, radius-xl and the window-active shadow (the
+   * wizard was a solid surface + radius-lg + raised shadow before). */
+  background: var(--naslo-color-glass-window);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-border) 80%, transparent);
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-window-active);
+  padding: var(--naslo-space-6);
+  display: grid;
+  gap: var(--naslo-space-4);
+}
+
+.wizard-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-xl);
+  font-weight: 600;
+}
+
+.wizard-step {
+  display: grid;
+  gap: var(--naslo-space-2);
+  padding-top: var(--naslo-space-3);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.wizard-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--naslo-space-2);
+}
+
+.wizard-step-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  /* naslo-s5747: pushes the count badge + status word into a right-hand
+   * group (the old space-between would spread three children apart). */
+  margin-right: auto;
+}
+
+/* naslo-s5747: the "Step n of 8" count badge — quiet copy on the status
+ * row, left of the status word. */
+.wizard-step-count {
+  font-size: var(--naslo-font-size-xs);
+  color: var(--naslo-color-text-muted);
+  white-space: nowrap;
+}
+
+.wizard-status {
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-success);
+}
+
+/* naslo-s5747: the dot rail under the page title — one dot per wizard
+ * step, ledger-driven. Filled = a recorded answer (or the established
+ * session), primary outline = the first unanswered (current) step,
+ * neutral border = not reached. The dots are visuals only, never
+ * navigation. */
+.wizard-progress {
+  display: flex;
+  gap: var(--naslo-space-2);
+}
+
+.wizard-progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  background: transparent;
+}
+
+.wizard-progress-dot[data-state="done"] {
+  background: var(--naslo-color-primary);
+  border-color: var(--naslo-color-primary);
+}
+
+.wizard-progress-dot[data-state="current"] {
+  border-color: var(--naslo-color-primary);
+}
+
+.wizard-input {
+  width: 100%;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+}
+
+.wizard-actions {
+  display: flex;
+  gap: var(--naslo-space-2);
+}
+
+.wizard-button {
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.wizard-button:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.wizard-button-primary {
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-text-inverse);
+  border: none;
+}
+
+.wizard-button-primary:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+.wizard-button:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: progress;
+}
+
+.wizard-input:focus-visible,
+.wizard-button:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.wizard-devices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--naslo-space-1);
+}
+
+.wizard-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  background: var(--naslo-color-surface-raised);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+}
+
+.wizard-device[data-mounted="true"] {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.wizard-device-label {
+  font-family: monospace;
+  font-size: var(--naslo-font-size-sm);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wizard-device-choose {
+  height: 26px;
+  padding: 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* mergerfs branch-directory input (naslo-yoj9): the aggregate's "members"
+ * are the operator-typed existing directory branches — the textarea sits
+ * under the option line and spans it. */
+.wizard-branches {
+  display: grid;
+  gap: var(--naslo-space-1);
+  width: 100%;
+}
+
+.wizard-branches textarea {
+  font-family: monospace;
+  font-size: var(--naslo-font-size-sm);
+  padding: var(--naslo-space-1);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  resize: vertical;
+}
+
+.wizard-branchdefect {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.wizard-storage-empty {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* Shared refusal/notice boxes — same shapes as login-error/login-success. */
+.wizard-error {
+  margin: 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: var(--naslo-color-danger-bg);
+  color: var(--naslo-color-danger);
+  border: var(--naslo-border-width) solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.wizard-defaults {
+  margin: 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: var(--naslo-color-success-bg);
+  color: var(--naslo-color-success);
+  border: var(--naslo-border-width) solid var(--naslo-color-success);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.wizard-complete {
+  display: grid;
+  gap: var(--naslo-space-2);
+  padding-top: var(--naslo-space-3);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+  justify-items: start;
+}
+
+/*
+ * Welcome gate + form wrapper (naslo-berf). The wrapper mirrors the
+ * page grid so the gated steps keep the exact pre-gate spacing; both
+ * new blocks carry explicit [hidden] rules because their display:grid
+ * (author level) would otherwise beat the UA's [hidden] { display:none }.
+ */
+.wizard-welcome {
+  display: grid;
+  gap: var(--naslo-space-3);
+  justify-items: start;
+}
+
+.wizard-welcome-body {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+}
+
+.wizard-form {
+  display: grid;
+  gap: var(--naslo-space-4);
+}
+
+.wizard-welcome[hidden],
+.wizard-form[hidden] {
+  display: none;
+}

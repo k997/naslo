@@ -1,0 +1,10 @@
+===== BTRFS DEVICE SCAN (导入/纳管词形: device scan <member>) =====
+
+--- RUN: btrfs device scan /dev/loop0
+Scanning for btrfs filesystems on '/dev/loop0'
+RC=0
+
+--- RUN: btrfs device scan /dev/loop1
+Scanning for btrfs filesystems on '/dev/loop1'
+RC=0
+

@@ -1,0 +1,95 @@
+/*
+ * Notification center (shell-level panel, naslo-2mq). Tokens ONLY via
+ * the --naslo-* aliases (styles/tokens.css); no raw palette values. The
+ * panel hangs off the desktop top bar's right edge, same overlay layer
+ * as the launcher menu (--naslo-z-panel, tokens.css / styles/base.css).
+ */
+
+/* The unread badge carries the SERVER's count verbatim; hidden when the
+ * count is zero or not yet known — never a guessed placeholder. */
+.notifpanel-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--naslo-color-danger);
+}
+
+.notifpanel-panel {
+  top: 52px;
+  right: var(--naslo-space-3);
+  width: min(520px, calc(100vw - 2 * var(--naslo-space-3)));
+  max-height: min(70vh, 640px);
+  padding: var(--naslo-space-3);
+}
+
+.notifpanel-body {
+  gap: var(--naslo-space-2);
+}
+
+.notifpanel-row[data-read="false"] .notifpanel-row-title {
+  font-weight: 600;
+}
+
+.notifpanel-severity-chip {
+  flex: none;
+  font-size: var(--naslo-font-size-sm);
+  padding: 0 var(--naslo-space-2);
+  border-radius: var(--naslo-radius-sm);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-surface-raised);
+}
+
+.notifpanel-severity-chip[data-severity="WARNING"] {
+  color: var(--naslo-color-text);
+  border-color: var(--naslo-color-border-strong);
+}
+
+.notifpanel-severity-chip[data-severity="ERROR"],
+.notifpanel-severity-chip[data-severity="CRITICAL"] {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+}
+
+.notifpanel-row-title {
+  font-size: var(--naslo-font-size-md);
+  color: var(--naslo-color-text);
+  word-break: break-word;
+  flex: 1;
+  min-width: 0;
+}
+
+.notifpanel-row-body {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notifpanel-row-error {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text);
+  word-break: break-word;
+}
+
+.notifpanel-mark-read {
+  color: var(--naslo-color-primary);
+  border-color: var(--naslo-color-primary);
+}
+
+.notifpanel-mark-read:hover {
+  background: var(--naslo-color-success-bg);
+}
+
+/* The admin redelivery act (naslo-bw2s3): a row-level action like
+ * mark-read, warning-toned — it reopens a FAILED/EXPIRED delivery. */
+.notifpanel-row-requeue {
+  color: var(--naslo-color-warning);
+  border-color: var(--naslo-color-warning);
+}
+
+.notifpanel-row-requeue:hover {
+  background: var(--naslo-color-warning-bg);
+}

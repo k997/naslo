@@ -1,0 +1,4 @@
+[22:26:45.268658562] frozen naslo-restic-s3-vt-1792420004899612580-93fb31a0 port=33338
+[22:26:45.324040870] restic pid=3719002 seen; request should be stalled in flight
+[22:26:46.573631595] killed container naslo-restic-s3-vt-1792420004899612580-93fb31a0 (mid-request)
+[22:26:46.599730525] killer end

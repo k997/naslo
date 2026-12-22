@@ -1,0 +1,79 @@
+/*
+ * Toast styles (naslo-53j.3). Tokens only — no raw colors here.
+ */
+
+.notify-region {
+  position: fixed;
+  /* Below the task bar, not over it (naslo-dtoe): a toast is a transient
+   * supplement and must never cover the persistent chrome it hangs from.
+   * From the viewport top it landed exactly on the task bar's rightmost
+   * entry (the transfer-panel toggle); an error notice never
+   * auto-dismisses, so the entry stayed unreachable until manually
+   * dismissed — the user was told to handle the UNCERTAIN transfer while
+   * the toast blocked the very entry that opens it. The 52px top matches
+   * the established drop-below-the-top-bar baseline of the task center /
+   * notification center panels (styles/notifpanel.css, taskcenter.css:
+   * top: 52px = 44px bar + 8px gap). */
+  top: 52px;
+  right: var(--naslo-space-3);
+  /* Toast tier (naslo-9o28c): above the panel tier, below the modal. */
+  z-index: var(--naslo-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  width: min(360px, calc(100vw - 2 * var(--naslo-space-3)));
+  pointer-events: none;
+}
+
+.notify-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-left-width: 3px;
+  border-radius: var(--naslo-radius-md);
+  box-shadow: var(--naslo-shadow-raised);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.notify-item[data-kind="error"] {
+  border-color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+  color: var(--naslo-color-danger);
+}
+
+.notify-item-text {
+  flex: 1;
+  white-space: pre-wrap;
+}
+
+.notify-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  color: inherit;
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.notify-close:hover {
+  color: var(--naslo-color-text);
+}
+
+.notify-close:focus-visible,
+.notify-item:focus-within {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}

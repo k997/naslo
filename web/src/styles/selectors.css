@@ -1,0 +1,36 @@
+/*
+ * Shared appearance selectors (naslo-56j language, naslo-8bzj theme):
+ * one native <select> face used by both toolbars that carry the
+ * switches (login toolbar, Settings header). Styling consumes the
+ * --naslo-* semantic aliases ONLY (styles/tokens.css rule: components
+ * never touch raw palette values); light/dark resolve through the same
+ * custom properties as every other surface.
+ *
+ * naslo-l0be: geometry re-pinned to the control tokens (height, radius,
+ * border width, font size were hand-rolled px/rem before) and given the
+ * shared hover face so the switch reads as a control, not a bare UA box.
+ */
+.naslo-selector {
+  appearance: auto;
+  font: inherit;
+  height: var(--naslo-control-height);
+  font-size: var(--naslo-font-size-title);
+  color: var(--naslo-color-text);
+  background-color: var(--naslo-color-surface);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  padding: 0 var(--naslo-space-2);
+  cursor: pointer;
+  transition: border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    background-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.naslo-selector:hover:not(:disabled) {
+  background-color: var(--naslo-color-bg);
+  border-color: var(--naslo-color-border-strong);
+}
+
+.naslo-selector:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}

@@ -1,0 +1,612 @@
+#!/usr/bin/env bash
+# tests/vm — KVM/libvirt NAS 集成测试环境控制台
+# 架构: Debian 13 → nas-core golden →（qcow2 CoW / backing 链）nas-zfs / nas-app / fixture
+#       节点 nas-a(.11) nas-b(.12) 是 SUT；fixture-a(.13) 承载外部依赖模拟服务
+# 由 Nexora tests/vm 迁移（naslo-0iz）；详见 README.md
+# 本项目为单 lab：与 Nexora 的并存靠项目级 网络/网段/域名前缀 区分（见 config.env）。
+
+set -euo pipefail
+LAB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=scripts/lib.sh
+source "$LAB_ROOT/scripts/lib.sh"
+
+usage() {
+  cat <<'EOF'
+naslo tests/vm — KVM/libvirt NAS 测试环境
+
+用法:
+  ./vm check                          宿主机依赖检查
+  ./vm up [--profile lite|normal|heavy|zfs|app|app-docker|block|full|fixture|openrc|runit]
+                                           启动节点（缺失的 golden 自动构建）
+  ./vm down                           优雅关闭全部 VM（磁盘保留，下次 up 快速恢复）
+  ./vm status                         环境状态总览
+  ./vm reset [--profile <name>] [system|storage|all]
+                                           system=重装 OS 保留数据盘; storage=保留 OS 换新裸盘; all=全部重置（默认当前 profile）
+  ./vm ssh <node>                     SSH 进节点 (nas-a|nas-b|fixture-a)
+  ./vm exec <node> <command...>       脚本化远程执行命令
+  ./vm console <node>                 virsh 串口控制台（SSH 不可用时排障）
+  ./vm logs <node> [unit]             节点 journalctl 日志
+  ./vm start <node> | stop <node>     单节点启动 / 优雅停止
+  ./vm crash <node>                   模拟断电 (virsh destroy)
+  ./vm disk list <node>               列出虚拟磁盘与挂载点
+  ./vm disk unplug <node> <diskN>     热拔数据盘（模拟硬盘掉线）
+  ./vm disk plug <node> <diskN>       热插数据盘（diskN 可超出 profile 盘数 = 热扩展盘）
+  ./vm net disconnect <node>          模拟网线拔出 (link down)
+  ./vm net connect <node>             恢复链路
+  ./vm net status <node>              网卡与链路状态
+  ./vm image-build [nas-core|nas-zfs|nas-app|nas-app-docker|nas-block|nas-fixture|nas-openrc|nas-runit|all|auto]
+                                           构建 golden（默认 auto = 当前 profile 所需）
+  ./vm image-status                   查看 golden 镜像
+  ./vm install-tools <node...> [--tools restic|rclone]
+                                           安装架构锁定版本工具（M8 Backup / M10 Sync 用）
+  ./vm deploy [node...]               交叉编译 naslo 二进制并安装到 NAS 节点（可选辅助）
+  ./vm ip <node>                      输出节点 IP（runbook/端口转发取址用）
+  ./vm identity <node>                输出节点身份（golden/指纹/部署二进制 sha/world；证据轮开头核对）
+  ./vm forward start <node> <host:guest> | stop <host> | list
+                                           宿主→节点端口转发的登记式管理
+  ./vm world save|restore <node> <name>
+                                           节点世界快照（需优雅停止态；crash 后被禁止）
+  ./vm world list [node] | delete <node> <name>
+                                           查看/删除已存世界
+  ./vm doctor                         一键体检：内存/停机标记/.bak 孤儿/网络/盘数/身份/steal
+  ./vm custody seal <id> --generation <world|世代id> [--node n] [--ticket t] [--note s] -- <file>...
+                                           凭证托管：seal 到持久托管根并绑定安装世代
+  ./vm custody list | show <id> | verify <id> | invalidate <id> --reason <text>
+                                           托管台账/完整性核验/失效登记（位置 tests/vm/custody/，不入 git）
+
+profile:
+  lite/normal/heavy  双 NAS 节点 + nas-core（存储/SMB/NFS/API/Files 功能）
+  zfs                双 NAS 节点 + nas-zfs + 每节点 5 块数据盘（OpenZFS 托管）
+  app                双 NAS 节点 + nas-app（rootless Podman/Quadlet，M9 App 管理）
+  app-docker         nas-a 单节点 + nas-app-docker（隔离的 rootful Docker 应用 VM 腿）
+  block              双 NAS 节点 + nas-block（M18 块共享：LIO/iSCSI + NVMe-oF 双端钉测）
+  full               双 NAS 节点 + fixture-a（M8 Backup / M10 Sync 外部端点、UPS 模拟）
+  fixture            仅 fixture-a
+  openrc             nas-openrc 单节点（naslo-50r OpenRC init 方言钉测，Alpine）
+  runit              nas-runit 单节点（naslo-50r runit init 方言钉测，Void）
+
+与 Nexora lab 并存: 本项目网络 naslo-lab(192.168.79)/域名前缀 naslo-，
+与 Nexora nas-lab(192.168.77) 互不干扰。
+
+配置: config.env（镜像源/profile/项目路径），本地覆盖用 config.env.local
+EOF
+}
+
+# ---------------------------------------------------------------- check
+cmd_check() { exec "$SCRIPTS_DIR/check-host.sh" "$@"; }
+
+# ---------------------------------------------------------------- image
+cmd_image_build() { exec "$SCRIPTS_DIR/build-image.sh" "$@"; }
+
+cmd_image_status() {
+  local base="$CACHE_DIR/$DEBIAN_IMAGE"
+  if [ -f "$base" ]; then
+    printf 'base     ✓ %s (%s)\n' "$base" "$(du -h "$base" | cut -f1)"
+  else
+    printf 'base     ✗ 未下载（./vm image-build 自动下载）\n'
+  fi
+  local g f
+  for g in $GOLDEN_TARGETS; do
+    f="$(golden_path "$g")"
+    if [ -f "$f" ]; then
+      printf 'golden   ✓ %-12s %s\n' "$g" "$(du -h "$f" | cut -f1)"
+      qemu-img info --backing-chain "$f" 2>/dev/null | grep -E '^image:|^virtual size:|^disk size:|^backing file:' | sed 's/^/    /'
+    else
+      printf 'golden   ✗ %-12s 未构建（./vm image-build %s）\n' "$g" "$g"
+    fi
+  done
+  f="$(golden_path "$LEGACY_GOLDEN")"
+  if [ -f "$f" ]; then
+    printf 'legacy   ● %-12s %s（Docker 版遗留镜像，仅限旧环境沿用，不再提供构建）\n' "$LEGACY_GOLDEN" "$(du -h "$f" | cut -f1)"
+  fi
+}
+
+# ---------------------------------------------------------------- up / down / status
+node_report() {
+  local n="$1" rep
+  case "$(node_golden_name "$n")" in
+    nas-runit)
+      # Void 节点无 cloud-init（naslo-50r golden 烘焙身份）：报告 runit 词形
+      rep="$(ssh_node "$n" 'echo "ssh ✓ runit=[$(sv s /var/service/sshd 2>/dev/null | head -1)]"' 2>/dev/null || true)"
+      ;;
+    nas-fixture)
+      rep="$(ssh_node "$n" 'echo "ssh ✓ cloud-init=[$(cloud-init status 2>/dev/null | head -1)] docker=[$(systemctl is-active docker 2>/dev/null)]"' 2>/dev/null || true)"
+      ;;
+    *)
+      rep="$(ssh_node "$n" 'echo "ssh ✓ cloud-init=[$(cloud-init status 2>/dev/null | head -1)]"' 2>/dev/null || true)"
+      ;;
+  esac
+  [ -n "$rep" ] || rep="ssh ✗（未就绪/不可达 — ./vm console $n 排障）"
+  printf '%s\n' "$rep"
+}
+
+print_summary() {
+  hr
+  printf '%s\n' "profile: ${NAS_LAB_LOADED_PROFILE:-$NAS_LAB_PROFILE} (vCPU=$NAS_LAB_VCPU RAM=${NAS_LAB_MEM_MIB}MiB golden=$NAS_LAB_GOLDEN disks=$DATA_DISK_COUNT)   network: $NAS_LAB_NET_NAME ($NAS_LAB_NET_PREFIX.0/24 NAT)"
+  local n st rep
+  for n in "${NODES[@]}"; do
+    st="$(domain_state "$n")"
+    if [ "$st" = "running" ]; then rep="$(node_report "$n")"; else rep="ssh ✗（未就绪/不可达 — ./vm console $n 排障）"; fi
+    printf '%s\n' "  $n  $(node_ip "$n")  [$st]  $rep"
+  done
+  hr
+}
+
+# up 前置：补齐缺失 golden（core 先于派生链，build-image 内部保证依赖顺序）
+ensure_goldens() {
+  local n g need_list="" missing=()
+  for n in "${NODES[@]}"; do
+    g="$(node_golden_name "$n")"
+    case " $need_list " in *" $g "*) ;; *) need_list="$need_list $g" ;; esac
+  done
+  for g in $need_list; do
+    [ -f "$(golden_path "$g")" ] || missing+=("$g")
+  done
+  if [ ${#missing[@]} -gt 0 ]; then
+    info "缺少 golden:${missing[*]} — 开始构建（日志 runtime/logs/image-build-*.log）"
+    "$SCRIPTS_DIR/build-image.sh" "${missing[@]}"
+  fi
+  # 旧 golden 环境迁移提示（不自动破坏 OS 盘）
+  for n in "${NODES[@]}"; do
+    if node_stale_golden "$n"; then
+      warn "$n 的 OS 盘基于旧 golden —— 构建完成后执行 ./vm down && ./vm reset system 重建 OS 盘（数据盘保留）"
+    fi
+  done
+}
+
+cmd_up() {
+  local profile="$NAS_LAB_PROFILE"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --profile) profile="$2"; shift 2 ;;
+      *) die "up: 未知参数 $1" ;;
+    esac
+  done
+  load_profile "$profile"
+  info "naslo tests/vm — profile: $profile (vCPU=$NAS_LAB_VCPU RAM=${NAS_LAB_MEM_MIB}MiB/VM golden=$NAS_LAB_GOLDEN 节点: ${NODES[*]})"
+  require_libvirt
+  ensure_key
+  ensure_network
+  ensure_goldens
+  mem_guard
+
+  local n
+  for n in "${NODES[@]}"; do create_node "$n" "$profile"; done
+
+  start_nodes_parallel
+  if wait_nodes_parallel; then
+    ok "全部节点均已就绪"
+    print_summary
+    printf '%s\n' "${C_G}READY${C_0}"
+  else
+    print_summary
+    die "有节点未在 ${NODE_WAIT_TIMEOUT}s 内就绪 — 用 ./vm console <node> 看串口，或 ./vm logs <node>"
+  fi
+}
+
+cmd_down() {
+  require_libvirt
+  local n busy waited was_running=" "
+  for n in "${NODES[@]}"; do
+    if domain_exists "$n" && node_running "$n"; then
+      was_running="$was_running$n "
+      info "关闭 $n (ACPI shutdown)"
+      vsh shutdown "$(dom_of "$n")" >/dev/null
+    fi
+  done
+  # 停机标记只记本次目击的转换：本来就关机的节点保持原标记——
+  # 把 crash 停机且未重启的节点盖成 graceful，会让 crash 脏盘绕过 world save 护栏
+  mark_if_witnessed() { # <node>
+    case "$was_running" in *" $1 "*) mark_stop "$1" graceful ;; esac
+  }
+  waited=0
+  while [ "$waited" -lt "$NODE_STOP_TIMEOUT" ]; do
+    busy=0
+    for n in "${NODES[@]}"; do
+      if domain_exists "$n" && node_running "$n"; then busy=1; fi
+    done
+    if [ "$busy" -eq 0 ]; then
+      for n in "${NODES[@]}"; do mark_if_witnessed "$n"; done
+      ok "全部已关闭（磁盘保留，./vm up 可快速恢复）"; return 0
+    fi
+    sleep 3
+    waited=$((waited + 3))
+  done
+  for n in "${NODES[@]}"; do
+    if domain_exists "$n" && node_running "$n"; then
+      warn "$n 未响应 shutdown — destroy"
+      vsh destroy "$(dom_of "$n")" >/dev/null
+      mark_stop "$n" crash
+    else
+      mark_if_witnessed "$n"
+    fi
+  done
+  ok "全部已关闭"
+}
+
+cmd_status() {
+  require_libvirt
+  hr
+  printf '%s\n' "tests/vm status  ($LIBVIRT_URI)  dom_prefix=${NAS_LAB_DOM_PREFIX:-无}  profile=${NAS_LAB_LOADED_PROFILE:-$NAS_LAB_PROFILE} golden=$NAS_LAB_GOLDEN disks=$DATA_DISK_COUNT"
+  hr
+  local n st
+  for n in "${NODES[@]}"; do
+    st="$(domain_state "$n")"
+    printf '%s\n' "$n  ip=$(node_ip "$n")  state=$st  profile=$(cat "$RUNTIME_DIR/$n/profile" 2>/dev/null || echo '?')  golden=$(cat "$RUNTIME_DIR/$n/golden" 2>/dev/null || echo '?')"
+    if domain_exists "$n" && [ "$st" = "running" ]; then
+      vsh domblklist "$(dom_of "$n")" 2>/dev/null | tail -n +3 | sed '/^[[:space:]]*$/d' | sed 's/^/    disk /'
+      if ! node_report "$n"; then printf '%s\n' "    ssh ✗"; fi
+    fi
+  done
+  cmd_image_status | sed 's/^/image: /'
+  hr
+}
+
+# ---------------------------------------------------------------- reset
+cmd_reset() {
+  local scope="all" profile="$NAS_LAB_PROFILE"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --profile) profile="$2"; shift 2 ;;
+      system|storage|all) scope="$1"; shift ;;
+      *) die "reset: 参数应为 [--profile lite|normal|heavy|zfs|app|app-docker|block|full|fixture] [system|storage|all]" ;;
+    esac
+  done
+  require_libvirt
+  ensure_key
+  ensure_network
+  load_profile "$profile"
+  require_node_goldens
+  mem_guard
+
+  warn "reset $scope（profile=$profile）是破坏性命令 — 节点: ${NODES[*]}（golden: $(for n in "${NODES[@]}"; do printf '%s=%s ' "$n" "$(node_golden_name "$n")"; done)）"
+  local n
+  # naslo-0jvn 守卫：reset storage 只换数据盘——节点驻留的 fstab 若引用数据盘
+  # （by-partlabel/NASDISK by-id），换盘后引用悬空、重启进 emergency boot。
+  # 破坏性动作前逐节点核验（命中即拒绝，给处置路径）；system/all 重建 OS 盘，
+  # 驻留 fstab 随 OS 盘消失，无此风险，不拦。
+  if [ "$scope" = "storage" ]; then
+    for n in "${NODES[@]}"; do guard_storage_reset_fstab "$n"; done
+  fi
+  for n in "${NODES[@]}"; do destroy_node "$n" "$scope"; done
+  for n in "${NODES[@]}"; do create_node "$n" "$profile"; done
+  start_nodes_parallel
+  if wait_nodes_parallel; then
+    ok "reset 完成"
+    print_summary
+  else
+    die "reset 后有节点未就绪 — ./vm console <node> 排障"
+  fi
+}
+
+# ---------------------------------------------------------------- 单节点操作
+require_defined_node() {
+  local n="$1"
+  is_lab_node "$n" || die "未知节点: $n（config/profiles 或 NAS_LAB_NODES 定义的节点: ${NODES[*]}）"
+  domain_exists "$n" || die "$n 尚未定义 — 先 ./vm up"
+}
+
+cmd_start_node() {
+  require_libvirt
+  require_defined_node "$1"
+  if node_running "$1"; then ok "$1 已在运行"; return 0; fi
+  info "启动 $1"
+  vsh start "$(dom_of "$1")" >/dev/null
+  ok "$1 已上电（后台 boot 中，./vm status 观察）"
+}
+
+cmd_stop_node() {
+  require_libvirt
+  require_defined_node "$1"
+  info "优雅停止 $1"
+  node_stop_graceful "$1"
+  ok "$1 已停止"
+}
+
+cmd_crash() {
+  require_libvirt
+  require_defined_node "$1"
+  warn "模拟断电: virsh destroy $1（非优雅关机，用于掉电恢复测试）"
+  vsh destroy "$(dom_of "$1")" >/dev/null
+  mark_stop "$1" crash
+  ok "$1 已断电 — ./vm start $1 重新上电；注意: crash 后 world save 被禁止，需 start + 优雅 stop 清除标记"
+}
+
+# ---------------------------------------------------------------- ssh / console / logs
+cmd_ssh() {
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm ssh <node>"
+  is_lab_node "$n" || die "未知节点: $n"
+  # Nexora NX-0520 fail-fast：ssh 是纯交互入口，历史形态会把命令参数静默丢弃直接进
+  # 交互会话（NX-0193 §51.5 两次误用在案）；脚本化执行必须走 ./vm exec。
+  [ $# -eq 1 ] || die "ssh: 不接受命令参数（会被静默丢弃进交互会话）— 脚本化执行改用: ./vm exec $*"
+  ensure_key
+  exec ssh -t "${SSH_INTERACTIVE_OPTS[@]}" "$NAS_LAB_SSH_USER@$(node_ip "$n")"
+}
+
+# 脚本化远程执行：./vm exec <node> <command...>
+cmd_exec() {
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm exec <node> <command...>"
+  is_lab_node "$n" || die "未知节点: $n"
+  shift
+  [ $# -gt 0 ] || die "exec: 缺少要执行的命令"
+  ensure_key
+  # 不能用 exec 前缀：ssh_node 是函数而非可执行文件
+  ssh_node "$n" "$*"
+}
+
+cmd_console() {
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm console <node>"
+  require_libvirt
+  require_defined_node "$n"
+  printf '%s\n' "提示: 退出控制台用 Ctrl+]"
+  virsh -c "$LIBVIRT_URI" console "$(dom_of "$n")"
+}
+
+cmd_logs() {
+  local n="${1:-}" unit="${2:-}"
+  [ -n "$n" ] || die "用法: ./vm logs <node> [unit]"
+  is_lab_node "$n" || die "未知节点: $n"
+  if [ -n "$unit" ]; then
+    ssh_node "$n" "sudo journalctl --no-pager -n 200 -u $unit"
+  else
+    ssh_node "$n" "sudo journalctl --no-pager -n 200"
+  fi
+}
+
+# ---------------------------------------------------------------- disk
+disk_index() {
+  local d="$1"
+  [[ "$d" =~ ^disk([0-9]+)$ ]] || die "盘位格式应为 diskN（如 disk1/disk4）: $d"
+  local i="${BASH_REMATCH[1]}"
+  [ "$i" -ge 1 ] && [ "$i" -le 26 ] || die "diskN 序号超出支持范围 1..26: $d"
+  echo "$i"
+}
+
+disk_target() {
+  # 名义映射（用于 plug 时给出 target 名；仅作初始定义，实际设备名以 guest 扫描为准）
+  echo "sd$(sd_letter "$(disk_index "$1")")"
+}
+
+# guest 内的 SCSI 扫描顺序不保证与 libvirt target 顺序一致（实测 sdb/sdc 会互换），
+# 因此热拔必须按源文件路径解析“当前”target，而不是按名义映射。
+disk_live_target() {
+  local n="$1" d="$2" src="$RUNTIME_DIR/$n/$d.qcow2" line
+  line="$(vsh domblklist "$(dom_of "$n")" --details 2>/dev/null | command grep -F "$src" || true)"
+  [ -n "$line" ] || return 1
+  # domblklist --details 列序: Type Device Target Source
+  set -- $line
+  [ $# -ge 4 ] || return 1
+  echo "$3"
+}
+
+gen_disk_xml() {
+  # $1 node $2 diskN $3 target_dev → stdout
+  local n="$1" d="$2" tgt="$3"
+  local file="$RUNTIME_DIR/$n/$d.qcow2" serial
+  serial="NASDISK${d#disk}"
+  cat <<XML
+<disk type='file' device='disk'>
+  <driver name='qemu' type='qcow2'/>
+  <source file='$file'/>
+  <target dev='$tgt' bus='scsi'/>
+  <serial>$serial</serial>
+</disk>
+XML
+}
+
+cmd_disk() {
+  local sub="${1:-}"; [ -n "$sub" ] || die "用法: ./vm disk <list|plug|unplug> <node> [diskN]"
+  shift
+  require_libvirt
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm disk <list|plug|unplug> <node> [diskN]"
+  require_defined_node "$n"
+  case "$sub" in
+    list)
+      vsh domblklist "$(dom_of "$n")"
+      ;;
+    unplug|plug)
+      if [ "$(node_kind "$n")" = fixture ]; then
+        die "fixture 节点不带数据盘（外部依赖模拟器，存储在系统盘上）"
+      fi
+      local d="${2:-}"; [ -n "$d" ] || die "用法: ./vm disk $sub $n <diskN>"
+      disk_index "$d" >/dev/null
+      if [ "$sub" = unplug ]; then
+        local t
+        t="$(disk_live_target "$n" "$d")" || die "$n 上未找到 $d（未挂载或已拔出）"
+        local xml="$LOGS_DIR/detach-$n-$d.xml"
+        gen_disk_xml "$n" "$d" "$t" > "$xml"
+        info "热拔 $n/$d（libvirt target=$t；guest 内以 serial=NASDISK${d#disk} 对应的盘消失）"
+        vsh detach-device "$(dom_of "$n")" "$xml" --persistent
+        ok "$n/$d 已拔出"
+      else
+        local df="$RUNTIME_DIR/$n/$d.qcow2"
+        ensure_rewritable "$df" "$n"
+        if [ ! -f "$df" ]; then
+          warn "$df 不存在 — 重建空白裸盘 $DATA_DISK_SIZE"
+          qemu-img create -q -f qcow2 "$df" "$DATA_DISK_SIZE"
+        fi
+        local xml="$LOGS_DIR/attach-$n-$d.xml"
+        gen_disk_xml "$n" "$d" "$(disk_target "$d")" > "$xml"
+        info "热插 $n/$d（serial=NASDISK${d#disk} 保持不变，by-id 路径可复认）"
+        vsh attach-device "$(dom_of "$n")" "$xml" --persistent
+        ok "$n/$d 已插入 — guest 内 udev 应出现新盘（设备名由扫描顺序决定，认 serial）"
+      fi
+      ;;
+    *) die "disk: 未知子命令 $sub" ;;
+  esac
+}
+
+# ---------------------------------------------------------------- net
+node_netif() {
+  # 读到 EOF 再输出（勿在 awk 里 early-exit：grep -q/awk 早退 + pipefail 会毒化管道退出码）
+  vsh domiflist "$(dom_of "$1")" | awk -v m="$(node_mac "$1")" 'tolower($NF) == tolower(m) && !seen {print $1; seen=1}'
+}
+
+cmd_net() {
+  local sub="${1:-}"; shift || true
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm net <disconnect|connect|status> <node>"
+  require_libvirt
+  require_defined_node "$n"
+  local t dname
+  dname="$(dom_of "$n")"
+  case "$sub" in
+    disconnect)
+      t="$(node_netif "$n")"; [ -n "$t" ] || die "$n 未找到 nas-lab 网卡"
+      vsh domif-setlink "$dname" "$t" down >/dev/null
+      warn "$n 网卡 $t 链路已断开 (模拟网线拔出；SSH 将失联)"
+      ;;
+    connect)
+      t="$(node_netif "$n")"; [ -n "$t" ] || die "$n 未找到 nas-lab 网卡"
+      vsh domif-setlink "$dname" "$t" up >/dev/null
+      ok "$n 网卡 $t 链路已恢复"
+      ;;
+    status)
+      vsh domiflist "$dname"
+      t="$(node_netif "$n")"
+      if [ -n "$t" ]; then vsh domif-getlink "$dname" "$t"; fi
+      ;;
+    *) die "net: 未知子命令 $sub" ;;
+  esac
+}
+
+# ---------------------------------------------------------------- 受控版本工具
+cmd_install_tools() { exec "$SCRIPTS_DIR/install-tools.sh" "$@"; }
+
+# ---------------------------------------------------------------- lab 寻址 / 世界快照
+# ./vm ip <node>：输出节点的 IP（纯计算，不依赖 libvirt；runbook/宿主端口转发用它取址）
+cmd_ip() {
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm ip <node>"
+  case "$n" in
+    nas-*|fixture-*) node_ip "$n" ;;
+    *) die "未知节点: $n（受支持: nas-* / fixture-*）" ;;
+  esac
+}
+
+cmd_world() { exec "$SCRIPTS_DIR/world.sh" "$@"; }
+
+# ---------------------------------------------------------------- 身份链 / 端口转发
+# ./vm identity <node>：输出节点身份（golden/指纹/部署二进制 sha/world），证据轮与任务书
+# 开头核对用——restore 错世界在这里 fail-fast，而不是跑到一半 API 报错。
+cmd_identity() {
+  local n="${1:-}"
+  [ -n "$n" ] || die "用法: ./vm identity <node>"
+  is_lab_node "$n" || die "未知节点: $n"
+  local f
+  f="$(identity_path "$n")"
+  if [ ! -f "$f" ]; then
+    info "（$n 无 identity 记录 — ./vm up 创建节点后生成）"
+    return 0
+  fi
+  cat "$f"
+}
+
+# ./vm forward start <node> <hostport:guestport> | stop <hostport> | list
+# 宿主→节点 API 隧道的登记式管理：消灭"忘配隧道 vs 业务进程没起"的排障混淆。
+FORWARDS_DIR_HOOK() { echo "$RUNTIME_DIR/forwards"; }
+
+forward_alive() { # <pidfile> → 0 存活
+  local pid
+  pid="$(awk '{print $1}' "$1" 2>/dev/null)"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
+cmd_forward() {
+  local sub="${1:-}"
+  case "$sub" in
+    start)
+      local node="${2:-}" spec="${3:-}"
+      [ -n "$node" ] && [ -n "$spec" ] || die "用法: ./vm forward start <node> <hostport:guestport>"
+      [[ "$spec" =~ ^[0-9]+:[0-9]+$ ]] || die "端口规格应为 <hostport:guestport>: $spec"
+      require_libvirt
+      require_defined_node "$node"
+      local hp gp pf
+      hp="${spec%%:*}"; gp="${spec##*:}"
+      pf="$(FORWARDS_DIR_HOOK)/$hp"
+      mkdir -p "$(FORWARDS_DIR_HOOK)"
+      if [ -f "$pf" ] && forward_alive "$pf"; then
+        die "宿主端口 $hp 已有转发登记（$(cat "$pf"))— 先 ./vm forward stop $hp"
+      fi
+      info "建立隧道 127.0.0.1:$hp → $node:$gp"
+      nohup ssh "${SSH_OPTS[@]}" -N -L "$hp:127.0.0.1:$gp" \
+        "$NAS_LAB_SSH_USER@$(node_ip "$node")" >/dev/null 2>&1 &
+      local pid=$!
+      sleep 1
+      if ! kill -0 "$pid" 2>/dev/null; then
+        rm -f "$pf"
+        die "隧道启动失败（宿主端口 $hp 被占用或节点不可达）"
+      fi
+      printf '%s %s %s %s\n' "$pid" "$node" "$hp" "$gp" > "$pf"
+      ok "转发中: 127.0.0.1:$hp → $node:$gp (pid=$pid, 登记 $pf)"
+      ;;
+    stop)
+      local hp="${2:-}"
+      [ -n "$hp" ] || die "用法: ./vm forward stop <hostport>"
+      local pf
+      pf="$(FORWARDS_DIR_HOOK)/$hp"
+      [ -f "$pf" ] || die "无宿主端口 $hp 的转发登记"
+      local pid
+      pid="$(awk '{print $1}' "$pf")"
+      kill "$pid" 2>/dev/null || true
+      rm -f "$pf"
+      ok "已停止宿主端口 $hp 的转发"
+      ;;
+    list)
+      local pf pid node hp gp state
+      local found=0
+      for pf in "$(FORWARDS_DIR_HOOK)"/*; do
+        [ -f "$pf" ] || continue
+        found=1
+        read -r pid node hp gp < "$pf"
+        if kill -0 "$pid" 2>/dev/null; then state="alive"; else state="STALE(pid已退出)"; fi
+        printf '%s\n' "127.0.0.1:$hp → $node:$gp  pid=$pid  $state"
+      done
+      [ "$found" -eq 1 ] || info "（无转发登记）"
+      ;;
+    *) die "用法: ./vm forward <start <node> <hostport:guestport>|stop <hostport>|list>" ;;
+  esac
+}
+
+# ---------------------------------------------------------------- 体检与凭证托管
+cmd_doctor() { exec "$SCRIPTS_DIR/doctor.sh" "$@"; }
+
+# 凭证托管（机制源自 Nexora NX-0300）：证据轮凭证的 seal/verify/invalidate
+cmd_custody() { exec "$SCRIPTS_DIR/custody.sh" "$@"; }
+
+# ---------------------------------------------------------------- 入口
+cmd="${1:-help}"
+[ $# -gt 0 ] && shift
+
+case "$cmd" in
+  check)         cmd_check "$@" ;;
+  up)            cmd_up "$@" ;;
+  down)          cmd_down "$@" ;;
+  status)        cmd_status "$@" ;;
+  reset)         cmd_reset "$@" ;;
+  start)         [ $# -ge 1 ] || die "用法: ./vm start <node>"; cmd_start_node "$1" ;;
+  stop)          [ $# -ge 1 ] || die "用法: ./vm stop <node>"; cmd_stop_node "$1" ;;
+  crash)         [ $# -ge 1 ] || die "用法: ./vm crash <node>"; cmd_crash "$1" ;;
+  ssh)           cmd_ssh "$@" ;;
+  exec)          cmd_exec "$@" ;;
+  console)       cmd_console "$@" ;;
+  logs)          cmd_logs "$@" ;;
+  disk)          cmd_disk "$@" ;;
+  net)           cmd_net "$@" ;;
+  image-build)   cmd_image_build "$@" ;;
+  image-status)  cmd_image_status ;;
+  install-tools) cmd_install_tools "$@" ;;
+  deploy)        exec "$SCRIPTS_DIR/deploy.sh" "$@" ;;
+  ip)            cmd_ip "$@" ;;
+  identity)      cmd_identity "$@" ;;
+  forward)       cmd_forward "$@" ;;
+  world)         cmd_world "$@" ;;
+  doctor)        cmd_doctor "$@" ;;
+  custody)       cmd_custody "$@" ;;
+  help|-h|--help) usage ;;
+  *) usage; die "未知命令: $cmd" ;;
+esac

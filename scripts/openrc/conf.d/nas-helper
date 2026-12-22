@@ -1,0 +1,14 @@
+# Keep the privileged helper limited to the installed nas-manager account
+# (two-process topology, architecture §1: contentd never constructs a
+# helper client; -allow-uid pins naslo-manager's uid only).
+# naslo-managed-service: nas-helper
+# -write-root x2 mirrors the systemd unit ruling (naslo-t55k): the DHCP
+# drop-in roots /etc/systemd/network and /run/systemd/network (netplan
+# layouts keep the effective .network under /run; the drop-in must live
+# next to it). The timed-rollback artifact root is not a write root
+# (naslo-ktgq): script content is validated and installed by the helper's
+# rollback.schedule action itself.
+nas_helper_bin=@NAS_HELPER_BIN@
+nas_helper_args="-socket /run/naslo/helper.sock -allow-uid @NAS_HELPER_ALLOW_UID@ -fstab-root /etc -mount-root /srv/spaces -write-root /etc/systemd/network -write-root /run/systemd/network -smb-config-root @NASLO_SMB_CONFIG_ROOT@"
+nas_helper_user=root
+nas_helper_group=naslo

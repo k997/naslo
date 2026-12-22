@@ -1,0 +1,50 @@
+# 出处:nas-a,2026-10-12。持久化语义证据(全部原样摘录)。
+
+## 单元清单(systemctl list-unit-files --no-pager | grep -iE 'target|rtslib|lio' 的相关行)
+rtslib-fb-targetctl.service                  enabled         enabled
+targetclid.service                           disabled        enabled
+targetclid.socket                            disabled        enabled
+# 无 target.service(`systemctl status target.service` → "Unit target.service could not be found.")
+
+## 恢复单元全文(systemctl cat rtslib-fb-targetctl.service --no-pager)
+# /usr/lib/systemd/system/rtslib-fb-targetctl.service
+[Unit]
+Description=Restore LIO kernel target configuration
+Requires=sys-kernel-config.mount
+After=sys-kernel-config.mount network.target local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=mkdir -p /etc/rtslib-fb-target
+ExecStart=/usr/bin/targetctl restore
+ExecStop=/usr/bin/targetctl clear
+SyslogIdentifier=target
+
+[Install]
+WantedBy=multi-user.target
+
+## targetctl 缺省路径(/usr/bin/targetctl 头部)
+default_save_file = "/etc/rtslib-fb-target/saveconfig.json"
+# syntax: targetctl save [file_to_save_to] / restore [file_to_restore_from] / clear
+# restore 对缺席快照的词形(逐字):
+#   "No saved config file at %s, ok, exiting"
+
+## 显式保存语义
+# configfs 在重启间易失;targetcli shell 的 `saveconfig` 与非交互 `targetcli saveconfig [path]`
+# 都写显式快照。实测(空 node 首次执行):
+#   $ targetcli saveconfig
+#   Configuration saved to /etc/rtslib-fb-target/saveconfig.json   (exit=0)
+# /etc/target 不存在(ls: cannot access '/etc/target': No such file or directory)
+# —— 票面假设的 /etc/target/saveconfig.json 不是 Debian trixie 的词形,真实缺省在
+#    /etc/rtslib-fb-target/(与 dbroot 一致:`cat /sys/kernel/config/target/dbroot`
+#    → /etc/rtslib-fb-target)。
+# 每次保存 rtslib 向 /etc/rtslib-fb-target/backup/ 滚动写入 saveconfig-<ts>-json.gz
+# (保留最近 10 份;实测文案 "Last 10 configs saved in /etc/rtslib-fb-target/backup/.")。
+
+## 结论(钉进 Provider/票注)
+# 1) 每个变更动作在 kernel 变更后立即显式快照(sequenceEffect 的 Persist 腿,
+#    argv=`targetcli saveconfig <pinned path>`),并以 digest 变化证实落盘;
+# 2) 重启存活 = 快照 + rtslib-fb-targetctl.service enabled(golden 已 enabled,
+#    实测 list-unit-files);该单元缺席/disabled 时的行为是诚实呈现于 Probe Detail,
+#    helper 不越权替部署管理单元状态(与 nvmet 家族对 nvmet.service 的姿态一致)。

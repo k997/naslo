@@ -1,0 +1,16 @@
+# Explicitly match scripts/systemd/nas-manager.service.
+# naslo-managed-service: nas-manager
+# 运行身份（两进程拓扑，架构 §1）：nas-manager 是 helper 的唯一授权调用方，
+# 专用账号 naslo-manager（install.sh 创建，主组 naslo；helper 的 -allow-uid
+# 钉其数字 uid）。主组 naslo 即 helper socket（0750 root:naslo / 0660
+# root:naslo）的组可达性，与 systemd 单元的 Group=naslo 同一事实（OpenRC
+# 的 command_user 只收单组，三种 init 统一用主组表达）。
+# 服务令牌：install.sh 铸造的 /etc/naslo/manager-token（0600 root:root，
+# 两进程同值共享；env 注入词形与 contentd conf.d 相同——启动必填，缺席
+# 即 typed 拒，fail-closed）。
+nas_manager_bin=@NAS_MANAGER_BIN@
+nas_manager_args="serve -addr 127.0.0.1:8092 -core-url http://127.0.0.1:8091 -data-dir /var/lib/naslo-manager"
+nas_manager_user=naslo-manager
+nas_manager_group=naslo
+[ -r /etc/naslo/manager-token ] && . /etc/naslo/manager-token
+export NASLO_MANAGER_TOKEN

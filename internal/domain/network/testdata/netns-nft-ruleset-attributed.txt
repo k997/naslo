@@ -1,0 +1,14 @@
+table inet naslo { # handle 1
+	chain input { # handle 1
+		type filter hook input priority filter + 10; policy accept;
+		tcp dport 8000 accept comment "naslo:fw-smb-1" # handle 2
+		ip saddr 10.0.0.0/24 tcp dport 5005-5006 accept comment "naslo:fw-sync-1" # handle 3
+		udp dport 53 drop # handle 4
+	}
+}
+table ip filter { # handle 2
+	chain forward { # handle 1
+		type filter hook forward priority filter; policy accept;
+		meta mark 0x0000002a accept # handle 2
+	}
+}

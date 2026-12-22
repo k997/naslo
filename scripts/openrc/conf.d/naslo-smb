@@ -1,0 +1,8 @@
+# naslo-smb OpenRC configuration. The managed instance config is rendered
+# by the manager (root-owned tree, naslo-b26o/x3ko topology ruling); smbd
+# runs as root for the standard Samba multi-user per-connection uid
+# semantics. naslo-managed-service: naslo-smb
+naslo_smbd_bin=/usr/sbin/smbd
+naslo_smbd_args="--foreground --no-process-group --configfile=/var/lib/naslo-smb/smb.conf -l /var/lib/naslo-smb/log"
+naslo_smbd_user=root
+naslo_smbd_group=root

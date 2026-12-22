@@ -1,0 +1,1324 @@
+/*
+ * Dashboard App styles (naslo-9fl; §5 rewrite naslo-omsy; macOS-glance
+ * restyle). Feature styles consume ONLY the semantic --naslo-* aliases
+ * from tokens.css (§F: feature 分离, tokens 单一权威); the visual
+ * direction is the fixed board (§3): clean, calm, dense, weak shadows,
+ * light borders, moderate radii.
+ *
+ * Metric big numbers are 24–28px / 600 per §3 Metrics — the size rides a
+ * feature-local custom property (--dashboard-metric-size) so the range is
+ * one edit; every other value composes the global tokens.
+ *
+ * Width awareness: .dashboard is an inline-size container. The stat-card
+ * row auto-fits at any width; @container rules below give wide windows a
+ * quick-access rail and pair the two history charts on one row.
+ *
+ * Motion: chart data updates animate over 200ms (§7 Chart Update) — the
+ * JS-driven polyline interpolation and the CSS width transition on the
+ * capacity bars. prefers-reduced-motion kills both (§7: no meaningless
+ * animation).
+ */
+
+.dashboard {
+  /* §3 Metrics: 24–28px / 600, feature-local token. */
+  --dashboard-metric-size: 26px;
+  container-type: inline-size;
+  display: block;
+  padding: var(--naslo-space-4);
+  color: var(--naslo-color-text);
+  background: color-mix(in srgb, var(--naslo-color-bg) 72%, var(--naslo-color-surface));
+  overflow-y: auto;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+/* The board gives the primary storage/health area and the shortcuts/task
+ * rail distinct jobs. Face data remains in the same API-backed blocks. */
+.dashboard-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-4);
+}
+
+/* --- head: NAS identity + health badge + the one global control ------------- */
+.dashboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-4);
+  padding: var(--naslo-space-3) var(--naslo-space-4);
+  background: color-mix(in srgb, var(--naslo-color-surface) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-raised);
+}
+
+.dashboard-head-identity {
+  min-width: 0;
+}
+
+.dashboard-nasname-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+/* §3 Secondary: 12px / 400 label above the NAS name. */
+.dashboard-naslabel {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* The NAS name IS the board's headline fact: §3 App Heading 22px / 600. */
+.dashboard-nasname {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--naslo-space-4);
+  align-items: start;
+}
+
+.dashboard-primary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--naslo-space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.dashboard-secondary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--naslo-space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.dashboard-secondary > .dashboard-block + .dashboard-block {
+  padding-top: var(--naslo-space-3);
+  border-top: 1px solid color-mix(in srgb, var(--naslo-color-border) 66%, transparent);
+}
+
+/* Health badge: a soft pill chip; the tone (data-tone, set by
+ * dashboardApp from the status face alone) picks the semantic pair. */
+.dashboard-healthbadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: var(--naslo-radius-pill);
+  padding: 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-bg);
+}
+
+.dashboard-healthbadge[data-tone="ok"] {
+  color: var(--naslo-color-success);
+  background: var(--naslo-color-success-bg);
+}
+
+.dashboard-healthbadge[data-tone="bad"] {
+  color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+}
+
+/* Icon button (the reload control; functionalIcon rides currentColor). */
+.dashboard-iconbtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--naslo-control-height);
+  height: var(--naslo-control-height);
+  padding: 0;
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text-muted);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dashboard-iconbtn:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.dashboard-iconbtn:active {
+  background: var(--naslo-fill-active);
+}
+
+.dashboard-iconbtn:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Text buttons (block jumps + the refusal retry). */
+.dashboard-action {
+  font: inherit;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dashboard-action:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}
+
+.dashboard-action:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Dashboard sections use type and spacing as their main separators. The
+ * NAS identity and the actual metric groups carry the limited elevated
+ * surfaces; storage/task content stays open and scan-friendly. */
+.dashboard-block {
+  padding: var(--naslo-space-2) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+}
+
+.dashboard-shortcut-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.dashboard-shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-3);
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 var(--naslo-space-2);
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--naslo-color-border) 66%, transparent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--naslo-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    transform var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dashboard-shortcut:hover {
+  border-color: color-mix(in srgb, var(--naslo-color-primary) 34%, transparent);
+  background: var(--naslo-fill-hover);
+}
+
+.dashboard-shortcut:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.dashboard-shortcut-icon,
+.dashboard-shortcut-icon svg {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.dashboard-shortcut-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+.dashboard-blockhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+  margin-bottom: var(--naslo-space-2);
+  padding: 0;
+  border: 0;
+}
+
+.dashboard-blockhead h3 {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+}
+
+/* The metrics stat row: CPU / 内存 / 网络 as equal cards in ONE
+ * responsive auto-fit row. This grid is an INNER wrapper — the blockhead
+ * must not be a grid item (a full-row span would keep every auto-fit
+ * track alive and the cards would never expand on wide windows). The
+ * inner slot becomes transparent via display:contents — DOM untouched
+ * (scope hooks: stable data-testids, set by dashboardApp). */
+.dashboard-metricsrow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: var(--naslo-space-3);
+  align-items: stretch;
+}
+
+.dashboard-block[data-testid="dashboard-metrics"] .dashboard-metricsrow > .dashboard-metrics-grid {
+  display: contents;
+}
+
+/* Fallback (non-promoted contexts, e.g. tests): the slot is a plain
+ * single-column grid. */
+.dashboard-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--naslo-space-2);
+}
+
+/* Loading/refusal states of the metrics face span the full card row
+ * instead of squeezing into one track — both when the slot is promoted
+ * with display:contents (the box is a grid item of the row) and in the
+ * fallback single-column slot. */
+.dashboard-metricsrow > .naslo-refusal,
+.dashboard-metricsrow > .naslo-skeleton,
+.dashboard-metrics-grid > .naslo-refusal,
+.dashboard-metrics-grid > .naslo-skeleton {
+  grid-column: 1 / -1;
+}
+
+/* While the status face has no cards to show (refusal / loading), the
+ * network card must not sit orphaned in one narrow first track: it takes
+ * the full row (the same :has() hooks as the spanning box above). */
+.dashboard-block[data-testid="dashboard-metrics"]:has(> .dashboard-metricsrow > .dashboard-metrics-grid > .naslo-refusal) > .dashboard-metricsrow > .dashboard-metric-network,
+.dashboard-block[data-testid="dashboard-metrics"]:has(> .dashboard-metricsrow > .dashboard-metrics-grid > .naslo-skeleton) > .dashboard-metricsrow > .dashboard-metric-network {
+  grid-column: 1 / -1;
+}
+
+/* Second-level copy inside a block (always a real catalog key). */
+.dashboard-subhead {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  margin: var(--naslo-space-2) 0 var(--naslo-space-1);
+}
+
+.dashboard-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--naslo-space-1) var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-2);
+}
+
+.dashboard-fieldlabel {
+  color: var(--naslo-color-text-muted);
+  font-weight: 600;
+  min-width: 8em;
+}
+
+/* Read rows (health temps, links, spaces): quiet baseline rows. */
+.dashboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--naslo-space-1) var(--naslo-space-3);
+  padding: var(--naslo-space-1) 0;
+  border-bottom: 1px solid var(--naslo-color-border);
+}
+
+.dashboard-row:last-child {
+  border-bottom: none;
+}
+
+.dashboard-space-list {
+  display: grid;
+  gap: 0;
+  margin-bottom: var(--naslo-space-2);
+}
+
+.dashboard-space-row {
+  align-items: center;
+  gap: var(--naslo-space-2);
+}
+
+.dashboard-space-name {
+  flex: 1 1 8em;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-space-property {
+  flex: none;
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-pill);
+  padding: 1px var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-bg);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-space-availability[data-availability="available"] {
+  color: var(--naslo-color-success);
+  border-color: transparent;
+  background: var(--naslo-color-success-bg);
+}
+
+.dashboard-space-availability[data-availability="unavailable"] {
+  color: var(--naslo-color-danger);
+  border-color: transparent;
+  background: var(--naslo-color-danger-bg);
+}
+
+/* Task/notification rows: full-width lines with the shared neutral hover
+ * wash; the state chip rides the row's data-state (see below). */
+.dashboard-listrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--naslo-space-1) var(--naslo-space-3);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  border-radius: var(--naslo-radius-md);
+  border-bottom: 1px solid var(--naslo-color-border);
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dashboard-listrow:hover {
+  background: var(--naslo-fill-hover);
+}
+
+.dashboard-listrow:last-child {
+  border-bottom: none;
+}
+
+.dashboard-listrow > span {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-listrow .dashboard-state {
+  margin-left: auto;
+}
+
+.dashboard-listrow-title {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+.dashboard-listrow-time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.dashboard-operation-heading {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+  min-width: 0;
+}
+
+.dashboard-operation-title {
+  min-width: 0;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* naslo-9o28c (running 进度): the live row's done/total figure sits
+ * beside the state chip — mono, quiet, never wrapping onto its own line. */
+.dashboard-operation-progress-inline {
+  flex: none;
+  color: var(--naslo-color-text-muted);
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  white-space: nowrap;
+}
+
+.dashboard-operation-target {
+  flex: 1 1 12em;
+  min-width: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-operation-details {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-operation-details > summary,
+.dashboard-network-details > summary,
+.dashboard-metric-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--naslo-color-primary);
+}
+
+:root[data-theme="dark"] .dashboard-operation-details > summary,
+:root[data-theme="dark"] .dashboard-network-details > summary,
+:root[data-theme="dark"] .dashboard-metric-details > summary {
+  color: var(--naslo-color-primary-hover);
+}
+
+.dashboard-operation-details > code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-listrow-error {
+  flex-basis: 100%;
+}
+
+.dashboard-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--naslo-space-1);
+}
+
+.dashboard-sep {
+  color: var(--naslo-color-text-muted);
+}
+
+.dashboard-mono {
+  font-family: var(--naslo-font-family-mono);
+  font-size: 0.95em;
+}
+
+.dashboard-empty {
+  color: var(--naslo-color-text-muted);
+}
+
+.dashboard-scope {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-drift {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--naslo-color-warning);
+  border: 1px solid color-mix(in srgb, var(--naslo-color-warning) 45%, transparent);
+  border-radius: var(--naslo-radius-sm);
+  min-height: 24px;
+  padding: 2px var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--naslo-color-warning-bg);
+}
+
+/* Operation-state chip: neutral by default; the ROW's data-state picks
+ * the semantic tone (succeeded → success; failed → danger; interrupted →
+ * warning — 结果不明 ≠ 失败, the taskcenter chip precedent; queued /
+ * running → primary; cancelled stays neutral-strong). Unknown words keep
+ * the neutral chip — never a mapped claim. */
+.dashboard-state {
+  flex: none;
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-pill);
+  padding: 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-surface-raised);
+}
+
+.dashboard-listrow[data-state="queued"] .dashboard-state,
+.dashboard-listrow[data-state="running"] .dashboard-state {
+  color: var(--naslo-color-primary);
+  border-color: var(--naslo-color-primary);
+}
+
+/* The reference blue falls below AA for small status text on the raised
+ * dark surface. Keep the same hue and use its brighter interaction ramp. */
+:root[data-theme="dark"] .dashboard-listrow[data-state="queued"] .dashboard-state,
+:root[data-theme="dark"] .dashboard-listrow[data-state="running"] .dashboard-state {
+  color: var(--naslo-color-primary-hover);
+  border-color: var(--naslo-color-primary-hover);
+}
+
+.dashboard-listrow[data-state="succeeded"] .dashboard-state,
+.dashboard-listrow[data-state="committed"] .dashboard-state {
+  color: var(--naslo-color-success);
+  border-color: var(--naslo-color-success);
+  background: var(--naslo-color-success-bg);
+}
+
+.dashboard-listrow[data-state="failed"] .dashboard-state {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+}
+
+.dashboard-listrow[data-state="uncertain"] .dashboard-state,
+.dashboard-listrow[data-state="interrupted"] .dashboard-state {
+  color: var(--naslo-color-warning);
+  border-color: var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+}
+
+.dashboard-listrow[data-state="cancelled"] .dashboard-state {
+  color: var(--naslo-color-text-muted);
+  border-color: var(--naslo-color-border-strong);
+}
+
+/* Notification severity chip: the wire word stays verbatim; only the
+ * standard vocabulary maps to a tone (see severityChipClass). */
+.dashboard-sevchip {
+  flex: none;
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-pill);
+  padding: 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-bg);
+}
+
+.dashboard-sevchip-bad {
+  color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+  border-color: transparent;
+}
+
+.dashboard-sevchip-warn {
+  color: var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+  border-color: transparent;
+}
+
+/* Dashboard refusals sit inside many small glance slots. Keep the human
+ * message and next action in view, with the retry beside them; the raw
+ * wire line is retained in the shared disclosure below so a list of
+ * unavailable faces does not become a wall of repeated transport text. */
+.dashboard .dashboard-refusal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "message retry"
+    "action retry"
+    "details details";
+  align-items: start;
+  gap: var(--naslo-space-1) var(--naslo-space-2);
+  margin: var(--naslo-space-1) 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: color-mix(in srgb, var(--naslo-color-bg) 56%, var(--naslo-color-surface));
+}
+
+.dashboard .dashboard-refusal .naslo-refusal-message {
+  grid-area: message;
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard .dashboard-refusal .naslo-refusal-action {
+  grid-area: action;
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard .dashboard-refusal .naslo-refusal-raw {
+  display: none;
+}
+
+.dashboard .dashboard-refusal .naslo-refusal-details {
+  grid-area: details;
+}
+
+.dashboard .dashboard-refusal .dashboard-error-retry {
+  grid-area: retry;
+  align-self: center;
+  margin-top: 0;
+}
+
+.dashboard .dashboard-refusal-unavailable {
+  grid-template-areas:
+    "message retry"
+    "details details";
+  margin: 0;
+  padding: var(--naslo-space-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboard .dashboard-refusal-unavailable .naslo-refusal-message {
+  align-self: center;
+  color: var(--naslo-color-text-muted);
+  font-weight: 500;
+}
+
+.dashboard .dashboard-refusal-unavailable .naslo-refusal-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--naslo-control-height);
+}
+
+/* 规范 §12 的 ≤840px 紧凑模式:错误盒按钮升至 36px 触达高度。用容器查询
+ * 而不是视口查询——否则宽屏上把窗口缩到 700px 时这条规则永远不触发,
+ * 紧凑窗口里的触达目标仍是 32px。 */
+@container (width <= 840px) {
+  .dashboard-error-retry,
+  .dashboard-action {
+    min-height: var(--naslo-control-height-relaxed);
+  }
+
+  .dashboard .dashboard-refusal-unavailable .dashboard-error-retry,
+  .dashboard .dashboard-refusal-unavailable .naslo-refusal-details > summary {
+    min-height: 44px;
+  }
+}
+
+.dashboard-error-retry {
+  margin-top: var(--naslo-space-2);
+}
+
+.dashboard-shared-unavailable {
+  margin: var(--naslo-space-1) 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-section-unavailable {
+  margin: var(--naslo-space-2) 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-unavailable-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-2) var(--naslo-space-3);
+  min-height: 40px;
+  margin: 0 var(--naslo-space-2);
+  padding: var(--naslo-space-1) var(--naslo-space-3);
+  border-inline-start: 3px solid var(--naslo-color-info);
+  border-radius: var(--naslo-radius-md);
+  background: color-mix(in srgb, var(--naslo-color-info-bg) 54%, var(--naslo-color-surface));
+  color: var(--naslo-color-text);
+}
+
+.dashboard-unavailable-copy {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 500;
+}
+
+.dashboard-unavailable-details {
+  min-width: 0;
+  margin-left: auto;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-unavailable-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--naslo-color-primary);
+}
+
+:root[data-theme="dark"] .dashboard-unavailable-details > summary {
+  color: var(--naslo-color-primary-hover);
+}
+
+.dashboard-health-unconfirmed {
+  margin: 0;
+  padding: var(--naslo-space-2) 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-health-summary {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.dashboard-health-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--naslo-space-3);
+  min-height: 34px;
+  padding: var(--naslo-space-1) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--naslo-color-border) 55%, transparent);
+}
+
+.dashboard-health-label,
+.dashboard-health-value {
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-health-label {
+  flex: 0 1 auto;
+  color: var(--naslo-color-text-muted);
+}
+
+.dashboard-health-value {
+  min-width: 0;
+  color: var(--naslo-color-text);
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-health-value-muted {
+  color: var(--naslo-color-text-muted);
+  font-weight: 400;
+}
+
+.dashboard-health-details {
+  margin-top: var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-health-details > summary {
+  width: fit-content;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--naslo-color-primary);
+}
+
+.dashboard-health-raw {
+  min-width: 0;
+  padding-top: var(--naslo-space-2);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-health-raw-note {
+  padding: var(--naslo-space-1) 0;
+}
+
+.dashboard-unavailable-item {
+  padding-top: var(--naslo-space-2);
+  border-top: 1px solid color-mix(in srgb, var(--naslo-color-border) 76%, transparent);
+}
+
+.dashboard-unavailable-item h4 {
+  margin: 0 0 var(--naslo-space-1);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+.dashboard-unavailable-item .dashboard-refusal {
+  margin: 0;
+  padding: var(--naslo-space-2) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 窗口容器查询(同 .dashboard 的 container-type):窄窗口里未装配摘要
+ * 收窄内边距、文案占满一行。 */
+@container (width <= 520px) {
+  .dashboard-unavailable-summary {
+    margin-inline: var(--naslo-space-3);
+  }
+
+  .dashboard-unavailable-copy {
+    flex: 1 1 auto;
+  }
+}
+
+/* --- §5 item 2: live metrics (stat cards + honest unknowns) ---------------- */
+
+.dashboard-metric-group {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: color-mix(in srgb, var(--naslo-color-surface) 90%, transparent);
+  padding: var(--naslo-space-3);
+  box-shadow: var(--naslo-shadow-raised);
+  min-width: 0;
+}
+
+.dashboard-metric-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dashboard-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+}
+
+.dashboard-metric-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+}
+
+/* §3 Metrics: the big number itself (24–28px / 600 via the local token). */
+.dashboard-metric {
+  font-size: var(--dashboard-metric-size);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The honest "not observable" axis: a quiet small word in the card,
+   never a fake big number. */
+.dashboard-metric-unknown {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-metric-aux {
+  margin-top: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dashboard-metric-details {
+  margin-top: auto;
+  padding-top: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-metric-details[open] .dashboard-metric-aux {
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  border-inline-start: 2px solid var(--naslo-color-border);
+}
+
+.dashboard-network-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  min-height: 28px;
+}
+
+.dashboard-network-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 var(--naslo-space-2);
+  border-radius: var(--naslo-radius-pill);
+  color: var(--naslo-color-text);
+  background: var(--naslo-color-surface-raised);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+.dashboard-network-status[data-tone="ok"] {
+  color: var(--naslo-color-success);
+  background: var(--naslo-color-success-bg);
+}
+
+.dashboard-network-status[data-tone="warn"] {
+  color: var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+}
+
+.dashboard-network-coverage-note {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-network-details {
+  margin-top: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-network-detail-body {
+  padding-top: var(--naslo-space-1);
+}
+
+/* --- §5 item 3: trend charts (thin hand-drawn SVG lines) ------------------- */
+
+.dashboard-chart {
+  margin-bottom: var(--naslo-space-2);
+  min-width: 0;
+}
+
+/* Metric and measured range sit above a fixed 0–100% plot with visible
+   reference ticks; current readings are not inferred from the history. */
+.dashboard-chartmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--naslo-space-1) var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+}
+
+.dashboard-chartmeta-legend {
+  color: var(--naslo-color-text);
+  font-weight: 600;
+}
+
+.dashboard-chartmeta-current {
+  color: var(--naslo-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-chartmeta-range {
+  flex-basis: 100%;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-chartplot {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--naslo-space-1);
+  min-width: 0;
+}
+
+.dashboard-chart-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 1px;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.dashboard-spark {
+  width: 100%;
+  height: 72px;
+  display: block;
+}
+
+/* §5: thin line — 2px on screen (vector-effect non-scaling-stroke is set
+   on the element; the viewBox stretches non-uniformly). */
+.dashboard-spark polyline {
+  fill: none;
+  stroke: var(--naslo-color-primary);
+  stroke-width: 2;
+}
+
+/* The bottom grid baseline: one 1px line in the border color at the 0%
+   edge of the 0..100 band. */
+.dashboard-spark .dashboard-spark-baseline {
+  stroke: var(--naslo-color-border);
+  stroke-width: 1;
+}
+
+.dashboard-spark .dashboard-spark-guide {
+  stroke: color-mix(in srgb, var(--naslo-color-border) 68%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+/* Capacity composition: the single stacked bar and the percentage legend
+ * share a denominator labelled by the view itself, so segments cannot be
+ * mistaken for per-volume usage. */
+.dashboard-capacity-composition {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  margin: var(--naslo-space-1) 0;
+  overflow: hidden;
+  border-radius: var(--naslo-radius-pill);
+  background: var(--naslo-fill-hover);
+}
+
+.dashboard-capacity-segment {
+  display: block;
+  flex: none;
+  height: 100%;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--naslo-color-primary) 100%, var(--naslo-color-surface));
+  border-inline-end: 1px solid var(--naslo-color-surface);
+  transition: width 200ms ease-out;
+}
+
+.dashboard-capacity-swatch[data-segment-tone="0"] {
+  background: var(--naslo-color-primary);
+}
+
+.dashboard-capacity-segment[data-segment-tone="1"],
+.dashboard-capacity-swatch[data-segment-tone="1"] {
+  background: color-mix(in srgb, var(--naslo-color-primary) 78%, var(--naslo-color-surface));
+}
+
+.dashboard-capacity-segment[data-segment-tone="2"],
+.dashboard-capacity-swatch[data-segment-tone="2"] {
+  background: color-mix(in srgb, var(--naslo-color-primary) 58%, var(--naslo-color-surface));
+}
+
+.dashboard-capacity-segment[data-segment-tone="3"],
+.dashboard-capacity-swatch[data-segment-tone="3"] {
+  background: color-mix(in srgb, var(--naslo-color-primary) 72%, var(--naslo-color-text));
+}
+
+.dashboard-capacity-rows {
+  display: grid;
+  gap: 0;
+}
+
+.dashboard-capacity-row {
+  align-items: center;
+  gap: var(--naslo-space-2);
+  min-height: 32px;
+  padding: var(--naslo-space-1) 0;
+}
+
+.dashboard-capacity-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--naslo-color-text) 14%, transparent);
+  border-radius: 4px;
+}
+
+.dashboard-capacity-row .dashboard-space-name {
+  flex: 1 1 auto;
+}
+
+.dashboard-capacity-bytes,
+.dashboard-capacity-share {
+  flex: none;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-capacity-share {
+  min-width: 7.5em;
+  text-align: right;
+}
+
+.dashboard-capacity-share-unavailable {
+  margin: var(--naslo-space-1) 0;
+}
+
+/* When the topology observation is complete, the deduplicated capacity is
+ * the Dashboard's primary storage fact. Give that real aggregate a clear
+ * numeric anchor; it is capacity, never used-space. */
+.dashboard-capacity-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--naslo-space-1);
+  margin: 0 0 var(--naslo-space-2);
+}
+
+.dashboard-capacity-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+}
+
+.dashboard-capacity-value {
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-metric);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-capacity-details {
+  margin-top: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.dashboard-capacity-details > summary {
+  min-height: 32px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.dashboard-capacity-details > div {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-capacity-details > p {
+  margin: var(--naslo-space-1) 0 var(--naslo-space-2);
+}
+
+.dashboard-history-range {
+  grid-column: 1 / -1;
+}
+
+/* --- width awareness (container queries) ------------------------------------- */
+/* 断点与规范(docs/design/web-ui-spec.md §12)对齐:≥960px 存储与实时指标
+ * 并排(两列),窄窗口走单列。查询的是窗口容器宽度而非视口——可调尺寸的
+ * 窗口在宽屏上缩窄时同样要拿到两列/单列的正确形态。 */
+@container (min-width: 960px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+  }
+
+  .dashboard-primary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-secondary {
+    gap: var(--naslo-space-2);
+    padding-left: var(--naslo-space-4);
+    border-left: 1px solid color-mix(in srgb, var(--naslo-color-border) 66%, transparent);
+  }
+
+  .dashboard-shortcuts {
+    padding: var(--naslo-space-2) 0;
+  }
+
+  [data-testid="dashboard-history-slot"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--naslo-space-4);
+  }
+
+  [data-testid="dashboard-history-slot"] .dashboard-scope {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 520px) {
+  .dashboard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--naslo-space-2);
+  }
+
+  .dashboard-primary,
+  .dashboard-secondary {
+    display: contents;
+  }
+
+  /* naslo-9o28c (块序): metrics lead, storage second — the phone grid
+   * mirrors the desktop primary column's swapped order. */
+  .dashboard-block[data-testid="dashboard-metrics"] { grid-row: 1; }
+  .dashboard-block[data-testid="dashboard-storage"] { grid-row: 2; }
+  .dashboard-block[data-testid="dashboard-health"] { grid-row: 3; }
+  .dashboard-block[data-testid="dashboard-network"] { grid-row: 4; }
+  .dashboard-block[data-testid="dashboard-shortcuts"] { grid-row: 5; }
+  .dashboard-block[data-testid="dashboard-tasks"] { grid-row: 6; }
+  .dashboard-block[data-testid="dashboard-history"] { grid-row: 7; }
+
+  /* Pair CPU and memory on phones; network is a separate lower-frequency block. */
+  .dashboard-metricsrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--naslo-space-2);
+  }
+
+  .dashboard-secondary {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .dashboard-secondary > .dashboard-block + .dashboard-block {
+    padding-top: var(--naslo-space-3);
+  }
+
+  .dashboard {
+    padding: var(--naslo-space-3);
+  }
+
+  .dashboard-head {
+    align-items: flex-start;
+    padding: var(--naslo-space-3);
+  }
+
+  .dashboard-nasname {
+    font-size: var(--naslo-font-size-xl);
+  }
+
+  .dashboard-block {
+    padding: var(--naslo-space-2) 0;
+  }
+
+  .dashboard-metric-group {
+    padding: var(--naslo-space-2);
+  }
+
+  .dashboard-capacity-hero {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--naslo-space-2);
+  }
+
+  .dashboard-capacity-row {
+    gap: var(--naslo-space-1);
+  }
+
+  .dashboard-capacity-share {
+    min-width: 7em;
+  }
+
+  .dashboard-operation-details {
+    flex-basis: 100%;
+  }
+
+  .dashboard-space-name {
+    flex-basis: 4em;
+  }
+
+  .dashboard-space-property {
+    padding-right: var(--naslo-space-1);
+    padding-left: var(--naslo-space-1);
+    font-size: 0.75rem;
+  }
+
+  .dashboard-shortcut {
+    min-height: 44px;
+  }
+
+}
+
+/* §7: reduced motion — no meaningless animation; data still updates,
+   instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-capacity-segment,
+  .dashboard-spark polyline {
+    transition: none;
+  }
+}
+
+:root[data-theme="dark"] .dashboard-spark polyline {
+  stroke: var(--naslo-color-primary-hover);
+}

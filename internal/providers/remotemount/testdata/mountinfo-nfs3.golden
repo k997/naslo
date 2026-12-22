@@ -1,0 +1,4 @@
+# 真实捕获(2026-10-05,arch nfs-utils 3.1.1-1,容器内 root 真挂载跨容器 NFSv3,
+# 证据链存 bd 票 naslo-d3z.4):mountinfo 远程条目的内核真实形态。
+# 注意:源字段保留挂载时的书写形态(主机名原样);fstype token = nfs(v3)。
+554 959 0:140 / /mnt/nfs3 rw,relatime - nfs remotesrv:/srv/export rw,vers=3,rsize=1048576,wsize=1048576,namlen=255,hard,nolock,fatal_neterrors=ENETDOWN:ENETUNREACH,proto=tcp,timeo=600,retrans=2,sec=sys,mountaddr=172.30.0.2,mountvers=3,mountport=20048,mountproto=udp,local_lock=all,addr=172.30.0.2

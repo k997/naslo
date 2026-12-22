@@ -1,0 +1,205 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+// @dart=2.18
+
+// ignore_for_file: unused_element, unused_import
+// ignore_for_file: always_put_required_named_parameters_first
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: lines_longer_than_80_chars
+
+part of nasd_api;
+
+class IdentityUserDeleteRequest {
+  /// Returns a new [IdentityUserDeleteRequest] instance.
+  IdentityUserDeleteRequest({
+    this.mode,
+    this.targetUid,
+  });
+
+  /// §C13 决议;省略 = 裸删除
+  IdentityUserDeleteRequestModeEnum? mode;
+
+  /// TRANSFER 专用(迁移目标用户的稳定 uid;目标已有配额台账或同 folder 授权行时 typed 拒绝——合并语义不存在)
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? targetUid;
+
+  @override
+  bool operator ==(Object other) => identical(this, other) || other is IdentityUserDeleteRequest &&
+    other.mode == mode &&
+    other.targetUid == targetUid;
+
+  @override
+  int get hashCode =>
+    // ignore: unnecessary_parenthesis
+    (mode == null ? 0 : mode!.hashCode) +
+    (targetUid == null ? 0 : targetUid!.hashCode);
+
+  @override
+  String toString() => 'IdentityUserDeleteRequest[mode=$mode, targetUid=$targetUid]';
+
+  Map<String, dynamic> toJson() {
+    final json = <String, dynamic>{};
+    if (this.mode != null) {
+      json[r'mode'] = this.mode;
+    } else {
+      json[r'mode'] = null;
+    }
+    if (this.targetUid != null) {
+      json[r'targetUid'] = this.targetUid;
+    } else {
+      json[r'targetUid'] = null;
+    }
+    return json;
+  }
+
+  /// Returns a new [IdentityUserDeleteRequest] instance and imports its values from
+  /// [value] if it's a [Map], null otherwise.
+  // ignore: prefer_constructors_over_static_methods
+  static IdentityUserDeleteRequest? fromJson(dynamic value) {
+    if (value is Map) {
+      final json = value.cast<String, dynamic>();
+
+      // Ensure that the map contains the required keys.
+      // Note 1: the values aren't checked for validity beyond being non-null.
+      // Note 2: this code is stripped in release mode!
+      assert(() {
+        return true;
+      }());
+
+      return IdentityUserDeleteRequest(
+        mode: IdentityUserDeleteRequestModeEnum.fromJson(json[r'mode']),
+        targetUid: mapValueOfType<String>(json, r'targetUid'),
+      );
+    }
+    return null;
+  }
+
+  static List<IdentityUserDeleteRequest> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <IdentityUserDeleteRequest>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = IdentityUserDeleteRequest.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+
+  static Map<String, IdentityUserDeleteRequest> mapFromJson(dynamic json) {
+    final map = <String, IdentityUserDeleteRequest>{};
+    if (json is Map && json.isNotEmpty) {
+      json = json.cast<String, dynamic>(); // ignore: parameter_assignments
+      for (final entry in json.entries) {
+        final value = IdentityUserDeleteRequest.fromJson(entry.value);
+        if (value != null) {
+          map[entry.key] = value;
+        }
+      }
+    }
+    return map;
+  }
+
+  // maps a json object with a list of IdentityUserDeleteRequest-objects as value to a dart map
+  static Map<String, List<IdentityUserDeleteRequest>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<IdentityUserDeleteRequest>>{};
+    if (json is Map && json.isNotEmpty) {
+      // ignore: parameter_assignments
+      json = json.cast<String, dynamic>();
+      for (final entry in json.entries) {
+        map[entry.key] = IdentityUserDeleteRequest.listFromJson(entry.value, growable: growable,);
+      }
+    }
+    return map;
+  }
+
+  /// The list of required keys that must be present in a JSON.
+  static const requiredKeys = <String>{
+  };
+}
+
+/// §C13 决议;省略 = 裸删除
+enum IdentityUserDeleteRequestModeEnum {
+  TRANSFER._(r'TRANSFER'),
+  RETAIN._(r'RETAIN'),
+  CONFIRM._(r'CONFIRM'),
+  ;
+
+  /// Instantiate a new enum with the provided value.
+  const IdentityUserDeleteRequestModeEnum._(this._value);
+
+  /// The underlying value of this enum member.
+  final String _value;
+
+  @override
+  String toString() => _value;
+
+  /// Encodes this enum as a value suitable for JSON.
+  String toJson() => _value;
+
+  /// Returns the instance of [IdentityUserDeleteRequestModeEnum] that was successfully decoded
+  /// from the passed [value] on success, null otherwise.
+  static IdentityUserDeleteRequestModeEnum? fromJson(dynamic value) => IdentityUserDeleteRequestModeEnumTypeTransformer().decode(value);
+
+  /// Returns a [List] containing instances of [IdentityUserDeleteRequestModeEnum]
+  /// that were successfully decoded from the passed [JSON][json].
+  static List<IdentityUserDeleteRequestModeEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <IdentityUserDeleteRequestModeEnum>[];
+    if (json is List && json.isNotEmpty) {
+      for (final row in json) {
+        final value = IdentityUserDeleteRequestModeEnum.fromJson(row);
+        if (value != null) {
+          result.add(value);
+        }
+      }
+    }
+    return result.toList(growable: growable);
+  }
+}
+
+/// Transformation class that can [encode] an instance of [IdentityUserDeleteRequestModeEnum] to String,
+/// and [decode] dynamic data back to [IdentityUserDeleteRequestModeEnum].
+class IdentityUserDeleteRequestModeEnumTypeTransformer {
+  factory IdentityUserDeleteRequestModeEnumTypeTransformer() => _instance ??= const IdentityUserDeleteRequestModeEnumTypeTransformer._();
+
+  const IdentityUserDeleteRequestModeEnumTypeTransformer._();
+
+  String encode(IdentityUserDeleteRequestModeEnum data) => data._value;
+
+  /// Returns the instance of [IdentityUserDeleteRequestModeEnum] that was successfully decoded
+  /// from the passed [data] value on success, null otherwise.
+  ///
+  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
+  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
+  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
+  ///
+  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
+  /// and users are still using an old app with the old code.
+  IdentityUserDeleteRequestModeEnum? decode(dynamic data, {bool allowNull = true}) {
+    if (data is IdentityUserDeleteRequestModeEnum) {
+      return data;
+    }
+    if (data != null) {
+      switch (data) {
+        case r'TRANSFER': return IdentityUserDeleteRequestModeEnum.TRANSFER;
+        case r'RETAIN': return IdentityUserDeleteRequestModeEnum.RETAIN;
+        case r'CONFIRM': return IdentityUserDeleteRequestModeEnum.CONFIRM;
+        default:
+          if (!allowNull) {
+            throw ArgumentError('Unknown enum value to decode: $data');
+          }
+      }
+    }
+    return null;
+  }
+
+  /// The singleton instance of this transformer.
+  static IdentityUserDeleteRequestModeEnumTypeTransformer? _instance;
+}

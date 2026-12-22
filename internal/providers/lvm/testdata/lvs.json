@@ -1,0 +1,12 @@
+  {
+      "report": [
+          {
+              "lv": [
+                  {"lv_name":"data", "vg_name":"vg0", "lv_uuid":"5hpqzl-VQjh-SiYz-5tPX-sCKq-WTdR-8CM9if", "lv_size":"314572800B", "lv_attr":"-wi-a-----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/vg0/data", "lv_dm_path":"/dev/mapper/vg0-data"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }

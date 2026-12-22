@@ -1,0 +1,67 @@
+# nvmetcli 0.9-1 Debian 包事实（选型锁定证据,naslo-hk3x）
+
+采集:nas-a(golden=nas-block,fp=242941952-1791811263-242941952,Debian 13,
+内核 6.12.107+deb13-amd64)经主 checkout tests/vm ./vm exec;.deb 下载自
+https://deb.debian.org/debian/pool/main/n/nvmetcli/nvmetcli_0.9-1_all.deb
+(trixie 无此包,仅 forky/sid;http 与 https 两源逐字节一致,cmp 通过)。
+采集时间 2026-10-12 22:57–23:10 +08:00。
+
+## 锁定值(tests/vm/config/artifacts.env 同源)
+
+deb SHA256:
+19d96b2e631f5e55c3be2d3cc8541feee0a0b297ae95ac60aa68b0bc23a54de6
+脚本 /usr/bin/nvmetcli SHA256(安装后复核同一值):
+42287360601ec02751de22db26fadc248a6b67dad2300a16a59759eb4b44d2f7
+
+## 出处命令:nas-a 上 `dpkg-deb -I /tmp/nvmetcli_0.9-1_all.deb`
+
+ new Debian package, version 2.0.
+ size 21884 bytes: control archive=1508 bytes.
+     712 bytes,    18 lines      control
+    1165 bytes,    15 lines      md5sums
+     259 bytes,    12 lines   *  postinst             #!/bin/sh
+     397 bytes,    12 lines   *  prerm                #!/bin/sh
+ Package: nvmetcli
+ Version: 0.9-1
+ Architecture: all
+ Maintainer: Daniel Baumann <daniel@debian.org>
+ Installed-Size: 123
+ Depends: python3-configshell-fb, python3:any
+ Section: admin
+ Priority: optional
+ Homepage: https://github.com/linux-nvme/nvmetcli
+ Description: NVMe management tool for the kernel NVMe target
+
+注意:Depends 只有 python3-configshell-fb + python3:any——不含
+python3-rtslib-fb(rtslib 是 targetcli 的依赖,不是 nvmetcli 的;
+nvmetcli 用自带 /usr/lib/python3/dist-packages/nvmet 模块直读 configfs)。
+
+## 依赖闭合证据(nas-a 实测)
+
+- `dpkg -l python3-configshell-fb` → ii 1:2.0.0-2 all(已随 targetcli-fb 在场)
+- 节点侧 `python3 -c 'import configshell'` → exit 0
+- 安装后 `sudo nvmetcli --help` 冒烟通过 = import configshell + import nvmet
+  全链在真实节点闭合(脚本 import 都在 euid 检查之前,import 失败会
+  traceback 而非打印用法)
+
+## 出处命令:`dpkg-deb -c`(载荷布局;install-tools 按此复刻到 /usr/local)
+
+drwxr-xr-x root/root         0 2026-08-20 20:34 ./
+drwxr-xr-x root/root         0 2026-08-20 20:34 ./etc/
+drwxr-xr-x root/root         0 2026-08-20 20:34 ./etc/nvmet/
+-rwxr-xr-x root/root     30539 2026-08-20 20:34 ./usr/bin/nvmetcli
+drwxr-xr-x root/root         0 2026-08-20 20:34 ./usr/lib/python3/dist-packages/nvmet/
+-rw-r--r-- root/root       355 2026-08-20 20:34 ./usr/lib/python3/dist-packages/nvmet/__init__.py
+-rw-r--r-- root/root     37347 2026-08-20 20:34 ./usr/lib/python3/dist-packages/nvmet/nvme.py
+-rw-r--r-- root/root     19123 2026-08-20 20:34 ./usr/lib/python3/dist-packages/nvmet/test_nvmet.py
+drwxr-xr-x root/root         0 2026-08-20 20:34 ./usr/lib/python3/dist-packages/nvmetcli-0.9.dist-info/
+（另有 doc/man/examples,与运行无关,略）
+
+## 安装形态(tests/vm/scripts/install-tools.sh,不注册 dpkg)
+
+- dpkg-deb -x 到临时根 → 脚本+nvmet 包原样搬到 /usr/local/lib/nvmetcli/ →
+  /usr/local/bin/nvmetcli 是 sh 包装(PYTHONPATH=/usr/local/lib/nvmetcli exec
+  python3 …) → 脚本 SHA256 复核 → /etc/nvmet/ 按 deb 布局补齐(缺它则
+  helper 持久化目录门在首次快照前 typed 拒绝,竖切实测钉过)。
+- 不 dpkg -i 的理由:不在 golden 的包不写 dpkg 数据库,与 trixie 未来官方
+  包零冲突;语义与 restic/rclone 的 /usr/local 安装先例一致。

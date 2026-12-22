@@ -1,0 +1,10 @@
+# Managed by naslo (nfs provider). Do not edit: NAS-owned fragment. instance pin-gold000000000000000000
+# Every client spec carries the pinned baseline: sync, root_squash,
+# no_subtree_check, secure (reserved client ports).
+
+# --- sample export table (real /etc/exports syntax shapes) ---
+/srv/nas/media 192.168.1.0/24(rw,sync,root_squash,no_subtree_check,secure) 10.0.0.5(ro,sync,root_squash,no_subtree_check,secure)
+/srv/nas/docs docs.example(ro,sync,root_squash,no_subtree_check,secure)
+/srv/nas/backup backup-host(ro,sync,root_squash,no_subtree_check,secure)
+
+# trailing comment block: bytes outside the emitted facts

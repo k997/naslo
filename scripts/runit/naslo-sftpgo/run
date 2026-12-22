@@ -1,0 +1,14 @@
+#!/bin/sh
+# naslo-sftpgo runit service. The run script stays in the foreground for runsv.
+# naslo-managed-service: naslo-sftpgo
+#
+# naslo-jlu5m（systemd 同族单元的 runit 落点）：受管配置由 Manager 首落盘
+# （/var/lib/naslo-manager/sftpgo/sftpgo.json）：配置缺席时 run 脚本等待而
+# 非退出——runsv 不因「配置还没渲染」进入重启风暴，配置一落盘即 exec 同
+# 一进程。运行身份 naslo-manager（受管目录 0700 属主，最小特权保证可读）。
+umask 022
+cd /var/lib/naslo-manager/sftpgo || exit 1
+while [ ! -f sftpgo.json ]; do
+	sleep 5
+done
+exec /usr/local/bin/sftpgo serve --config-dir=/var/lib/naslo-manager/sftpgo --config-file=/var/lib/naslo-manager/sftpgo/sftpgo.json

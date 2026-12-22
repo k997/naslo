@@ -1,0 +1,79 @@
+# Provider 真机竖切记录(naslo-hk3x,红→绿)
+
+采集:nas-a(192.168.79.11,golden=nas-block,fp=242941952-1791811263-242941952),
+2026-10-12 23:09–23:17 +08:00。执行器:internal/providers/nvmet/vertical_vm_test.go
+(build tag vmvertical,交叉编译后节点上以 root 跑,helper socket
+/run/naslo/hk3x.sock,allow-uid 0;helper 由 worktree 二进制以
+-nvmet-device-root /dev -nvmet-device-root /var/tmp/naslo-hk3x-files
+-nvmetcli-tool /usr/local/bin/nvmetcli 启动)。下面逐字摘录,方括号为摘录注。
+
+## 腿 1 probe(configfs 在场、4420 空闲、快照缺席的 typed 词形)
+
+probe facts: present=true detail="configfs changes are snapshotted with nvmetcli save; boot restore requires the upstream nvmet.service to be installed and enabled"
+probe raw call nvmet.port.probe result: {"available":true,"occupied":false,"detail":"TCP port is free"}
+probe raw call nvmet.config.inspect REFUSED: DEPENDENCY_BLOCKED: nvmet persistence directory "/etc/nvmet" is unsafe or unavailable: lstat "/etc/nvmet": lstat /etc/nvmet: no such file or directory
+[注:这段 REFUSED 恰好钉住了 install-tools 的 /etc/nvmet 缺口——修复前
+ install-tools 不补 deb 自带的 /etc/nvmet 目录,首次 mutation 全被此门挡下]
+
+## 腿 2 up(建链:subsystem→裸盘 ns1→file ns2→双 host;每次写后 kernel+快照双读回全绿)
+
+after create facts: {"Name":"nqn.2026-01.org.naslo:hk3x-main","Present":true,"LUNs":null,"ACLs":null}
+after map block nsid 1 facts: {"Name":"nqn.2026-01.org.naslo:hk3x-main","Present":true,"LUNs":[{"LUN":1,"Backing":"/dev/sda"}],"ACLs":null}
+after map file nsid 2 facts: {…"LUNs":[{"LUN":1,"Backing":"/dev/sda"},{"LUN":2,"Backing":"/var/tmp/naslo-hk3x-files/disk.img"}]…}
+after grant host 1 facts: {…,"ACLs":["nqn.2026-01.org.naslo:hk3x-host"]}
+after grant host 2 facts: {…,"ACLs":["nqn.2026-01.org.naslo:hk3x-host","nqn.2026-01.org.naslo:hk3x-host-2"]}
+observe facts: {…同上…"Present":true}
+up raw call nvmet.port.probe result: {"available":true,"occupied":false,"detail":"the configured nvmet port already uses this address"}
+[注:own-port 词形=occupied:false——端口在位且地址一致不算冲突]
+up raw call nvmet.config.inspect result: {"present":true,"bytes":2550,"sha256":"183fcef0b68f71dc76e0cd604f904de390f36ba892e45bf85ca1035c71b29742"}
+
+## 腿 3 errors(Provider 级拒绝词形,全部 typed,零 helper 命中即拒的重名腿)
+
+errors refusal as expected (ErrConflictTargetExists): blockshare: target name already exists on the backend: ALREADY_EXISTS: nvmet subsystem already exists
+errors refusal as expected (duplicate nsid ALREADY_EXISTS): ALREADY_EXISTS: nvmet namespace id already exists
+errors refusal as expected (ErrConflictBackingOccupied): blockshare: backing device is already occupied outside this mapping: ALREADY_EXISTS: nvmet backing is already assigned to another namespace
+destroy-with-children refusal: DEPENDENCY_BLOCKED: nvmet subsystem must have no namespaces or allowed hosts before destroy
+errors refusal as expected (reserved nsid SCHEMA_INVALID): SCHEMA_INVALID: nvmet namespace id must be between 1 and 4294967295
+foreign kind refusal: SCHEMA_INVALID: nvmet backing kind and path are required
+[注:词表外 kind 在 Provider 侧就被封闭词表拦下(ResovledVolume.Valid),
+ helper 侧的 gate 措辞 "outside the closed vocabulary" 是第二道]
+outside-roots backing refusal: HELPER_GATE_REFUSED: backing path "/etc/passwd" is outside the configured device roots
+absent nsid refusal: NOT_FOUND: nvmet namespace id is absent
+absent host refusal: NOT_FOUND: nvmet host is not allowed
+cross-family host refusal: SCHEMA_INVALID: nqn name "iqn.2026-01.org.naslo:cross-family" is outside the product word form
+destroy-absent refusal: NOT_FOUND: nvmet subsystem is absent
+
+## 腿 4 down(撤销全链;红→绿修复点)
+
+### 红(修复前:revoke 只删 allowed_hosts 链接)
+down raw call nvmet.config.inspect result: {"present":true,"bytes":1032,"sha256":"2bbc7af8fe348e8071c87aff626cb17027a7394a7b5be96bc4fbf59f24d8a051"}
+sudo find /sys/kernel/config/nvmet/hosts -mindepth 1 → 2 个对象留驻
+快照 "hosts":[{…hk3x-host-2…},{…hk3x-host…}] 非空——configfs/快照永不回空态
+
+### 绿(修复后:revoke 顺带删除无引用 hosts/<nqn> 对象,actions_nvmet.go removeOrphanNvmetHost)
+after revoke host 2 facts: {…"ACLs":["nqn.2026-01.org.naslo:hk3x-host"]}
+after unmap file nsid 2 facts: {…"LUNs":[{"LUN":1,"Backing":"/dev/sda"}]…}
+after revoke host 1 facts: {…,"ACLs":null}
+after unmap block nsid 1 facts: {"Name":"nqn.2026-01.org.naslo:hk3x-main","Present":true,"LUNs":null,"ACLs":null}
+after destroy facts: {"Name":"nqn.2026-01.org.naslo:hk3x-main","Present":false,"LUNs":null,"ACLs":null}
+observe absent facts: {"Name":"nqn.2026-01.org.naslo:hk3x-main","Present":false,"LUNs":null,"ACLs":null}
+after recreate facts: {…,"Present":true}   [销毁后同名重建 OK]
+after second destroy facts: {…,"Present":false}
+down raw call nvmet.config.inspect result: {"present":true,"bytes":652,"sha256":"cb98a91de3d85981773823dfccb4726b985cf75a99b8f40d8e2ec3893d84144d"}
+sudo find /sys/kernel/config/nvmet/hosts -mindepth 1 | wc -l → 0
+快照内容 = hosts:[] + subsystems:[] + 仅剩部署级 port 1(shell 收尾 rmdir)
+
+## 腿 5 终态零残留(shell 收尾,全部实测)
+
+sudo rmdir /sys/kernel/config/nvmet/ports/1 → rc=0;ss -ltn 4420 → 无监听
+nvmetcli save 空树 → {"discovery":{…},"hosts":[],"ports":[],"subsystems":[]}(= saveconfig-empty.json)
+find /sys/kernel/config/nvmet -mindepth 1 -maxdepth 2 → 仅 discovery_nqn/hosts/ports/subsystems 四个空骨架
+收尾:helper 进程停止、socket/.owner 删除、rmmod nvmet_tcp nvmet、
+/etc/nvmet 与 /var/tmp/naslo-hk3x-files 与全部 /tmp 产物删除;
+复核:无 nvmet 模块、configfs 只剩 target、盘 sda/sdb/sdc 无签名无占用。
+
+## 端口占用第三形状(单独采集,见 kernel-error-wordforms.txt)
+
+configfs 重复 svcid:{"available":true,"occupied":true,"detail":"configfs port 2 already uses TCP service 4420"}
+(内核对 4420 重复配置 rc=0 静默接受,监听仍单 socket——唯一性检查是
+ userspace 责任,helper 的 configfs 扫描不可省)

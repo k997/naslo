@@ -1,0 +1,6 @@
+# zfs list -H -p -r -o name,mounted,canmount,mountpoint tank(leg8,逐字;
+# 池根行 canmount=off mountpoint=none 是真实词面)
+tank	no	off	none
+tank/leaf0	no	noauto	/srv/nas/leaf0
+# zfs list -H -p -t snapshot -o name,guid,creation tank/leaf0(leg5,逐字;TAB 分列)
+tank/leaf0@bak1	1498518946709455288	1791388171

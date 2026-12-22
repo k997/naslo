@@ -1,0 +1,1774 @@
+/*
+ * Settings app (storage & sharing admin, naslo-53j.4). Tokens only — no
+ * raw colors/spacing (design-system rule in tokens.css).
+ *
+ * naslo-l0be restyle — macOS System Settings language on the existing
+ * DOM: filled accent pill for the active category, filled primary
+ * buttons, card-ized tables, canonical input classes. Class names are
+ * unchanged (views/tests bind them); the classes views already emit but
+ * that had no rules (.settings-input/.settings-select/.settings-actions/
+ * .settings-advanced/.settings-spark) are now defined here so every view
+ * renders with the same control face.
+ */
+@import "./tokens.css";
+
+.settings-root {
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  color: var(--naslo-color-text);
+  background: var(--naslo-color-bg);
+  display: flex;
+  flex-direction: column;
+  /* 窗口宽度自适应(container queries):平板/手机两档紧凑形态按窗口
+   * 容器宽度触发,不按视口——宽屏上把设置窗口缩到 700px 时,原先的
+   * 视口查询不触发,224px 侧栏会把面板挤到只剩一列。与 Files 同款。 */
+  container-type: inline-size;
+}
+
+.settings-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+}
+
+.settings-viewhead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  justify-content: space-between;
+  padding: var(--naslo-space-3) var(--naslo-space-6);
+  background: color-mix(in srgb, var(--naslo-color-surface) 86%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 224px) minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.settings-sidebar {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: var(--naslo-space-3) var(--naslo-space-2);
+  border-right: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: color-mix(in srgb, var(--naslo-color-bg) 76%, var(--naslo-color-surface));
+}
+
+/* Category rail: quiet list, active category reads as the current place
+ * in this app rather than another dashboard card. */
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-navgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--naslo-space-3);
+}
+
+.settings-navgroup:first-child {
+  margin-top: 0;
+}
+
+.settings-navgroup-label {
+  padding: 0 var(--naslo-space-2);
+  margin-bottom: var(--naslo-space-1);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  color: var(--naslo-color-text-muted);
+}
+
+.settings-tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  white-space: nowrap;
+  border: none;
+  background: none;
+  min-height: var(--naslo-control-height-relaxed);
+  padding: 0 var(--naslo-space-2);
+  cursor: pointer;
+  color: var(--naslo-color-text-muted);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  text-align: left;
+  transition: background var(--naslo-motion-tab) var(--naslo-ease-out),
+    color var(--naslo-motion-tab) var(--naslo-ease-out);
+}
+
+.settings-nav-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: currentColor;
+}
+
+.settings-nav-icon svg {
+  display: block;
+}
+
+.settings-tab:hover {
+  color: var(--naslo-color-text);
+  background: var(--naslo-fill-hover);
+}
+
+.settings-tab.is-active {
+  color: var(--naslo-color-on-primary);
+  background: var(--naslo-color-primary);
+  font-weight: 600;
+}
+
+.settings-tab.is-active:hover {
+  background: var(--naslo-color-primary);
+  filter: brightness(1.06);
+}
+
+/* The active category's form area (reference: right side, generous
+ * whitespace, hairline-separated rows). */
+.settings-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--naslo-space-6) clamp(20px, 3.2vw, 48px);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--naslo-color-text) 22%, transparent) transparent;
+  background: color-mix(in srgb, var(--naslo-color-bg) 52%, var(--naslo-color-surface));
+}
+
+.settings-panel-content {
+  min-width: 0;
+}
+
+/* In-panel page head (ui/pageHeader): a large macOS-style title row with
+ * the description under it and actions to the right. The sticky shell
+ * header keeps its compact title (rule above via .settings-viewhead h3). */
+.naslo-pagehead {
+  margin: 0 0 var(--naslo-space-2);
+}
+
+.settings-panel .naslo-pagehead .settings-viewhead {
+  position: static;
+  z-index: auto;
+  display: flex;
+  padding: var(--naslo-space-1) 0 var(--naslo-space-2);
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
+  align-items: center;
+  gap: var(--naslo-space-3);
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.settings-panel .naslo-pagehead-actions {
+  flex: 0 0 auto;
+}
+
+.settings-panel .naslo-pagehead .settings-viewhead h3 {
+  margin: 0;
+  font-size: var(--naslo-font-size-xl);
+  line-height: 1.25;
+}
+
+.settings-panel .naslo-pagehead .settings-scope {
+  margin: 0;
+}
+
+.settings-viewhead h3 {
+  margin: var(--naslo-space-1) 0;
+  font-size: var(--naslo-font-size-lg);
+}
+
+/* View-level description line under a page head. */
+.settings-panel > .settings-scope,
+.settings-panel-content > .settings-scope,
+.naslo-pagehead .settings-scope {
+  border-left: none;
+  padding-left: 0;
+  margin: 0 0 var(--naslo-space-2);
+}
+
+.settings-subsection {
+  margin-top: var(--naslo-space-6);
+  padding-top: var(--naslo-space-4);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.settings-subsection h4 {
+  margin: var(--naslo-space-1) 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+/* --- buttons -------------------------------------------------------------
+ * Default: quiet neutral control. Primary: filled accent (macOS). Danger:
+ * red-text outline that tints on hover. Heights stay token-compact. */
+.settings-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-1);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  cursor: pointer;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 500;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out),
+    filter var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.settings-action:hover:not(:disabled) {
+  background: var(--naslo-color-bg);
+  border-color: var(--naslo-color-border-strong);
+}
+
+.settings-action:active:not(:disabled) {
+  background: var(--naslo-fill-active);
+}
+
+.settings-action:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.settings-action:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.settings-action-primary {
+  border-color: transparent;
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+}
+
+.settings-action-primary:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+  border-color: transparent;
+  filter: none;
+}
+
+.settings-action-primary:active:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+  filter: brightness(0.95);
+}
+
+.settings-action-danger {
+  border-color: color-mix(in srgb, var(--naslo-color-danger) 55%, transparent);
+  color: var(--naslo-color-danger);
+}
+
+.settings-action-danger:hover:not(:disabled) {
+  background: var(--naslo-color-danger-bg);
+  border-color: var(--naslo-color-danger);
+}
+
+/* Compact icon-only action buttons (toolbar reloads, row actions). */
+.settings-action-icon {
+  width: var(--naslo-control-height);
+  padding: 0;
+}
+
+/* --- canonical inputs ----------------------------------------------------
+ * .settings-input / .settings-select are the classes the views emit;
+ * the .settings-form descendant rules below keep older bare controls on
+ * the same face. Both routes resolve to identical geometry. */
+.settings-input,
+.settings-select,
+.settings-form input[type="text"],
+.settings-form input[type="password"],
+.settings-form input[type="number"],
+.settings-form select {
+  box-sizing: border-box;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  font: inherit;
+  font-size: var(--naslo-font-size-md);
+  transition: border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.settings-input:hover:not(:disabled),
+.settings-select:hover:not(:disabled),
+.settings-form input[type="text"]:hover:not(:disabled),
+.settings-form input[type="password"]:hover:not(:disabled),
+.settings-form input[type="number"]:hover:not(:disabled),
+.settings-form select:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-color-bg);
+}
+
+.settings-input:focus-visible,
+.settings-select:focus-visible,
+.settings-form input[type="text"]:focus-visible,
+.settings-form input[type="password"]:focus-visible,
+.settings-form input[type="number"]:focus-visible,
+.settings-form select:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.settings-select,
+.settings-form select {
+  cursor: pointer;
+}
+
+.settings-mobile-nav,
+.settings-mobile-context {
+  display: none;
+}
+
+/* 平板档:窗口容器 521–840px(范围查询保留原视口断言的精确语义——
+ * 只有触发条件从视口宽度换成窗口宽度)。 */
+@container (width > 520px) and (width <= 840px) {
+  .settings-layout {
+    grid-template-columns: minmax(152px, 168px) minmax(0, 1fr);
+  }
+
+  .settings-sidebar {
+    padding: var(--naslo-space-2);
+  }
+
+  .settings-tab {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .settings-panel {
+    padding: var(--naslo-space-4) 20px;
+  }
+
+  .settings-panel .naslo-pagehead .settings-viewhead h3 {
+    font-size: 20px;
+  }
+
+  .settings-device-title {
+    font-size: 15px;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] thead {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] tbody {
+    display: grid;
+    gap: var(--naslo-space-2);
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-group-row {
+    display: block;
+    margin-top: var(--naslo-space-2);
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-group-row th {
+    display: block;
+    padding: var(--naslo-space-1) var(--naslo-space-2);
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--naslo-space-2);
+    padding: var(--naslo-space-3);
+    border: var(--naslo-border-width) solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-lg);
+    background: var(--naslo-color-surface);
+    box-shadow: var(--naslo-shadow-raised);
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td::before {
+    content: attr(data-label);
+    color: var(--naslo-color-text-muted);
+    font-size: var(--naslo-font-size-sm);
+    font-family: var(--naslo-font-family-ui);
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td:first-child::before {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td:last-child::before {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td:first-child,
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 窄平板档:容器 681–840px,在上一条基础上进一步收窄侧栏、磁盘表转
+ * 行式摘要(原视口 681–840 断言的容器查询等价)。 */
+@container (width > 680px) and (width <= 840px) {
+  .settings-layout {
+    grid-template-columns: 148px minmax(0, 1fr);
+  }
+
+  .settings-panel {
+    padding-inline: 16px;
+  }
+
+  /* Pad shows each disk's user-level facts in one readable summary row.
+   * The raw identifiers and qualification reasons remain in the existing
+   * details disclosure, which moves onto its own full-width row when open. */
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] tbody {
+    display: block;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row {
+    grid-template-columns: minmax(0, 1fr) max-content max-content max-content;
+    align-items: center;
+    gap: var(--naslo-space-2) var(--naslo-space-3);
+    padding: var(--naslo-space-2) var(--naslo-space-1);
+    border: 0;
+    border-bottom: 1px solid var(--naslo-color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row td {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--naslo-space-1);
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row td::before {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row td:first-child {
+    grid-column: auto;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 var(--naslo-space-2);
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row td:last-child {
+    grid-column: auto;
+    justify-self: end;
+  }
+
+  .settings-device-title {
+    font-size: var(--naslo-font-size-lg);
+  }
+
+  .settings-device-type {
+    display: inline;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .settings-device-details > summary {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] .settings-row td:last-child:has(.settings-device-details[open]) {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    padding-top: var(--naslo-space-2);
+    border-top: 1px solid color-mix(in srgb, var(--naslo-color-border) 72%, transparent);
+  }
+}
+
+/* 手机档:容器 ≤520px——侧栏让位给三级移动导航。窗口容器而非视口:
+ * 宽屏上 500px 宽的设置窗口同样拿到移动导航,而不是 224px 侧栏挤压
+ * 出 276px 面板。 */
+@container (width <= 520px) {
+  /* The window title carries the app name; page headings stay inside the
+   * scrollable Settings panel. */
+  .settings-viewhead {
+    justify-content: flex-end;
+    padding: var(--naslo-space-3);
+  }
+
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .settings-appearance {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .settings-sidebar {
+    display: none;
+  }
+
+  .settings-mobile-nav {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--naslo-space-3);
+  }
+
+  .settings-mobile-nav[data-level="panel"] {
+    display: none;
+  }
+
+  .settings-mobile-nav[data-level="groups"] .settings-mobile-categories,
+  .settings-mobile-nav[data-level="categories"] .settings-mobile-groups {
+    display: none;
+  }
+
+  .settings-mobile-groups,
+  .settings-mobile-categories {
+    display: grid;
+    gap: var(--naslo-space-2);
+    align-content: start;
+  }
+
+  .settings-mobile-navitem {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--naslo-space-3);
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--naslo-space-3);
+    border: var(--naslo-border-width) solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-md);
+    background: var(--naslo-color-surface);
+    color: var(--naslo-color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .settings-mobile-navitem > span[data-i18n] {
+    flex: 1;
+  }
+
+  .settings-mobile-navitem:hover,
+  .settings-mobile-navitem[aria-current="page"] {
+    background: var(--naslo-fill-selected);
+    border-color: color-mix(in srgb, var(--naslo-color-primary) 30%, var(--naslo-color-border));
+    color: var(--naslo-color-primary);
+  }
+
+  .settings-mobile-navcount,
+  .settings-mobile-chevron {
+    color: var(--naslo-color-text-muted);
+  }
+
+  .settings-mobile-heading {
+    margin: 0 0 var(--naslo-space-1);
+    font-size: var(--naslo-font-size-xl);
+  }
+
+  .settings-mobile-back {
+    justify-self: start;
+    min-height: var(--naslo-control-height-relaxed);
+    padding: 0 var(--naslo-space-2);
+    border: 0;
+    border-radius: var(--naslo-radius-md);
+    background: transparent;
+    color: var(--naslo-color-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .settings-panel {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    padding: var(--naslo-space-3);
+  }
+
+  .settings-panel-content {
+    flex: 0 0 auto;
+  }
+
+  .settings-layout[data-mobile-level="groups"] .settings-panel,
+  .settings-layout[data-mobile-level="categories"] .settings-panel {
+    display: none;
+  }
+
+  .settings-mobile-context {
+    position: sticky;
+    top: calc(-1 * var(--naslo-space-3));
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--naslo-space-2);
+    flex: 0 0 auto;
+    margin: calc(-1 * var(--naslo-space-3)) calc(-1 * var(--naslo-space-3)) var(--naslo-space-2);
+    padding: var(--naslo-space-2) var(--naslo-space-3);
+    background: color-mix(in srgb, var(--naslo-color-surface) 94%, transparent);
+    backdrop-filter: blur(14px) saturate(1.25);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  }
+
+  .settings-mobile-context-title {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .settings-panel .naslo-pagehead .settings-viewhead h3 {
+    font-size: var(--naslo-font-size-lg);
+  }
+
+  .settings-panel .naslo-pagehead .settings-viewhead {
+    align-items: flex-start;
+  }
+
+  .settings-panel .naslo-pagehead-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .settings-table[data-mobile-cards="true"] {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+  }
+
+  .settings-table[data-mobile-cards="true"] thead {
+    display: none;
+  }
+
+  .settings-table[data-mobile-cards="true"] tbody {
+    display: grid;
+    gap: var(--naslo-space-2);
+  }
+
+  .settings-table[data-mobile-cards="true"] .settings-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--naslo-space-2);
+    padding: var(--naslo-space-3);
+    border: var(--naslo-border-width) solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-lg);
+    background: var(--naslo-color-surface);
+    box-shadow: var(--naslo-shadow-raised);
+  }
+
+  .settings-table[data-mobile-cards="true"] .settings-group-row {
+    display: block;
+    margin-top: var(--naslo-space-2);
+  }
+
+  .settings-table[data-mobile-cards="true"] .settings-group-row th {
+    display: block;
+    padding: var(--naslo-space-1) 0;
+    border: 0;
+    color: var(--naslo-color-text-muted);
+    text-align: left;
+  }
+
+  .settings-table[data-mobile-cards="true"] td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-table[data-mobile-cards="true"] td::before {
+    content: attr(data-label);
+    color: var(--naslo-color-text-muted);
+    font-size: var(--naslo-font-size-sm);
+  }
+
+  .settings-table[data-mobile-cards="true"] td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] td:first-child::before {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td:first-child::before {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-disks-list"][data-mobile-cards="true"] td:last-child::before {
+    display: none;
+  }
+
+  .settings-table[data-mobile-cards="true"] .settings-row td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Storage spaces are short summaries: one name line followed by the
+   * two actual state values. The column labels remain available through
+   * each cell's aria-label, while repeated field captions stay out of the
+   * visual scan path on a narrow screen. */
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-row {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    align-items: center;
+    gap: var(--naslo-space-2) var(--naslo-space-2);
+    padding: var(--naslo-space-3);
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] td:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--naslo-space-1) var(--naslo-space-2);
+    padding-bottom: 0;
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-space-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-badge-drift {
+    min-height: 22px;
+    padding-block: 0;
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] td:first-child::before,
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-space-management::before,
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-space-availability::before {
+    display: none;
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-space-management,
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-space-availability {
+    grid-column: auto;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .settings-space-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 var(--naslo-space-2);
+    border: 1px solid var(--naslo-color-border);
+    border-radius: var(--naslo-radius-pill);
+    background: var(--naslo-color-bg);
+    color: var(--naslo-color-text);
+    font-size: var(--naslo-font-size-sm);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .settings-space-availability[data-availability="Available"] .settings-space-chip {
+    border-color: transparent;
+    background: var(--naslo-color-success-bg);
+    color: var(--naslo-color-success);
+  }
+
+  .settings-space-availability[data-availability="Unavailable"] .settings-space-chip {
+    border-color: transparent;
+    background: var(--naslo-color-danger-bg);
+    color: var(--naslo-color-danger);
+  }
+
+  .settings-space-management[data-management="Managed"] .settings-space-chip {
+    background: var(--naslo-fill-selected);
+    color: var(--naslo-color-primary);
+    border-color: transparent;
+  }
+
+  .settings-table[data-testid="storage-spaces-list"][data-mobile-cards="true"] .settings-row td:last-child {
+    grid-column: auto;
+  }
+
+  .settings-table:not([data-mobile-cards="true"]) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Error boxes in Settings lead with the localized situation and action;
+ * wire codes/messages remain available in their collapsed details fold. */
+.settings-root .naslo-refusal-raw {
+  display: none;
+}
+
+/* Personal appearance controls live with the Desktop & Preferences
+ * category, keeping low-frequency switches out of the persistent toolbar. */
+.settings-shortcuts-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  cursor: pointer;
+  font-size: var(--naslo-font-size-sm);
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.settings-shortcuts-toggle:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-color-bg);
+}
+
+.settings-preferences {
+  margin-top: var(--naslo-space-6);
+  padding: var(--naslo-space-4);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  box-shadow: var(--naslo-shadow-raised);
+}
+
+.settings-preferences-title {
+  margin: 0 0 var(--naslo-space-3);
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+}
+
+.settings-appearance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--naslo-space-2);
+}
+
+.settings-preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-3);
+  min-height: var(--naslo-control-height-relaxed);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: color-mix(in srgb, var(--naslo-color-bg) 46%, var(--naslo-color-surface));
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-preference-label {
+  color: var(--naslo-color-text-muted);
+  font-weight: 500;
+}
+
+.settings-preference-row .naslo-selector {
+  max-width: 56%;
+  min-width: 112px;
+}
+
+.settings-preference-row.settings-shortcuts-toggle {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.settings-preference-row.settings-shortcuts-toggle input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* --- tables ---------------------------------------------------------------
+ * Card-ized: separated rows on a rounded plate, hairline separators, tint
+ * hover on clickable rows (settings-row carries the testid cursor). */
+.settings-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--naslo-shadow-raised);
+}
+
+.settings-table th {
+  text-align: left;
+  white-space: nowrap;
+  color: var(--naslo-color-text-muted);
+  font-weight: 600;
+  font-size: var(--naslo-font-size-sm);
+  background: color-mix(in srgb, var(--naslo-color-bg) 62%, var(--naslo-color-surface));
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding: var(--naslo-space-2);
+}
+
+.settings-table td {
+  padding: var(--naslo-space-2);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  vertical-align: middle;
+}
+
+.settings-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.settings-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: var(--naslo-radius-lg);
+}
+
+.settings-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: var(--naslo-radius-lg);
+}
+
+.settings-table tbody tr:hover td {
+  background: var(--naslo-fill-hover);
+}
+
+.settings-device-name {
+  min-width: 124px;
+}
+
+.settings-device-title {
+  display: block;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  font-family: var(--naslo-font-family-mono);
+}
+
+.settings-device-type {
+  display: block;
+  margin-top: 2px;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-device-state {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--naslo-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--naslo-radius-pill);
+  background: color-mix(in srgb, var(--naslo-color-text-muted) 11%, transparent);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.settings-device-state[data-state="SYSTEM"] {
+  color: var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+  border-color: color-mix(in srgb, var(--naslo-color-warning) 42%, var(--naslo-color-surface));
+}
+
+.settings-device-state[data-state="IN_USE"] {
+  color: var(--naslo-color-info);
+  background: var(--naslo-color-info-bg);
+}
+
+.settings-device-state[data-state="ELIGIBLE"] {
+  color: var(--naslo-color-text-muted);
+  background: color-mix(in srgb, var(--naslo-color-text-muted) 11%, transparent);
+}
+
+.settings-device-details {
+  margin: 0;
+  padding: 0 var(--naslo-space-2);
+  border: 0;
+  background: transparent;
+}
+
+.settings-device-details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: var(--naslo-color-primary);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-device-details-body {
+  padding-bottom: var(--naslo-space-2);
+}
+
+.settings-device-details-body .settings-field {
+  display: grid;
+  grid-template-columns: minmax(76px, 0.4fr) minmax(0, 1fr);
+  gap: var(--naslo-space-2);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+
+.settings-device-details-body .settings-fieldlabel {
+  min-width: 0;
+}
+
+:root[data-theme="dark"] .settings-mobile-navitem:hover,
+:root[data-theme="dark"] .settings-mobile-navitem[aria-current="page"] {
+  color: var(--naslo-color-primary-hover);
+}
+
+:root[data-theme="dark"] .settings-device-details > summary,
+:root[data-theme="dark"] .settings-mobile-back {
+  color: var(--naslo-color-primary-hover);
+}
+
+.settings-scan-state[data-coverage="COMPLETE"] {
+  color: var(--naslo-color-success);
+  background: var(--naslo-color-success-bg);
+}
+
+.settings-scan-state[data-coverage="PARTIAL"] {
+  color: var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+}
+
+.settings-scan-state[data-coverage="FAILED"] {
+  color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+}
+
+.settings-scan-details .settings-field {
+  display: grid;
+  grid-template-columns: minmax(76px, 0.4fr) minmax(0, 1fr);
+  gap: var(--naslo-space-2);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+
+.settings-scan-details .settings-fieldlabel {
+  min-width: 0;
+}
+
+.settings-row[data-testid="storage-space-row"] {
+  cursor: pointer;
+}
+
+.settings-row[data-testid="storage-space-row"]:hover td {
+  background: var(--naslo-fill-hover);
+}
+
+.settings-name {
+  font-weight: 600;
+}
+
+.settings-mono {
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  /* break-word, not anywhere: table columns keep whole words (SYSTEM) when
+   * space allows; genuinely oversized tokens still wrap instead of
+   * overflowing. */
+  overflow-wrap: break-word;
+}
+
+/* Status badge: soft neutral chip; drift variant carries the danger tint. */
+.settings-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+  padding: 1px var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  border-radius: var(--naslo-radius-pill);
+}
+
+.settings-badge-drift {
+  border-color: color-mix(in srgb, var(--naslo-color-warning) 55%, var(--naslo-color-surface));
+  background: var(--naslo-color-warning-bg);
+  color: var(--naslo-color-warning);
+}
+
+.settings-empty {
+  color: var(--naslo-color-text-muted);
+  margin: var(--naslo-space-2) 0;
+}
+
+/* Honest-absent note (settings-scope): muted footnote, thin neutral rule
+ * on the left — deliberately NOT danger-styled. */
+.settings-scope {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  border-left: 2px solid var(--naslo-color-border);
+  padding-left: var(--naslo-space-2);
+  margin: var(--naslo-space-2) 0;
+}
+
+/* Legacy refusal content shares the calm surface used by the layered
+ * refusal shell. Severity comes from a narrow leading rule, not a red
+ * panel that competes with the page. */
+.settings-error {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-inline-start: 3px solid var(--naslo-color-danger);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  margin: var(--naslo-space-2) 0;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.settings-error.settings-warning {
+  border-inline-start-color: var(--naslo-color-warning);
+  background: color-mix(in srgb, var(--naslo-color-warning-bg) 42%, var(--naslo-color-surface));
+}
+
+.settings-scan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+  align-items: baseline;
+  margin-top: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: color-mix(in srgb, var(--naslo-color-surface) 76%, transparent);
+}
+
+.settings-init-guard {
+  margin: var(--naslo-space-2) 0;
+  padding: var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-init-guard.is-blocked {
+  border-color: color-mix(in srgb, var(--naslo-color-warning) 45%, var(--naslo-color-border));
+  background: var(--naslo-color-warning-bg);
+  color: var(--naslo-color-text);
+}
+
+.settings-scanerrs {
+  margin: var(--naslo-space-1) 0 0;
+  padding-left: var(--naslo-space-4);
+  color: var(--naslo-color-danger);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-sep {
+  color: var(--naslo-color-text-muted);
+}
+
+.settings-detailtitle {
+  margin: var(--naslo-space-2) 0;
+  font-size: var(--naslo-font-size-lg);
+}
+
+/* Connect cards (naslo-ffnxs follow-up): inline status card — title,
+ * derived notes, ONE dialog opener. The form itself lives in the modal
+ * (ui/formDialog.ts; 2026-11-11 用户裁决「要一直下拉 → 弹窗」). */
+/* 集成列表行(成熟管理面形态,DSM 包中心 / Home Assistant 集成页同款):
+ * 左侧名称 + 状态副标题,右侧操作——不再是「大块卡片 + 内联段落」。 */
+.settings-connect-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--naslo-space-3);
+  padding: var(--naslo-space-3) 0;
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.settings-connect-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-connect-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-3);
+  flex: none;
+}
+
+/* 行内状态副标题:派生事实(未设置/已安装/已连接 …)一行说完,长说明
+ * 归弹窗(noteKey),不占页面。 */
+.settings-connect-card-main .settings-scan,
+.settings-connect-card-main .settings-scope {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+.settings-connect-card:last-child {
+  border-bottom: none;
+}
+
+.settings-connect-card .settings-connect-card-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+/* 成熟管理面的主次层级(naslo-<apps-merge> 复审):每个集成一个主操作,
+ * 次要动作是同一行里的文字动作——不是两个等权大按钮。 */
+.settings-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-3);
+}
+
+.settings-action-secondary {
+  height: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--naslo-color-primary);
+  font-size: var(--naslo-font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.settings-action-secondary:hover:not(:disabled) {
+  background: none;
+  color: var(--naslo-color-primary-hover);
+}
+
+/* Key/value fact rows: aligned label column, breathing rows. */
+.settings-field {
+  display: flex;
+  gap: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  padding: var(--naslo-space-1) 0;
+  align-items: baseline;
+}
+
+.settings-fieldlabel {
+  min-width: 180px;
+  flex: none;
+  color: var(--naslo-color-text-muted);
+}
+
+/* 协议观察面板(naslo-no43o):容器必须是纵向事实栈,而不是单行 flex。
+ * 之前三个协议页把面板容器写成 .settings-field,内部每轴又是
+ * .settings-field,嵌套 flex 把证据轴横向挤成条状、文字竖排(用户实机
+ * 截图)。下面的类把「容器」与「一行事实」的职责分开:
+ *  - .settings-factlist:块级纵向栈,gap 由行距承担;
+ *  - .settings-factrow:标签 + 值一行,baseline 对齐;值为 240px 起的
+ *    弹性列,长值在列内正常换行,绝不被压成一字一行的竖排;
+ *  - .settings-value:值的唯一换行开关(break-word,不是 anywhere);
+ *  - .settings-tableflow:表格在窄容器内横向滚动,不撑破面板;
+ *  - .settings-stack:表单里的纵向子块(内容源、bucket、授权行组)。 */
+.settings-factlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  margin-top: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-factlist > h5 {
+  margin: var(--naslo-space-2) 0 var(--naslo-space-1);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+.settings-factrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--naslo-space-1) var(--naslo-space-2);
+  padding: var(--naslo-space-1) 0;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-factrow > .settings-fieldlabel {
+  min-width: 140px;
+  flex: none;
+}
+
+.settings-value {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--naslo-space-2);
+  margin-top: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-tableflow {
+  max-width: 100%;
+  margin-top: var(--naslo-space-2);
+  overflow-x: auto;
+}
+
+.settings-tableflow > .settings-table {
+  margin-top: 0;
+}
+
+/* 后端选择行(naslo-no43o):「后端 + 产品名」一行;单后端时只渲染
+ * 说明文字(.settings-scope),不出现下拉。 */
+.settings-backend-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  margin: var(--naslo-space-2) 0;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-backend-choice > .settings-fieldlabel {
+  min-width: 0;
+  flex: none;
+}
+
+/* Drift panel: the one deliberately loud surface — soft danger plate with
+ * dashed neutral columns (verbatim words live in the cells). */
+.settings-drift {
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-warning) 45%, transparent);
+  background: var(--naslo-color-warning-bg);
+  border-radius: var(--naslo-radius-lg);
+  margin-top: var(--naslo-space-3);
+  padding: var(--naslo-space-3);
+}
+
+.settings-drift h4 {
+  margin: 0 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-danger);
+}
+
+.settings-driftcols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+.settings-driftcol {
+  flex: 1 1 160px;
+  border: var(--naslo-border-width) dashed color-mix(in srgb, var(--naslo-color-danger) 35%, transparent);
+  border-radius: var(--naslo-radius-md);
+  padding: var(--naslo-space-2);
+  background: color-mix(in srgb, var(--naslo-color-surface) 72%, transparent);
+}
+
+.settings-driftcolhead {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  margin-bottom: var(--naslo-space-1);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  max-width: 480px;
+  margin-top: var(--naslo-space-2);
+}
+
+.settings-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-check {
+  display: flex;
+  gap: var(--naslo-space-2);
+  align-items: center;
+}
+
+/* naslo-9o28c: closed-vocabulary checkbox groups (the notification rule
+ * selector axes) — one wrapping row of labeled boxes, tokens only. */
+.settings-checkrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-1) var(--naslo-space-3);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* naslo-usc6: redundant-create member picker — one checkbox row per
+   plan-pinned member disk, rendered under its option row. */
+.settings-memberpick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  margin: var(--naslo-space-1) 0 var(--naslo-space-2);
+}
+
+.settings-memberpick .settings-label {
+  margin: 0;
+}
+
+.settings-formactions {
+  display: flex;
+  gap: var(--naslo-space-2);
+  margin-top: var(--naslo-space-2);
+}
+
+/* Advanced disclosure (usersView/appsView emit details.settings-advanced):
+ * quiet bordered fold that reads as "more technical detail lives here". */
+.settings-advanced {
+  margin: var(--naslo-space-2) 0;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  padding: 0 var(--naslo-space-3);
+  background: color-mix(in srgb, var(--naslo-color-bg) 45%, var(--naslo-color-surface));
+}
+
+.settings-advanced > summary {
+  cursor: pointer;
+  padding: var(--naslo-space-2) 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  font-weight: 500;
+  list-style: revert;
+}
+
+.settings-advanced[open] > summary {
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  margin-bottom: var(--naslo-space-2);
+}
+
+.settings-advanced > *:not(summary) {
+  margin-top: 0;
+}
+
+.settings-scan-explanation-body {
+  color: var(--naslo-color-text);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.settings-scan-explanation-body .settings-scope {
+  margin: 0 0 var(--naslo-space-2);
+}
+
+.settings-scan-explanation-body .settings-scope:last-child {
+  margin-bottom: 0;
+}
+
+.settings-topology-error {
+  margin: 0;
+  padding: 0 var(--naslo-space-2);
+  border: 0;
+  background: transparent;
+}
+
+.settings-topology-error > summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-topology-error[open] > summary {
+  margin-bottom: var(--naslo-space-2);
+}
+
+.settings-topology-error > .naslo-refusal {
+  margin: 0 0 var(--naslo-space-2);
+}
+
+/* Row action cell (usersView emits td.settings-actions): right-aligned
+ * cluster, no cell padding bloat. */
+.settings-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.settings-actions .settings-action {
+  height: var(--naslo-control-height);
+  margin-left: var(--naslo-space-1);
+}
+
+.settings-conflicts {
+  list-style: none;
+  margin: var(--naslo-space-2) 0;
+  padding: 0;
+}
+
+.settings-conflict {
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-danger) 45%, transparent);
+  background: var(--naslo-color-danger-bg);
+  border-radius: var(--naslo-radius-md);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.settings-conflictkind {
+  color: var(--naslo-color-danger);
+  font-weight: 600;
+}
+
+/* Overview sparkline (overviewView emits svg polyline.settings-spark). */
+.settings-spark {
+  fill: none;
+  stroke: var(--naslo-color-primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* System Logs view (naslo-j7ic): journal lines render verbatim — keep
+ * whitespace and wrap long words instead of scrolling wide. */
+.settings-logmsg {
+  white-space: pre-wrap;
+}
+
+/* Logs view row class (logsView emits tr.settings-logrow): keep rows
+ * breathe like the rest of the tables. */
+.settings-logrow td {
+  vertical-align: top;
+}
+
+/* External backup discovery (naslo-6yco): the verbatim host line keeps
+ * its whitespace and wraps long words instead of scrolling wide. */
+.settings-discovery-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 同款窗口容器查询:窄窗口里表头允许换行(原视口断言的容器等价)。 */
+@container (width <= 520px) {
+  .settings-table th {
+    white-space: normal;
+  }
+}
+
+/* ==========================================================================
+ * 协议卡(naslo-gn1de):每协议一张卡 —— 卡头(协议名 + provider + 状态徽标)、
+ * 2×2 状态格、折叠区。颜色只借用现有语义 token;状态同时由字形与短词给出,
+ * 颜色不是唯一信息载体。
+ * ========================================================================== */
+
+.protocol-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-3);
+  margin-top: var(--naslo-space-6);
+  padding: var(--naslo-space-4);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  container-type: inline-size;
+}
+
+.protocol-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2) var(--naslo-space-3);
+  flex-wrap: wrap;
+}
+
+.protocol-card-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  color: var(--naslo-color-text);
+}
+
+.protocol-card-provider {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  min-width: 0;
+}
+
+.protocol-card-badge {
+  margin-inline-start: auto;
+}
+
+/* 卡头里的 provider 选择器:产品名是值,uid 只作 option value。单后端时
+ * disabled,但产品名仍然可见。 */
+.protocol-provider-select {
+  max-width: 14em;
+}
+
+.protocol-provider-note {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-xs);
+  white-space: nowrap;
+}
+
+/* 状态徽标:图标 + 短词。 */
+.protocol-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  min-height: 24px;
+  padding: 0 var(--naslo-space-2);
+  border-radius: var(--naslo-radius-pill);
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* naslo-9o28c: the accounts fold's summary keeps its localized label on an
+ * inner span and the count in its own span — an applyI18n pass refreshes
+ * the label without ever dropping the count. */
+.protocol-fold-count {
+  color: var(--naslo-color-text-muted);
+}
+
+.protocol-status-badge[data-tone="ok"] {
+  background: var(--naslo-color-success-bg);
+  color: var(--naslo-color-success);
+}
+
+.protocol-status-badge[data-tone="pending"] {
+  background: var(--naslo-color-warning-bg);
+  color: var(--naslo-color-warning);
+}
+
+.protocol-status-badge[data-tone="error"] {
+  background: var(--naslo-color-danger-bg);
+  color: var(--naslo-color-danger);
+}
+
+/* 状态格:2×2;窄容器退化为单列。 */
+.protocol-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--naslo-space-2);
+}
+
+.protocol-status-cell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon label"
+    "icon short";
+  column-gap: var(--naslo-space-2);
+  align-items: center;
+  padding: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-bg);
+  font-size: var(--naslo-font-size-sm);
+  min-width: 0;
+}
+
+.protocol-status-cell > svg {
+  grid-area: icon;
+}
+
+.protocol-status-cell-label {
+  grid-area: label;
+  color: var(--naslo-color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.protocol-status-cell-short {
+  grid-area: short;
+  color: var(--naslo-color-text);
+  font-weight: 600;
+}
+
+.protocol-status-cell[data-tone="ok"] > svg {
+  color: var(--naslo-color-success);
+}
+
+.protocol-status-cell[data-tone="pending"] > svg {
+  color: var(--naslo-color-warning);
+}
+
+.protocol-status-cell[data-tone="error"] > svg {
+  color: var(--naslo-color-danger);
+}
+
+.protocol-status-cell[data-tone="error"] .protocol-status-cell-short {
+  color: var(--naslo-color-danger);
+}
+
+/* 折叠区:配置详情 / 服务账号。摘要行是唯一常驻入口。 */
+.protocol-card-fold {
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding-top: var(--naslo-space-2);
+}
+
+.protocol-card-fold > summary {
+  cursor: pointer;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  padding: var(--naslo-space-1) 0;
+}
+
+.protocol-card-fold[open] > summary {
+  margin-bottom: var(--naslo-space-2);
+}
+
+@container (width <= 520px) {
+  .protocol-status-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

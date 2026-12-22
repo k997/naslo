@@ -1,0 +1,81 @@
+# contentd.service — naslo Content Core systemd 单元（由 scripts/install.sh
+# 安装到 /etc/systemd/system/；tests/vm 的 deploy.sh 以 NAS_SERVICE_UNIT 探测
+# 本单元；两进程部署形态见 docs/architecture.md §1：contentd 必装、
+# nas-manager 可选，管理面经 contentd 同源代理 /api/v1/manager/* 对外）。
+#
+# 字段来源（不凭想象，逐项对到 cmd/contentd/main.go serve 的真实 flag）：
+#   ExecStart   contentd serve -addr <host:port> -data-dir <path>
+#               -manager-url <url>
+#               缺省即 127.0.0.1:8091 与 /var/lib/naslo-content；此处显式
+#               写出，与代码缺省一致，读单元即见部署姿态。-manager-url
+#               与服务令牌（EnvironmentFile 的 NASLO_MANAGER_TOKEN）成对
+#               仲裁（internal/contentcore/managerproxy.go：配一缺一启动
+#               即拒）；本单元按两进程全量部署（管理面可测），令牌文件
+#               由 install.sh 铸造（缺席时单元启动失败 = fail-closed）。
+#   监听门：明文面只接受裸 loopback IP（internal/contentcore
+#   ValidatePlainListenAddr，TLS 未落地前的硬约束）——addr 不许写 0.0.0.0。
+#
+# 安全裁决（非 root 运行 + 硬化；与 nasd.service 在案裁决同形，出处随行）：
+#   - contentd「默认普通权限常驻」（架构 §1）：用专用系统账号 naslo
+#     （scripts/install.sh 以 useradd --system 创建，nologin）。特权动作
+#     全部经 nas-helper 且只由 nas-manager 发起（§1.1：Core 不构造 helper
+#     客户端；helper 的 -allow-uid 钉 naslo-manager 的 uid）——本进程即使
+#     被攻破也不能驱动 helper：socket 文件层可达（组 naslo 同组成员），
+#     但动作授权在协议层 SO_PEERCRED allow-uid 门，本 uid 的呼叫恒拒。
+#   - 数据目录 /var/lib/naslo-content 由 systemd StateDirectory 保障存在
+#     与属主（0700，与 contentd 自建目录的纪律一致），内容控制库
+#     naslo.db、身份凭据、首装向导状态都在这里——bootstrap token
+#     principals.json 落在此目录（首装向导经 AssemblyConfig.DataDir 装
+#     配的同一目录）。
+#   - ProtectSystem=full（/usr /boot /etc 只读）而非 strict：Files/API
+#     会写用户导入目录（可能位于 /home、/srv 等任意数据落点），strict +
+#     白名单会在用户把数据目录放到非常规路径时静默断写；「保护系统代码
+#     与配置、放开数据面」是与产品写入面一致的诚实基线（nasd.service
+#     同款裁决）。不设 ProtectHome：同上，用户目录是合法数据面。
+#   - CapabilityBoundingSet= 置空：非 root 本就无能力，显式置空防 exec
+#     链意外取回。
+#   - RestrictAddressFamilies 含 AF_NETLINK：LAN 发现信标经 go netlink
+#     （NETLINK_ROUTE，只读）枚举本机 announce 地址（nasd.service
+#     naslo-jd5b 在案教训）；该族缺席时 socket(2) 被内核拒为
+#     EAFNOSUPPORT，信标装配失败即随进程退出、Restart=on-failure 成
+#     crash loop。新增 socket 用户必须同步复核本清单。
+#
+# 单元拓扑：After=network.target 仅因绑定 TCP 监听。contentd 与
+# nas-manager 无跨单元依赖（§1.1：Manager 停止/故障不影响 Core；反之
+# Core 启动不依赖 Manager——manager 面缺席时 /api/v1/manager/* 由代理
+# 答 typed 503/404 诚实呈现）。
+
+[Unit]
+Description=naslo Content Core (contentd)
+After=network.target
+
+[Service]
+Type=simple
+User=naslo
+Group=naslo
+StateDirectory=naslo-content
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/naslo/manager-token
+ExecStart=/usr/local/bin/contentd serve -addr 127.0.0.1:8091 -data-dir /var/lib/naslo-content -manager-url http://127.0.0.1:8092
+
+# 长驻服务：异常退出拉起；SIGTERM 优雅关停（contentd 自带 10s drain）。
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+# 硬化基线（与上述裁决一致的子集）。
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

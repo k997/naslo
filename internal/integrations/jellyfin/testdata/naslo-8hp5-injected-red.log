@@ -1,0 +1,103 @@
+--- FAIL: TestWaitForSettledInjectedSlowReadbackEventuallySettles (10.50s)
+    playlist_settle_test.go:38: FAIL: delayed user-face membership eventually settled but operation returned early: visible=true observeErr=<nil> err=OPERATION_UNCERTAIN: jellyfin accepted member set of collection coll-probe (items feature,second) but the read-back did not settle within 10s
+        goroutine dump:
+        goroutine 8 [running]:
+        naslo/internal/integrations/jellyfin.TestWaitForSettledInjectedSlowReadbackEventuallySettles(0x2b30e7000488)
+        	/home/kong/workspace/naslo/.wt/naslo-8hp5/internal/integrations/jellyfin/playlist_settle_test.go:37 +0x41e
+        testing.tRunner(0x2b30e7000488, 0x10cb5a0)
+        	/usr/lib/go/src/testing/testing.go:2195 +0xea
+        created by testing.(*T).Run in goroutine 1
+        	/usr/lib/go/src/testing/testing.go:2260 +0x4d4
+        
+        goroutine 1 [chan receive]:
+        testing.(*T).Run(0x2b30e7000248, {0xad84fb?, 0x2b30e6edbaa0?}, 0x10cb5a0)
+        	/usr/lib/go/src/testing/testing.go:2268 +0x4f2
+        testing.runTests.func1(0x2b30e7000248)
+        	/usr/lib/go/src/testing/testing.go:2744 +0x37
+        testing.tRunner(0x2b30e7000248, 0x2b30e6edbbc8)
+        	/usr/lib/go/src/testing/testing.go:2195 +0xea
+        testing.runTests({0xab6699, 0x5}, {0xacb948, 0x24}, 0x2b30e6eae168, {0x1141a78, 0x4a, 0x4a}, {0xc2abd804a5cfdf7a, 0x8bb2d9d75f, ...})
+        	/usr/lib/go/src/testing/testing.go:2742 +0x510
+        testing.(*M).Run(0x2b30e6f58780)
+        	/usr/lib/go/src/testing/testing.go:2602 +0x6af
+        main.main()
+        	_testmain.go:192 +0x9b
+        
+        goroutine 9 [IO wait]:
+        internal/poll.runtime_pollWait(0x7f5fc705e000, 0x72)
+        	/usr/lib/go/src/runtime/netpoll.go:351 +0x85
+        internal/poll.(*pollDesc).wait(0x2b30e6f76400?, 0x490112?, 0x0)
+        	/usr/lib/go/src/internal/poll/fd_poll_runtime.go:84 +0x27
+        internal/poll.(*pollDesc).waitRead(...)
+        	/usr/lib/go/src/internal/poll/fd_poll_runtime.go:89
+        internal/poll.(*FD).Accept(0x2b30e6f76400)
+        	/usr/lib/go/src/internal/poll/fd_unix.go:618 +0x27d
+        net.(*netFD).accept(0x2b30e6f76400)
+        	/usr/lib/go/src/net/fd_unix.go:149 +0x29
+        net.(*TCPListener).accept(0x2b30e6f3ecc0)
+        	/usr/lib/go/src/net/tcpsock_posix.go:159 +0x1b
+        net.(*TCPListener).Accept(0x2b30e6f3ecc0)
+        	/usr/lib/go/src/net/tcpsock.go:387 +0x30
+        net/http.(*Server).Serve(0x2b30e700a500, {0x10c9ab0, 0x2b30e6f3ecc0})
+        	/usr/lib/go/src/net/http/server.go:3574 +0x379
+        net/http/httptest.(*Server).goServe.func1()
+        	/usr/lib/go/src/net/http/httptest/server.go:586 +0x55
+        created by net/http/httptest.(*Server).goServe in goroutine 8
+        	/usr/lib/go/src/net/http/httptest/server.go:584 +0x92
+        
+        goroutine 11 [IO wait]:
+        internal/poll.runtime_pollWait(0x7f5fc705de00, 0x72)
+        	/usr/lib/go/src/runtime/netpoll.go:351 +0x85
+        internal/poll.(*pollDesc).wait(0x2b30e6f76480?, 0x2b30e705e000?, 0x0)
+        	/usr/lib/go/src/internal/poll/fd_poll_runtime.go:84 +0x27
+        internal/poll.(*pollDesc).waitRead(...)
+        	/usr/lib/go/src/internal/poll/fd_poll_runtime.go:89
+        internal/poll.(*FD).Read(0x2b30e6f76480, {0x2b30e705e000, 0x1000, 0x1000})
+        	/usr/lib/go/src/internal/poll/fd_unix.go:170 +0x2a8
+        net.(*netFD).Read(0x2b30e6f76480, {0x2b30e705e000?, 0x4062bc?, 0x10316b8?})
+        	/usr/lib/go/src/net/fd_posix.go:68 +0x25
+        net.(*conn).Read(0x2b30e6e9e168, {0x2b30e705e000?, 0x2b30e6f61d10?, 0x1030f48?})
+        	/usr/lib/go/src/net/net.go:196 +0x45
+        net/http.(*persistConn).Read(0x2b30e700a780, {0x2b30e705e000?, 0x10c68c0?, 0x1132100?})
+        	/usr/lib/go/src/net/http/transport.go:2300 +0x47
+        bufio.(*Reader).fill(0x2b30e6ee0300)
+        	/usr/lib/go/src/bufio/bufio.go:113 +0x103
+        bufio.(*Reader).Peek(0x2b30e6ee0300, 0x1)
+        	/usr/lib/go/src/bufio/bufio.go:152 +0x52
+        net/http.(*persistConn).readLoop(0x2b30e700a780)
+        	/usr/lib/go/src/net/http/transport.go:2493 +0x17e
+        created by net/http.(*Transport).dialConn in goroutine 10
+        	/usr/lib/go/src/net/http/transport.go:2123 +0x1da5
+        
+        goroutine 12 [select]:
+        net/http.(*persistConn).writeLoop(0x2b30e700a780)
+        	/usr/lib/go/src/net/http/transport.go:2833 +0xe6
+        created by net/http.(*Transport).dialConn in goroutine 10
+        	/usr/lib/go/src/net/http/transport.go:2124 +0x1e05
+        
+        goroutine 18 [IO wait]:
+        internal/poll.runtime_pollWait(0x7f5fc705dc00, 0x72)
+        	/usr/lib/go/src/runtime/netpoll.go:351 +0x85
+        internal/poll.(*pollDesc).wait(0x2b30e6f9e000?, 0x2b30e6fb4000?, 0x0)
+        	/usr/lib/go/src/internal/poll/fd_poll_runtime.go:84 +0x27
+        internal/poll.(*pollDesc).waitRead(...)
+        	/usr/lib/go/src/internal/poll/fd_poll_runtime.go:89
+        internal/poll.(*FD).Read(0x2b30e6f9e000, {0x2b30e6fb4000, 0x1000, 0x1000})
+        	/usr/lib/go/src/internal/poll/fd_unix.go:170 +0x2a8
+        net.(*netFD).Read(0x2b30e6f9e000, {0x2b30e6fb4000?, 0x4c81a0?, 0x2b30e6f9e000?})
+        	/usr/lib/go/src/net/fd_posix.go:68 +0x25
+        net.(*conn).Read(0x2b30e6f82010, {0x2b30e6fb4000?, 0x0?, 0x72?})
+        	/usr/lib/go/src/net/net.go:196 +0x45
+        net/http.(*connReader).Read(0x2b30e6f96040, {0x2b30e6fb4000, 0x1000, 0x1000})
+        	/usr/lib/go/src/net/http/server.go:856 +0x150
+        bufio.(*Reader).fill(0x2b30e6fb2000)
+        	/usr/lib/go/src/bufio/bufio.go:113 +0x103
+        bufio.(*Reader).Peek(0x2b30e6fb2000, 0x4)
+        	/usr/lib/go/src/bufio/bufio.go:152 +0x52
+        net/http.(*conn).serve(0x2b30e6f9a090, {0x10c9e08, 0x2b30e6f94120})
+        	/usr/lib/go/src/net/http/server.go:2193 +0x833
+        created by net/http.(*Server).Serve in goroutine 9
+        	/usr/lib/go/src/net/http/server.go:3604 +0x4fd
+FAIL
+FAIL	naslo/internal/integrations/jellyfin	10.510s
+FAIL

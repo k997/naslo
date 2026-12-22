@@ -1,0 +1,201 @@
+@import "./tokens.css";
+
+.network-root {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: var(--naslo-space-3);
+  color: var(--naslo-color-text);
+}
+
+.network-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+}
+
+.network-section h3,
+.network-section h4,
+.network-section h5 {
+  margin: var(--naslo-space-2) 0;
+}
+
+.network-mode {
+  margin: var(--naslo-space-2) 0 var(--naslo-space-3);
+}
+
+.network-section {
+  margin-top: var(--naslo-space-3);
+}
+
+.network-shared-state {
+  margin: var(--naslo-space-2) 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.network-root .naslo-refusal.network-unavailable {
+  border-inline-start-color: var(--naslo-color-info);
+  background: color-mix(in srgb, var(--naslo-color-info-bg) 46%, var(--naslo-color-surface));
+  box-shadow: none;
+}
+
+.network-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.network-summary span,
+.network-facts dt {
+  color: var(--naslo-color-text-muted);
+}
+
+.network-subsection {
+  margin-top: var(--naslo-space-3);
+}
+
+.network-name {
+  font-weight: 600;
+}
+
+.network-mono {
+  font-family: ui-monospace, monospace;
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* naslo-9o28c: status words carry an honest semantic tone — success for
+ * up/live facts, warning for down/partial/pending facts. The word stays
+ * verbatim; the tokens are the only color source (no new vocabulary, the
+ * same data-tone mechanism the protocol badges use). */
+.network-state[data-tone="success"] {
+  color: var(--naslo-color-success);
+}
+
+.network-state[data-tone="warning"] {
+  color: var(--naslo-color-warning);
+}
+
+.network-gaps,
+.network-warning {
+  border-left: 3px solid var(--naslo-color-danger);
+  color: var(--naslo-color-text);
+  margin: var(--naslo-space-2) 0;
+  padding-left: var(--naslo-space-2);
+}
+
+.network-gaps li {
+  font-family: ui-monospace, monospace;
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.network-facts {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr);
+  gap: var(--naslo-space-1) var(--naslo-space-2);
+  margin: var(--naslo-space-2) 0;
+}
+
+.network-facts dt,
+.network-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.network-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  max-width: 520px;
+  margin: var(--naslo-space-2) 0;
+}
+
+.network-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.network-label input,
+.network-label select,
+.network-form select {
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  font: inherit;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+}
+
+/* Hover feedback (naslo-fbsv ①): base.css owns no global control hover
+ * (each surface defines its own) and this file had none. The fields above
+ * lift their background; the face's buttons arrive as .settings-action,
+ * whose hover rule lives in settings.css and is NOT loaded when the
+ * Network window mounts without Settings — the same hover is mirrored
+ * here (identical tokens, no new vocabulary). */
+.network-label input:hover,
+.network-label select:hover,
+.network-form select:hover {
+  background: var(--naslo-color-bg);
+}
+
+.network-root .settings-action:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-color-bg);
+}
+
+.network-drafts,
+.network-preview,
+.network-result {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  margin-top: var(--naslo-space-3);
+  padding: var(--naslo-space-2);
+}
+
+.network-draft-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+  margin: var(--naslo-space-1) 0;
+}
+
+.network-draft-row code {
+  overflow-wrap: anywhere;
+}
+
+/* naslo-9o28c: the draft's action sentence leads; the exact JSON payload
+ * folds behind a summary. */
+.network-draft-summary {
+  font-size: var(--naslo-font-size-sm);
+}
+
+.network-draft-json {
+  display: inline-block;
+}
+
+.network-draft-json summary {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.network-result {
+  border-color: var(--naslo-color-primary);
+}
+
+@media (max-width: 700px) {
+  .network-facts {
+    grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr);
+  }
+
+  .network-root .settings-table {
+    font-size: var(--naslo-font-size-sm);
+  }
+}

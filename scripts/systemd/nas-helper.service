@@ -1,0 +1,148 @@
+# nas-helper.service — naslo 特权执行器 systemd 单元（由 scripts/install.sh
+# 安装到 /etc/systemd/system/；安装时把 ExecStart 里的占位符
+# NAS_HELPER_ALLOW_UID 替换为 nas-manager 专用账号 naslo-manager 的数字
+# uid——nas-helper 的 -allow-uid 只收数字（cmd/nas-helper/main.go
+# parseUIDs：strconv.Atoi，uid 0 不例外））。两进程部署形态（架构 §1）：
+# helper 仅接受 Manager 调用，contentd（账号 naslo）不构造 helper 客户端
+# 且其 uid 不在 -allow-uid 内——特权路径与网络面进程分离。
+#
+# 字段来源（逐项对到 cmd/nas-helper/main.go 的真实 flag）：
+#   -socket /run/naslo/helper.sock   缺省同值，显式写出（目录由本单元的
+#                                    RuntimeDirectory=naslo 保障存在，模式
+#                                    与代码 socketDirMode=0750 一致）
+#   -allow-uid <naslo-manager 的 uid> 必填无缺省（缺它拒绝启动）；授权调用方
+#                                    钉死为 nas-manager 专用账号
+#   -fstab-root /etc                 注册 fstab 持久化族（flag 说明自举：
+#                                    「fstab 持久化的受限目录白名单（如 /etc）」；
+#                                    挂载要活过重启就必须有它）
+#   -mount-root /srv/spaces          NAS 管理挂载点根白名单（naslo-fb5q）：
+#                                    mount.remove 围栏——umount 目标必须
+#                                    严格位于至少一根之内，否则 typed
+#                                    TARGET_NOT_MANAGED 拒绝，可卸目标收窄
+#                                    到 Naslo 自身管理的挂载（妥协的调用方
+#                                    卸不走 /、/boot 等系统挂载）。缺省 =
+#                                    mount.remove 不注册（诚实缺席，与
+#                                    write-root/fstab-root 同一词形）。值取
+#                                    产品空间挂载根（领域侧
+#                                    DefaultSpacesMountRoot 产品词形，非
+#                                    部署配置；领域创建面把空间挂载点钉在
+#                                    此根内）
+#   -write-root ×2                  受控文件写的受限目录白名单，真实消费者
+#                                    各占一根（naslo-t55k；可重复给出，
+#                                    缺省 = 不注册 file.write）：
+#                                    · /etc/systemd/network —— network 域
+#                                      DHCP drop-in 的 .network 文件在
+#                                      /etc 的布局（直接 systemd-networkd
+#                                      托管）
+#                                    · /run/systemd/network —— 同上，netplan
+#                                      布局：生效 .network 常驻 /run，
+#                                      drop-in 必须贴着生效文件写（实机
+#                                      重钉 2026-10-10：systemd 257.13 对
+#                                      /run 常驻 .network 不合并 /etc 侧
+#                                      drop-in；/run 为 tmpfs，drop-in 属
+#                                      运行时配置面，持久真相归 netplan）
+#                                    两根与 fstab 根 /etc 的关系：严格位于
+#                                    fstab 根内部或与之不相交，不构成绕过
+#                                    （registry refuseRootOverlap 只拒「写根
+#                                    是 fstab 根的祖先或相等」方向）；.d
+#                                    父目录缺席由 file.write 受控创建
+#                                    （0750，非组写纪律）。
+#                                    限时回退产物根 /var/lib/naslo-net-
+#                                    rollback 不在写根内（naslo-ktgq；布局
+#                                    裁决 naslo-2lq3：根在 root 属主祖先
+#                                    链下，不进业务进程持属主的服务状态目
+#                                    录——schedule 写门的祖先属主纪律拒绝
+#                                    业务 uid 属主祖先）：回退脚本内容经
+#                                    network.rollback.schedule 的内容词表
+#                                    门后由 helper 自行受控落盘，业务进程
+#                                    对回退根零写通道（目录仍由 install.sh
+#                                    创建 root:naslo 0750；nas-manager 以
+#                                    supplementary 组 naslo 读结局标记）。
+#   -mount-tool/-umount-tool         缺省 /usr/bin/mount、/usr/bin/umount，
+#                                    即 Debian 路径，不写即用缺省
+#   -ip-tool/-nft-tool               缺省 /usr/sbin/ip、/usr/sbin/nft；注册
+#                                    受限网络地址/路由/链路动作及
+#                                    network.fw.ruleset.show 只读枚举、NAS
+#                                    防火墙写动作，不提供通用命令执行
+#
+# 安全裁决（root 运行 + 与动作面一致的硬化）：
+#   - 必须 root：mount/umount 需 CAP_SYS_ADMIN，fstab 持久化需写 /etc
+#     （架构 §12：helper 是必须具备系统特权的受控动作执行器）。
+#   - 真边界是进程内 allowlist（socket 面只收结构化动作、路径白名单门、
+#     SO_PEERCRED uid 校验），不是单元级文件系统护栏：因此不设
+#     ProtectSystem/ProtectHome/ReadWritePaths——挂载目标与 fstab-root 本就
+#     是参数化写面，护栏只会制造静默失败。
+#   - socket 面 0750 root:naslo（RuntimeDirectoryMode，与代码
+#     socketDirMode=0750 三方一致：internal/helper/server.go、doc.go）+
+#     socket 文件 0660 root:naslo（代码 socketFileMode 钉死）：授权调用方
+#     nas-manager 可达的最小放宽。Group=naslo 使 RuntimeDirectory 与 helper
+#     进程生成物（socket、.owner 锁文件、原子写临时文件）的组属主跟随单元
+#     User=/Group=（systemd.exec(5)：内层目录归 User=/Group=，已存在但
+#     属主不匹配时递归改属主）；授权调用方 nas-manager 运行为
+#     naslo-manager:naslo-manager + supplementary 组 naslo
+#     （nas-manager.service），组 naslo 由 install.sh 在注册单元前
+#     groupadd --system 创建，缺失时本单元拒绝启动（fail-closed，typed
+#     可见）。
+#     教训（naslo-9fu VM 实证 2026-10-07 → naslo-69j 收敛）：旧态 0700/
+#     0660 root:root 使 -allow-uid 放行的 uid 物理不可达，且 bindSocket 的
+#     Chmod 0700 每次启动覆盖 RuntimeDirectoryMode=0755，单元配置成死字。
+#   - Group=naslo 的取舍（诚实记录）：helper 原子写落盘文件的组属主随之
+#     变为 naslo——/etc/fstab 经 rename 后为 root:naslo（权限位沿用观察值
+#     不变，读取面不受影响），fstab 备份 root:naslo 0600（本就组/他者不可
+#     读）。组 naslo 是 install.sh 创建的零能力系统组；不为此引入代码侧
+#     chown 或新的 flag 面。
+#   - NoNewPrivileges=yes 对 root 不掉权、只挡 exec 链上的 setuid 意外提权。
+#   - PrivateTmp 与 ProtectKernelTunables/ProtectKernelModules/
+#     ProtectKernelLogs/ProtectControlGroups 全部不设（naslo-w10 复跑取证，
+#     2026-10-07 缺陷⑤）：这些开关都以独立 mount namespace 实现——单元里
+#     只要有一个在，helper 的 mount(8) 就落在自己的名字空间里，宿主
+#     （nas-manager 的 /proc/self/mountinfo 探针）永远看不到效应，且挂载随
+#     helper 进程死亡消失（mount.add 退出 0 而世界无痕）。VM 实证两级：
+#     PrivateTmp 单元内 mount 成功宿主恒空（nsenter 进服务 ns 才可见）；
+#     去掉 PrivateTmp 后 ns 依旧隔离（ProtectKernel*/ControlGroups 同样建
+#     ns，readlink /proc/<pid>/ns/mnt 与 pid1 不同），50ms 采样钉死「挂载
+#     只在 helper ns 出现」。helper 的真边界是进程内 allowlist（本文件上文
+#     裁决：单元级文件系统护栏只会制造静默失败），效应必须落在真实世界
+#     ——私有命名空间里的挂载不是产品语义。
+#   - RestrictSUIDSGID 不设：共享目录 setgid 是产品语义，未来 ACL/权限族
+#     可能需要 chmod g+s，先卡死这个开关就是预设缺口。
+#   - RestrictAddressFamilies 含 INET/INET6：mount.nfs 等用户态探测要建
+#     socket；AF_UNIX 供本机监听；AF_NETLINK 供 iproute2（network.addr/
+#     route/link 族）与 nft（network.fw 族）的 spawn——缺它则这些动作
+#     在沙箱内 spawn 即败（nas-a 实机 2026-10-10 transient service 竖切：
+#     无 netlink 时 `ip addr add` exit 1、地址缺席；带则成功。真边界是
+#     进程内 allowlist，单元级护栏不制造静默失败）。
+#   - UMask=0022：helper 是系统工具面（fstab 须可被系统工具读取），文件
+#     权限由动作族自身负责。
+#
+# 单元拓扑：只监听 AF_UNIX，无网络依赖，不排 network.target 之前后。
+# nas-manager 已通过 helper 执行网络写操作并读取防火墙 ruleset；缺工具时
+# 相应动作不注册，调用得到 ACTION_UNKNOWN，nas-manager 将防火墙轴呈现为
+# PARTIAL、将网络写操作拒绝。不声明与 nas-manager/contentd 的跨单元依赖，
+# 因为产品允许业务面在 helper 暂不可达时部分启动（typed 诚实降级）；
+# 这不表示没有消费者，也不增加隐式启动排序。
+
+[Unit]
+Description=naslo privileged helper (nas-helper)
+
+[Service]
+Type=simple
+User=root
+Group=naslo
+RuntimeDirectory=naslo
+RuntimeDirectoryMode=0750
+UMask=0022
+ExecStart=/usr/local/bin/nas-helper -socket /run/naslo/helper.sock -allow-uid @NAS_HELPER_ALLOW_UID@ -fstab-root /etc -mount-root /srv/spaces -write-root /etc/systemd/network -write-root /run/systemd/network -smb-config-root @NASLO_SMB_CONFIG_ROOT@
+
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+# 硬化基线（与上述裁决一致的子集；不设任何隐含 mount namespace 的
+# Protect* 开关，理由见上文缺陷⑤取证）。
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

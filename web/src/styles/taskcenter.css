@@ -1,0 +1,128 @@
+/*
+ * Task center (shell-level panel, naslo-v7e). Tokens ONLY via the
+ * --naslo-* aliases (styles/tokens.css); no raw palette values. The
+ * panel hangs off the desktop top bar's right edge, same overlay layer
+ * as the launcher menu (--naslo-z-panel, tokens.css / styles/base.css).
+ */
+
+.taskcenter-panel {
+  top: 52px;
+  right: var(--naslo-space-3);
+  width: min(560px, calc(100vw - 2 * var(--naslo-space-3)));
+  max-height: min(70vh, 640px);
+  padding: var(--naslo-space-3);
+}
+
+.taskcenter-body {
+  gap: var(--naslo-space-3);
+}
+
+/* --- per-source groups (kind word = the source face, verbatim) -------- */
+
+.taskcenter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+}
+
+.taskcenter-group-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  color: var(--naslo-color-text-muted);
+}
+
+/* The title doubles as the reverse-jump control when the kind maps to an
+   App window (naslo-7m82 ②): strip the button chrome so it reads exactly
+   like the plain title it replaces. */
+button.taskcenter-group-jump {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.taskcenter-group-jump:hover {
+  color: var(--naslo-color-text);
+}
+
+.taskcenter-row-target {
+  font-size: var(--naslo-font-size-md);
+  color: var(--naslo-color-text);
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+}
+
+.taskcenter-state-chip {
+  flex: none;
+  font-size: var(--naslo-font-size-sm);
+  padding: 0 var(--naslo-space-2);
+  border-radius: var(--naslo-radius-sm);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  color: var(--naslo-color-text-muted);
+  background: var(--naslo-color-surface-raised);
+}
+
+.taskcenter-state-chip[data-state="running"],
+.taskcenter-state-chip[data-state="queued"] {
+  color: var(--naslo-color-primary);
+  border-color: var(--naslo-color-primary);
+}
+
+.taskcenter-state-chip[data-state="succeeded"] {
+  color: var(--naslo-color-success);
+  border-color: var(--naslo-color-success);
+}
+
+.taskcenter-state-chip[data-state="failed"] {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+}
+
+.taskcenter-state-chip[data-state="cancelled"] {
+  color: var(--naslo-color-text-muted);
+  border-color: var(--naslo-color-border-strong);
+}
+
+/* interrupted: its OWN presentation — the warning pair, matching the
+ * dashboard's six-state color mapping (dashboard.css: uncertain/
+ * interrupted share --naslo-color-warning + --naslo-color-warning-bg +
+ * the warning border; naslo-9o28c aligns this chip with it). Never the
+ * failed chip's danger pair (结果不明 ≠ 失败, architecture.md §9). */
+.taskcenter-state-chip[data-state="interrupted"] {
+  color: var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+  border-color: var(--naslo-color-warning);
+  font-weight: 600;
+}
+
+.taskcenter-row-hint {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text);
+  background: var(--naslo-color-surface-raised);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+}
+
+/* Operation errorMessage: the domain's verbatim text (原文透传). */
+.taskcenter-row-error {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.taskcenter-cancel {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+}
+
+.taskcenter-cancel:hover {
+  background: var(--naslo-color-danger-bg);
+}

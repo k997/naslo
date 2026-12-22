@@ -1,0 +1,521 @@
+{
+  "cameraAction": "拍照",
+  "openFileAction": "打开",
+  "shareFileAction": "分享",
+  "resumeUpload": "继续上传",
+  "noSavedUploads": "没有可恢复的上传",
+  "uploadPaused": "已暂停并保留服务端会话；继续上传以服务端进度为准。",
+  "pauseUpload": "暂停并保留会话",
+  "@@locale": "zh",
+  "appTitle": "Naslo",
+  "nasListTitle": "我的 NAS",
+  "addNas": "添加 NAS",
+  "addNasName": "名称",
+  "addNasUrl": "地址(如 http://192.168.1.10:8090)",
+  "invalidUrl": "地址无效",
+  "scanLan": "扫描局域网",
+  "scanning": "扫描中…",
+  "lanScanHint": "扫描结果只是候选地址，不建立信任；请确认设备身份后再添加。",
+  "removeNas": "移除此 NAS",
+  "removeNasConfirm": "移除 {name}？将登出并清除本机会话数据。",
+  "@removeNasConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "取消",
+  "confirm": "确认",
+  "loginTitle": "登录 {name}",
+  "@loginTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginName": "登录名",
+  "password": "密码",
+  "totpCode": "两步验证码(6 位)",
+  "signIn": "登录",
+  "signingIn": "登录中…",
+  "loginFailed": "登录被拒绝",
+  "homeTitle": "概览",
+  "mineTitle": "我的",
+  "manageNas": "管理 NAS",
+  "manageSection": "管理",
+  "sessionsAction": "会话管理",
+  "logout": "登出",
+  "loggedOut": "已登出",
+  "userLabel": "用户",
+  "sessionExpiresLabel": "会话到期",
+  "sessionsTitle": "登录会话",
+  "sessionsSubtitle": "id 是会话令牌哈希的前 12 位十六进制；撤销当前会话即登出。",
+  "sessionCurrent": "当前",
+  "revoke": "撤销",
+  "revoked": "已撤销",
+  "issuedAtLabel": "签发",
+  "idleExpiresLabel": "空闲到期",
+  "absoluteExpiresLabel": "绝对到期",
+  "retryAfter": "尝试过于频繁，请 {seconds} 秒后重试。",
+  "@retryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionFailed": "无法连接服务器",
+  "loading": "加载中…",
+  "empty": "暂无内容",
+  "biometricUnlockReason": "解锁本机保存的 NAS 会话",
+  "filesTitle": "文件",
+  "filesAction": "文件",
+  "filesNoRoots": "当前账户没有任何可用存储(服务端如实空态)",
+  "filesChooseRoot": "选择存储位置",
+  "loadMore": "加载更多",
+  "listingComplete": "已列完整目录",
+  "retryAction": "重试",
+  "errorPrefix": "服务器拒绝",
+  "storageUnavailable": "无法访问本机存储",
+  "offlineBanner": "离线缓存(采集于 {time});内容可能已过期,操作需联网。",
+  "@offlineBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadAction": "上传",
+  "downloadAction": "下载",
+  "retainAction": "离线保留",
+  "releaseAction": "取消保留",
+  "replaceCopyAction": "用服务器版本替换本地副本",
+  "keepCopyAction": "保留本地副本",
+  "refreshEntryAction": "检查更新",
+  "offlineTitle": "离线",
+  "offlineFilesSection": "离线保留的文件",
+  "offlineEmpty": "尚无离线保留的文件。在文件详情里选择「离线保留」后,内容可离线查看。",
+  "offlineCachedDirs": "已缓存的目录快照",
+  "driftBadge": "服务器上已变化",
+  "unchangedBadge": "与服务器一致",
+  "retainedBadge": "可离线看",
+  "localCopyLabel": "本地副本",
+  "fileGoneFromServer": "服务器上已不存在该文件",
+  "transfersTitle": "传输",
+  "transferDownload": "下载",
+  "transferUpload": "上传",
+  "transferStateActive": "进行中",
+  "transferStateCommitted": "已完成",
+  "transferStateFailed": "失败",
+  "transferStateUncertain": "结果未证实",
+  "uploadTitle": "上传到 {dir}",
+  "@uploadTitle": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmUpload": "开始上传",
+  "stopAction": "停止",
+  "uploadStopped": "已停止",
+  "uploadInvalidFile": "文件名不合法",
+  "uploadUncertainTitle": "发布结果未证实",
+  "uploadUncertainBody": "最终上传偏移无法证明发布是否完成。请在下方明确选择结果。",
+  "uploadCheckState": "查看服务端偏移",
+  "uploadOffsetUncertain": "服务端偏移: {offset}/{total}。发布结果仍未证实。",
+  "@uploadOffsetUncertain": {
+    "placeholders": {
+      "offset": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadNoResource": "服务端未返回 tus 资源地址，本设备无法裁决此次上传。",
+  "adjudicateConfirm": "确认发布",
+  "adjudicateAbandon": "放弃发布",
+  "uploadSessionState": "会话状态",
+  "uploadPublishedPath": "发布路径",
+  "downloadDone": "已下载到 {path}",
+  "@downloadDone": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "retainDone": "已加入离线保留",
+  "releaseDone": "已取消保留(仅删除本机副本)",
+  "unchangedDone": "与服务器一致,无需更新",
+  "detailTitle": "详情",
+  "sizeLabel": "大小",
+  "modTimeLabel": "修改时间",
+  "pathLabel": "路径",
+  "statusSection": "状态",
+  "statusCollectedAt": "采集于 {time}",
+  "@statusCollectedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusMemLabel": "内存",
+  "statusTempLabel": "温度",
+  "statusRefresh": "刷新",
+  "sseConnected": "实时连接",
+  "sseConnecting": "连接中…",
+  "sseDisconnected": "实时连接已断开(可手动刷新)",
+  "sseIdle": "实时连接未启用",
+  "notificationsTitle": "通知",
+  "notificationsEmpty": "暂无通知。站内通知列表是唯一事实源,事件只触发刷新。",
+  "markRead": "标为已读",
+  "unreadCount": "{count} 条未读",
+  "@unreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "occurrencesLabel": "合并 {count} 次",
+  "@occurrencesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastErrorLabel": "最后错误",
+  "taskCenterTitle": "任务中心",
+  "taskCenterEmpty": "暂无长任务。状态与取消结果按服务端回执呈现。",
+  "cancelOperation": "取消任务",
+  "cancelConfirm": "请求取消任务 {uid}?",
+  "@cancelConfirm": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRequestSent": "取消请求已送达;服务端回执状态:{state},终态以服务端为准。",
+  "@cancelRequestSent": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelUncertain": "取消结果未知(连接中断)。请刷新观察服务端状态,不要重复提交。",
+  "progressLabel": "进度 {done}/{total}",
+  "@progressLabel": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "opErrorLabel": "错误",
+  "opKindLabel": "类型",
+  "opTargetLabel": "目标",
+  "opStateLabel": "状态",
+  "opStartedLabel": "开始",
+  "opFinishedLabel": "结束",
+  "backupTitle": "备份",
+  "backupEmpty": "暂无备份任务。",
+  "backupReadOnly": "备份状态为只读展示;备份的创建与修改在 Web 端完成。长按任务可手动运行(admin;服务端角色门)。",
+  "backupEnabled": "已启用",
+  "backupDisabled": "已停用",
+  "scheduleLabel": "计划",
+  "retentionLabel": "保留",
+  "lastSlotLabel": "上次槽位",
+  "syncTitle": "同步",
+  "syncEmpty": "暂无同步任务。",
+  "syncActiveRun": "在途:{state}",
+  "@syncActiveRun": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNoRun": "无在途",
+  "syncConflicts": "未决冲突 {count}",
+  "@syncConflicts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pushDevicesTitle": "推送设备",
+  "pushDeviceRegisterAction": "登记本设备",
+  "pushDeviceDeregisterAction": "注销",
+  "pushDeviceDeregisterConfirm": "注销设备 {label}?注销后该 NAS 不再向此设备推送通知。",
+  "@pushDeviceDeregisterConfirm": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pushDevicesEmpty": "此 NAS 上没有登记的推送设备。",
+  "pushDeviceThisDevice": "本机",
+  "pushDeviceDefaultLabel": "Naslo 移动设备",
+  "pushTokenUnavailable": "本机没有可用的推送令牌(需官方推送通道集成,见 README 真机腿)。",
+  "pushRegisteredDone": "已登记;服务端关联已确认。",
+  "pushRegisterUncertain": "登记结果未证实(列表未见新设备);请刷新后重试。",
+  "pushDeregisteredDone": "已注销;服务端关联已撤销。",
+  "pushDeregisterUncertain": "注销结果未证实(设备仍在列表中);本地记录已保留。",
+  "pushLogoutDeregisterPending": "推送注销未完成,该 NAS 的服务端关联可能仍在;下次登录可重试。",
+  "pendingTapNotListed": "通知已不在最新几页列表中(可能较旧)。",
+  "pendingTapInstanceGone": "通知指向的 NAS 已不存在,已忽略。",
+  "pushSensitiveFallbackTitle": "Naslo 通知",
+  "pushSensitiveFallbackBody": "通知内容含受限信息,已隐藏;请打开应用查看。",
+  "contentSection": "内容",
+  "photosTitle": "照片",
+  "photosEmpty": "暂无照片。",
+  "detailType": "类型",
+  "detailFile": "文件",
+  "detailTakenAt": "拍摄时间",
+  "detailFileCreatedAt": "创建时间",
+  "detailDuration": "时长",
+  "detailPlace": "地点",
+  "detailFavorite": "收藏",
+  "detailTrashed": "回收站",
+  "detailArchived": "已归档",
+  "mediaTitle": "影音",
+  "mediaEmpty": "暂无媒体。",
+  "mediaSectionResume": "继续观看",
+  "mediaSectionLatest": "最新添加",
+  "mediaSectionLibraries": "媒体库",
+  "mediaEpisodesAction": "剧集",
+  "mediaPlayAction": "播放",
+  "mediaPlayed": "已播放",
+  "mediaSeries": "剧集",
+  "mediaRuntimeTicks": "时长(ticks): {ticks}",
+  "@mediaRuntimeTicks": {
+    "placeholders": {
+      "ticks": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaResumeAt": "上次看到 {ticks}",
+  "@mediaResumeAt": {
+    "placeholders": {
+      "ticks": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaPlayerTitle": "播放",
+  "mediaPlayerUnbound": "此构建未接入播放内核(真机腿);播放上报未发生,不伪装已播放。下方是服务端已出具的播放准备事实。",
+  "mediaPlanPlaySession": "playSessionId",
+  "mediaPlanMethod": "method",
+  "mediaPlanContainer": "container",
+  "mediaPlanRuntime": "runtimeTicks",
+  "mediaPlanStartAt": "起始位置(ticks)",
+  "photoBackupTitle": "照片备份",
+  "photoQueueEmpty": "队列为空;从相册选择照片加入备份队列。",
+  "photoAccessLabel": "照片权限",
+  "photoAccessGranted": "已授权",
+  "photoAccessLimited": "受限访问:只有系统允许的照片可备份。",
+  "photoAccessDenied": "照片权限被拒绝:请在系统设置中开启后再试。这里不会伪造访问。",
+  "photoAccessUnbound": "本构建未绑定系统相册访问(真机腿);队列持久化与断点续传逻辑已就绪,选择照片需要平台绑定。",
+  "photoBackgroundLabel": "后台执行",
+  "photoBackgroundUnbound": "本构建未绑定平台后台执行(Android 前台服务/WorkManager、iOS BGTask 为真机腿):仅前台运行时上传;应用退后台或进程被杀时,队列与进度锚持久保留,重开应用按服务端进度续传。不承诺无限后台执行。",
+  "photoBackgroundForegroundOnly": "系统将本应用限制为前台执行:退后台后上传暂停,回到前台继续;队列与进度锚持久保留。不承诺无限后台执行。",
+  "photoBackgroundBudgeted": "系统允许受限的后台执行(按系统配额/预算):预算用尽即暂停,续传按服务端进度;不承诺无限后台执行。",
+  "photoPowerLabel": "节电模式",
+  "photoPowerOn": "已开启:备份队列已暂停;关闭省电模式或接通电源后继续。",
+  "photoPowerOff": "未开启",
+  "photoPowerUnknown": "未知(平台缝未绑定;如实呈现,不伪造正常状态)",
+  "photoSelectAction": "从相册选择",
+  "photoSelectAlbumsTitle": "选择照片",
+  "photoAllPhotos": "全部照片",
+  "photoLoadMore": "加载更多",
+  "photoSizeUnknown": "大小未知",
+  "photoTargetDirLabel": "目标文件夹(NAS 上的路径)",
+  "photoEnqueueAction": "加入备份队列",
+  "photoEnqueued": "已加入备份队列 {count} 项。",
+  "@photoEnqueued": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoQueueLabel": "备份队列(持久;进程被杀后恢复)",
+  "photoPauseAction": "暂停队列",
+  "photoStopAction": "停止备份",
+  "photoResumeAction": "继续队列",
+  "photoStatusQueued": "等待上传",
+  "photoStatusActive": "上传中",
+  "photoStatusCommitted": "已备份",
+  "photoStatusUncertain": "结果未证实",
+  "photoStatusFailed": "失败",
+  "photoAlreadyQueuedNote": "所选照片已在队列中,不会重复入队。",
+  "photoCommittedReselectNote": "所选照片已备份过:已备份的文件不会重复入队。",
+  "photoRetryAction": "重试",
+  "photoRemoveAction": "移除记录",
+  "photoRemoveConfirm": "移除该队列记录?只删除本机队列记录,不影响 NAS 上已备份的文件。",
+  "photoLocalAssetGone": "本机照片已不存在(本地事实;未上传任何字节)。",
+  "photoLocalAssetChanged": "本机照片内容已变化,与上传会话锚不符(未上传任何字节;请重试重新备份)。",
+  "photoLocalUnreadable": "本机照片无法读取。",
+  "photoLocalRootUnresolved": "该记录没有已解析的目标存储(旧版本排队);请移除后重新排队。",
+  "photoLocalTargetDirUnavailable": "目标文件夹无法确保存在(创建或访问被拒);请检查存储位置后重试。",
+  "photoQueuePausedUser": "队列已暂停(用户暂停):当前会话保留在服务端 frontier。",
+  "photoQueuePausedPower": "队列已暂停(节电模式,系统如实状态)。",
+  "photoQueuePausedBackground": "队列已暂停(应用退到后台):当前会话保留在服务端 frontier,回前台后续传。本构建不承诺后台无限执行。",
+  "photoLocalFailureLabel": "本地原因",
+  "retry": "重试",
+  "play": "播放",
+  "pause": "暂停",
+  "close": "关闭",
+  "mediaPlayerFinished": "播放结束",
+  "mediaPlayerReplay10": "后退 10 秒",
+  "mediaPlayerForward10": "前进 10 秒",
+  "mediaPlayerFullscreen": "全屏(横屏)",
+  "mediaPlayerExitFullscreen": "退出全屏",
+  "mediaTrackAction": "音轨/字幕",
+  "mediaTrackAudio": "音轨",
+  "mediaTrackSubtitle": "字幕",
+  "mediaTrackVersion": "版本",
+  "mediaTrackOff": "关",
+  "photosTabTimeline": "时间线",
+  "photosTabAlbums": "相簿",
+  "photosNoAlbums": "没有相簿。",
+  "photosAlbumCount": "{count} 张照片",
+  "@photosAlbumCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosAlbumShared": "已共享",
+  "photoSaveOriginal": "保存原图",
+  "photoSavedOriginal": "原图已保存到下载目录:{name}",
+  "@photoSavedOriginal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoTrashAction": "移到回收站",
+  "photoTrashConfirm": "把这张照片移到回收站?回收站中的照片可以恢复。",
+  "syncConflictsTitle": "同步冲突",
+  "syncNoConflicts": "没有未决冲突。",
+  "syncConflictSource": "源侧",
+  "syncConflictDest": "目标侧",
+  "syncConflictSideAbsent": "(该侧缺席)",
+  "syncConflictsReadOnlyNote": "只读面:冲突事实逐字呈现;决议(移动基线)在服务端确认流中进行,本客户端不提供一键决议。",
+  "backupPointsTitle": "恢复点",
+  "backupNoPoints": "没有恢复点。",
+  "backupPointSlot": "槽位",
+  "backupPointManual": "手动运行",
+  "backupRestoreReadOnlyNote": "只读面:恢复点事实逐字呈现;恢复(覆盖写)须经服务端预览与提交确认流,本客户端不提供一键恢复。",
+  "newFolder": "新建文件夹",
+  "newFolderAction": "创建文件夹",
+  "newFileAction": "创建文件",
+  "folderNameLabel": "文件夹名称",
+  "fileNameLabel": "文件名称",
+  "renameAction": "重命名",
+  "newNameLabel": "新名称",
+  "deleteAction": "删除",
+  "deleteConfirmOne": "永久删除\"{name}\"?此操作不可撤销。",
+  "deleteConfirmMany": "永久删除 {count} 项?此操作不可撤销。",
+  "writeCancel": "取消",
+  "writeSubmit": "确定",
+  "writeDone": "{verb}完成。",
+  "writeRunning": "{verb}进行中…",
+  "writeAccepted": "{verb}已接纳;将在服务端继续。",
+  "writeNeedsName": "请输入名称。",
+  "writeEmptyName": "名称不能为空。",
+  "syncPaused": "调度已暂停",
+  "syncControlRun": "立即运行",
+  "syncControlPause": "暂停调度",
+  "syncControlResume": "恢复调度",
+  "syncControlAccepted": "运行已接纳;请在任务中心观察结局",
+  "syncControlPaused": "调度已暂停(在途运行继续;手动运行仍可用)",
+  "syncControlResumed": "调度已恢复",
+  "backupControlRun": "立即运行",
+  "backupControlAccepted": "运行已接纳;请在任务中心观察结局",
+  "photoBackgroundArm": "后台继续上传",
+  "photoBackgroundArmed": "后台运行已启用:离开应用后由系统执行窗口继续传输。",
+  "photoBackgroundArmHint": "启用后,队列在系统允许的后台窗口内继续(不会无限期运行)。",
+  "integrationUnavailableTitle": "集成不可用",
+  "integrationMissingBody": "本 NAS 未登记 {backend} 集成,此库无可读内容。",
+  "@integrationMissingBody": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "integrationBlockedAxes": "部署报告未就绪的轴:{axes}。",
+  "@integrationBlockedAxes": {
+    "placeholders": {
+      "axes": {
+        "type": "String"
+      }
+    }
+  },
+  "integrationInstallInAdmin": "请在 NAS 网页管理端(管理面)安装该集成。本应用只读内容,不安装应用。",
+  "integrationNoManagerPlane": "本部署未接线管理面,网页管理端同样无法安装该集成——需在 NAS 主机上安装。",
+  "integrationCheckAgain": "重新检查",
+  "previewEditAction": "编辑",
+  "previewSaveAction": "保存",
+  "previewCancelEditAction": "取消编辑",
+  "previewUnsavedTitle": "未保存的修改",
+  "previewUnsavedMessage": "有未保存的修改,退出前请选择处理方式。",
+  "previewUnsavedSave": "保存",
+  "previewUnsavedDiscard": "放弃修改",
+  "previewUnsavedKeepEditing": "继续编辑",
+  "previewSaveDone": "已保存",
+  "previewSaveFailed": "保存失败,编辑内容已保留",
+  "previewConflictTitle": "文件已被其他端修改",
+  "previewConflictMessage": "远端文件在编辑期间发生了变化,直接保存会覆盖他人修改。",
+  "previewConflictReload": "加载远端最新版(丢弃本次编辑)",
+  "previewConflictKeepDraft": "保留本地草稿",
+  "previewDraftRestored": "已恢复上次未保存的草稿",
+  "previewReadOnlyBadge": "只读",
+  "previewTruncatedBanner": "文件较大,仅显示开头部分(约 {sample}),可下载查看全文。",
+  "previewTooLargeToEdit": "文件超过可在手机上编辑的大小上限({limit}),已切换为只读。",
+  "previewMarkdownRendered": "渲染",
+  "previewMarkdownSource": "源码",
+  "previewFindAction": "搜索",
+  "previewFindHint": "查找",
+  "previewReplaceHint": "替换",
+  "previewFindPrev": "上一个",
+  "previewFindNext": "下一个",
+  "previewFindClose": "关闭",
+  "previewFindReplaceAll": "全部替换",
+  "previewFindMatchCount": "{index}/{count}",
+  "previewImageFailed": "图片加载失败",
+  "previewImageUnsupported": "内容嗅探不支持按图片预览",
+  "previewPdfPageLabel": "第 {page} / {total} 页",
+  "previewPdfJumpTo": "跳转到页",
+  "previewPdfFailed": "PDF 加载失败",
+  "previewPdfTooLarge": "文件超出预览大小预算,请下载后查看。",
+  "previewUnsupportedTitle": "无法预览",
+  "previewUnsupportedBody": "此文件类型没有内置预览。可以下载后用系统应用打开。",
+  "previewBinaryBody": "文件内容不是有效的 UTF-8 文本,无法作为文本预览或编辑。",
+  "previewOpenExternal": "用系统应用打开",
+  "previewExternalFailed": "无法调用系统应用打开",
+  "previewDownloadForOpen": "先下载到本机后才能用系统应用打开。",
+  "previewTextGoneBanner": "文件已不存在或无法访问,编辑内容仅存于本地草稿。",
+  "previewInfoSize": "大小",
+  "previewInfoModified": "修改时间",
+  "previewDraftBannerAction": "查看草稿"
+}

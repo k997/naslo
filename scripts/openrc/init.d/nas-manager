@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# nas-manager OpenRC service definition. Configuration lives in /etc/conf.d/nas-manager.
+# naslo-managed-service: nas-manager
+
+description="naslo NAS Manager (optional management plane)"
+command="${nas_manager_bin}"
+command_args_foreground="${nas_manager_args}"
+command_user="${nas_manager_user}:${nas_manager_group}"
+pidfile="/run/${RC_SVCNAME}.pid"
+supervisor=supervise-daemon
+respawn_delay=5
+respawn_max=0
+umask=077
+
+depend() {
+	use net
+}

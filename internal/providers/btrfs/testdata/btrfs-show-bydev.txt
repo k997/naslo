@@ -1,0 +1,4 @@
+Label: 'b1'  uuid: 28e86d4c-8241-41af-95af-fada3f71bc1e
+	Total devices 2 FS bytes used 163840
+	devid    1 size 536870912 used 129171456 path /dev/loop6
+	devid    2 size 536870912 used 129171456 path /dev/loop7

@@ -1,0 +1,51 @@
+/*
+ * Skeleton styles (naslo-ajge). Tokens only — no raw colors (design-system
+ * rule in tokens.css). prefers-reduced-motion degrades the shimmer to a
+ * static placeholder.
+ */
+.naslo-skeleton {
+  display: block;
+}
+
+/* The views toggle the loading state with the `hidden` attribute; without
+ * this rule the author `display: block` above wins the cascade over the
+ * UA's `[hidden] { display: none }` and the attribute becomes a no-op. */
+.naslo-skeleton[hidden] {
+  display: none;
+}
+
+.naslo-skeleton-bar {
+  display: block;
+  height: 10px;
+  margin: var(--naslo-space-1) 0;
+  border-radius: var(--naslo-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--naslo-color-border) 25%,
+    var(--naslo-color-surface-raised) 50%,
+    var(--naslo-color-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: naslo-skeleton-wave 1.4s ease infinite;
+}
+
+@keyframes naslo-skeleton-wave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naslo-skeleton-bar {
+    animation: none;
+  }
+}
+
+.naslo-skeleton-label {
+  display: block;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}

@@ -1,0 +1,8 @@
+# S8 盲挂行为证据(naslo-0t4.3 leg3 逐字;日志 zfs-vertical-20261007-234924.log)
+# 场景在挂载点放占位文件后直接调原生 zfs mount:盲挂成功、占位内容被
+# 遮蔽且无回退(卸载后原内容复现——本轮实捕:中断轮的明文残留被数据集
+# 挂载遮蔽,destroy 后现形)。产品侧 probeMountTarget 的 typed 拒绝对应
+# 的正是这个原生行为。
+[ok] 原生 zfs mount 盲挂成功(遮蔽占位内容无回退——逐字在案的行为证据)
+[ok] zfs mount(显式挂载) (rc=0)
+[ok] findmnt 确认挂载在 /srv/nas/leaf0

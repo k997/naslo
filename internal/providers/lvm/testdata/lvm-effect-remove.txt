@@ -1,0 +1,36 @@
+===== LVM REMOVE FAMILY (拆卸: lvremove --yes / vgremove --yes / pvremove --yes) =====
+
+--- RUN: lvremove --yes naslopintest/data
+  Logical volume "data" successfully removed.
+RC=0
+
+--- RUN: vgremove --yes naslopintest
+  Volume group "naslopintest" successfully removed
+RC=0
+
+--- RUN: pvremove --yes /dev/loop2
+  Labels on physical volume "/dev/loop2" successfully wiped.
+RC=0
+
+--- RUN: pvremove --yes /dev/loop3
+  Labels on physical volume "/dev/loop3" successfully wiped.
+RC=0
+
+--- RUN: pvremove --yes /dev/loop0
+  Labels on physical volume "/dev/loop0" successfully wiped.
+RC=0
+
+--- RUN: pvs --reportformat json --units b -o pv_name,pv_uuid,vg_name,pv_size,pv_free,pv_attr,pv_fmt,dev_size
+  {
+      "report": [
+          {
+              "pv": [
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
+RC=0
+

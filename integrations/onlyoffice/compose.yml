@@ -1,0 +1,30 @@
+# ONLYOFFICE Document Server — operator-run standalone deployment.
+# This file is a reference for the operator (naslo-wsgw7): Naslo never
+# orchestrates the Document Server; it connects to it (Settings → 官方
+# 集成). Keep JWT enabled — the connect probe and every editing session
+# require the shared secret to match on both sides.
+services:
+  onlyoffice:
+    image: onlyoffice/documentserver:latest
+    container_name: onlyoffice-ds
+    restart: unless-stopped
+    ports:
+      - "8888:80"
+    environment:
+      # JWT is REQUIRED: Naslo refuses to connect a server whose secret
+      # does not match (probe answers error 6 → typed DEPENDENCY_BLOCKED).
+      - JWT_ENABLED=true
+      # Generate your own: openssl rand -base64 32
+      - JWT_SECRET=change-me-to-a-long-random-secret
+      - JWT_HEADER=Authorization
+    volumes:
+      - onlyoffice_logs:/var/log/onlyoffice
+      - onlyoffice_cache:/var/lib/onlyoffice
+      - onlyoffice_data:/var/www/onlyoffice/Data
+      - onlyoffice_db:/var/lib/postgresql
+
+volumes:
+  onlyoffice_logs:
+  onlyoffice_cache:
+  onlyoffice_data:
+  onlyoffice_db:

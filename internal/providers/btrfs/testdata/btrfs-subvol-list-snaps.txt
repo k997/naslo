@@ -1,0 +1,37 @@
+===== BTRFS SUBVOLUME LIST -S(快照列表词形:ID/gen/cgen/top level/otime/path 三列新词;naslo-d3z.9)=====
+===== provenance:2026-10-08 特权容器 root 腿(Arch btrfs-progs v7.1,与 d3z.3 同法;回环盘实建)。 =====
+===== 双源钉死(纪律 9):otime 是「YYYY-MM-DD HH:MM:SS」的节点本地墙钟,不带时区词——本文件容器 =====
+===== TZ=UTC 时刻;同日 nas-b 真机(Debian btrfs-progs v6.14,TZ=+0800)同词形本地时刻逐字: =====
+=====   ID 256 gen 9 cgen 9 top level 5 otime 2026-10-08 01:44:53 path snapshot/snap-manual =====
+===== (btfsnap-vertical-20261008-014424.log)。解析语义=按进程本地时区读入再归一 UTC(snapshot.go)。 =====
+===== 关键词形:list -s 的 path 列相对查询挂载根;空 FS rc=0 且零行;嵌套快照在新快照视图内是 =====
+===== 空目录 stub(list -s 不列出)。=====
+
+--- RUN: btrfs subvolume list -s /mnt/bt  (一个只读快照在册)
+ID 256 gen 9 cgen 9 top level 5 otime 2026-10-07 17:09:00 path snapshot/snap-001
+RC=0
+
+--- RUN: btrfs subvolume list -s /mnt/bt  (两个快照:老快照仍逐字全读;列表顺序=ID 序)
+ID 256 gen 9 cgen 9 top level 5 otime 2026-10-07 17:09:00 path snapshot/snap-001
+ID 257 gen 10 cgen 10 top level 5 otime 2026-10-07 17:09:00 path snapshot/snap-002
+RC=0
+
+--- RUN: btrfs subvolume list -s /mnt/empty  (零快照 FS:rc=0 + 空 stdout=合法空历史,不是失败)
+RC=0
+
+--- RUN: btrfs subvolume list -s /mnt/bt/  (尾斜杠词形不变)
+ID 256 gen 9 cgen 9 top level 5 otime 2026-10-07 17:09:00 path snapshot/snap-001
+ID 257 gen 10 cgen 10 top level 5 otime 2026-10-07 17:09:00 path snapshot/snap-002
+RC=0
+
+--- RUN: btrfs subvolume delete /mnt/bt/snapshot/snap-001  后 btrfs subvolume list -s /mnt/bt  (删除后消失;删除不在本票端口,词形仅取证)
+ID 257 gen 10 cgen 10 top level 5 otime 2026-10-07 17:09:00 path snapshot/snap-002
+RC=0
+
+--- 嵌套 stub 语义(snap-002 视图内老快照=空目录;历史读取走活路径,不穿其他快照)---
+$ ls -la /mnt/bt/snapshot/snap-002/snapshot/
+total 16
+drwxr-xr-x 1 root root 16 Oct  7 17:09 .
+drwxr-xr-x 1 root root 34 Oct  7 17:09 ..
+drwxr-xr-x 1 root root  0 Oct  7 17:09 snap-001
+RC=0

@@ -1,0 +1,2 @@
+--- RUN: mergerfs -o allow_other,default_permissions /b0:/b1 /mnt/agg
+RC=0

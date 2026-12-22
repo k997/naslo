@@ -1,0 +1,44 @@
+===== LVM PVCREATE (效应词形: pvcreate <members...>) =====
+
+--- RUN: pvcreate /dev/loop2 /dev/loop3
+  Physical volume "/dev/loop2" successfully created.
+  Physical volume "/dev/loop3" successfully created.
+RC=0
+
+--- RUN: pvs --reportformat json --units b -o pv_name,pv_uuid,vg_name,pv_size,pv_free,pv_attr,pv_fmt,dev_size
+  {
+      "report": [
+          {
+              "pv": [
+                  {"pv_name":"/dev/loop2", "pv_uuid":"lPU4eX-HwLJ-jJGr-N6IG-Alza-BocS-hkH53e", "vg_name":"", "pv_size":"536870912B", "pv_free":"536870912B", "pv_attr":"---", "pv_fmt":"lvm2", "dev_size":"536870912B"},
+                  {"pv_name":"/dev/loop3", "pv_uuid":"dmf0wK-K1pc-S1SS-oU6u-lCG0-BUHx-HRKHw9", "vg_name":"", "pv_size":"536870912B", "pv_free":"536870912B", "pv_attr":"---", "pv_fmt":"lvm2", "dev_size":"536870912B"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
+RC=0
+
+===== LVM VGCREATE (vgcreate <name> <members...>) =====
+
+--- RUN: vgcreate naslopintest /dev/loop2 /dev/loop3
+  Volume group "naslopintest" successfully created
+RC=0
+
+--- RUN: vgs --reportformat json --units b -o vg_name,vg_uuid,vg_size,vg_free,lv_count,pv_count,vg_attr
+  {
+      "report": [
+          {
+              "vg": [
+                  {"vg_name":"naslopintest", "vg_uuid":"Lao8aV-X98r-YNND-hdwb-0Kym-BGt2-010eXD", "vg_size":"1065353216B", "vg_free":"1065353216B", "lv_count":"0", "pv_count":"2", "vg_attr":"wz--n--"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
+RC=0
+

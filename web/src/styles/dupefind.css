@@ -1,0 +1,184 @@
+/*
+ * Dupefind App styles (naslo-z5cpk). Feature styles consume ONLY the
+ * semantic --naslo-* aliases from tokens.css (§F: feature 分离, tokens
+ * 单一权威). The report workbench is a calm read-first surface: the
+ * space picker and the trigger lead, the summary strip and the group
+ * list follow; the truncated disclosure bar is a visible-but-calm banner
+ * (a DISCLOSURE, not an error treatment).
+ */
+.dupefind-app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: auto;
+  color: var(--naslo-text, inherit);
+  font-size: 13px;
+}
+
+.dupefind-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.dupefind-roots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dupefind-roots-title {
+  font-weight: 600;
+  color: var(--naslo-text-muted, inherit);
+}
+
+.dupefind-root-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dupefind-root-name {
+  font-weight: 500;
+}
+
+.dupefind-root-id {
+  color: var(--naslo-text-muted, inherit);
+  font-size: 12px;
+}
+
+.dupefind-empty {
+  color: var(--naslo-text-muted, inherit);
+  padding: 8px 0;
+}
+
+.dupefind-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dupefind-notice:empty {
+  display: none;
+}
+
+.dupefind-start {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  background: var(--naslo-accent, rgba(0, 0, 0, 0.08));
+  color: var(--naslo-text, inherit);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dupefind-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dupefind-progress {
+  display: flex;
+  gap: 10px;
+  color: var(--naslo-text-muted, inherit);
+}
+
+.dupefind-truncated {
+  padding: 8px 10px;
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  border-left: 3px solid var(--naslo-warning, rgba(0, 0, 0, 0.3));
+  border-radius: 6px;
+  color: var(--naslo-text, inherit);
+}
+
+.dupefind-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--naslo-text, inherit);
+}
+
+.dupefind-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dupefind-group {
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dupefind-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.dupefind-group-toggle {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  background: transparent;
+  color: var(--naslo-text, inherit);
+  cursor: pointer;
+}
+
+.dupefind-members {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dupefind-member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.dupefind-member-root {
+  color: var(--naslo-text-muted, inherit);
+  font-size: 12px;
+}
+
+.dupefind-member-path {
+  font-family: var(--naslo-mono, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.dupefind-member-keep {
+  background: var(--naslo-accent-soft, rgba(0, 0, 0, 0.04));
+}
+
+.dupefind-keep-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--naslo-text-muted, inherit);
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.dupefind-more {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--naslo-border, rgba(0, 0, 0, 0.12));
+  background: transparent;
+  color: var(--naslo-text, inherit);
+  cursor: pointer;
+}

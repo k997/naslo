@@ -1,0 +1,14 @@
+#!/bin/sh
+# nas-helper runit service. The run script stays in the foreground for runsv.
+# naslo-managed-service: nas-helper
+# -write-root ×2 与 systemd 单元同一裁决（naslo-t55k）：DHCP drop-in 根
+# /etc/systemd/network 与 /run/systemd/network（netplan 布局的生效 .network
+# 常驻 /run，drop-in 必须贴着生效文件写）。限时回退产物根不在写根内
+# （naslo-ktgq）：脚本内容经 rollback.schedule 词表门由 helper 自行落盘。
+# -mount-root /srv/spaces 与 systemd 单元同一裁决（naslo-fb5q）：umount
+# 目标必须严格位于管理根内，否则 typed TARGET_NOT_MANAGED 拒绝——系统
+# 挂载卸不走；缺省 = mount.remove 不注册（诚实缺席）。值 = 产品空间
+# 挂载根。
+umask 022
+install -d -m 0750 -o root -g naslo /run/naslo
+exec chpst -u root:naslo @NAS_HELPER_BIN@ -socket /run/naslo/helper.sock -allow-uid @NAS_HELPER_ALLOW_UID@ -fstab-root /etc -mount-root /srv/spaces -write-root /etc/systemd/network -write-root /run/systemd/network -smb-config-root @NASLO_SMB_CONFIG_ROOT@

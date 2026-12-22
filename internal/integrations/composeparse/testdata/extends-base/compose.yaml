@@ -1,0 +1,7 @@
+# extends-base — 被继承的基服务(6xx.12 spike:extends.file 的字段合入)。
+name: extends-base
+services:
+  base:
+    image: alpine:3.20
+    restart: unless-stopped
+    command: ["sleep", "infinity"]

@@ -1,0 +1,129 @@
+/*
+ * Shortcut cheat sheet (naslo-btdnk): the document-level reference overlay.
+ * Visual vocabulary is the confirm dialog's (ui/confirm.css): scrim wash
+ * backdrop, surface card, modal tier — one shell, one dialog grammar.
+ */
+
+.shortcut-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--naslo-z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--naslo-space-4);
+  background: var(--naslo-scrim);
+}
+
+.shortcut-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  width: min(480px, 100%);
+  max-height: min(70vh, 560px);
+  padding: var(--naslo-space-4);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  box-shadow: var(--naslo-shadow-window-active);
+}
+
+.shortcut-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+}
+
+.shortcut-sheet-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+.shortcut-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 28px;
+  width: 28px;
+  padding: 0;
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+}
+
+.shortcut-sheet-close:hover {
+  background: var(--naslo-fill-hover);
+}
+
+.shortcut-sheet-close:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.shortcut-sheet-body {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.shortcut-sheet-layer {
+  margin: var(--naslo-space-2) 0 var(--naslo-space-1);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  color: var(--naslo-color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shortcut-sheet-layer:first-child {
+  margin-top: 0;
+}
+
+.shortcut-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-3);
+  padding: var(--naslo-space-1) 0;
+}
+
+.shortcut-sheet-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.shortcut-sheet-keys {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--naslo-space-1);
+}
+
+.shortcut-sheet-kbd {
+  display: inline-block;
+  padding: 0 var(--naslo-space-1);
+  min-width: 1.8em;
+  text-align: center;
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  line-height: 1.6;
+  color: var(--naslo-color-text);
+  background: var(--naslo-fill-hover);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+}
+
+.shortcut-sheet-empty {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}

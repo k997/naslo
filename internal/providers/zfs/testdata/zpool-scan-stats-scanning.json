@@ -1,0 +1,1 @@
+"scan_stats":{"function":"SCRUB","state":"SCANNING","start_time":1791388172,"end_time":0,"to_examine":315159552,"examined":314965504,"skipped":62464,"processed":0,"errors":0,"bytes_per_scan":0,"pass_start":1791388172,"scrub_pause":0,"scrub_spent_paused":0,"issued_bytes_per_scan":13809152,"issued":13809152}

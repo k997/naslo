@@ -1,0 +1,8 @@
+# 重复导入 stderr 逐字(leg8,池已导入后再 zpool import tank,rc!=0)
+cannot import 'tank': a pool with that name already exists
+# 导出后 zpool import 的可见性(leg8,rc=0;场景 head -2 拼接的两行,行尾空格为原样)
+  pool: tank     id: 2520601093472426790
+# 池缺席时的导入拒绝形态(233905 失败轮 leg8,对照)
+cannot import 'tank': no such pool available
+# 销毁/导出后身份读 stderr 逐字(leg9 gone 复核,rc!=0)
+Cannot get properties of tank: no such pool available.

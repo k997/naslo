@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# contentd OpenRC service definition. Configuration lives in /etc/conf.d/contentd.
+# naslo-managed-service: contentd
+
+description="naslo Content Core (contentd)"
+command="${contentd_bin}"
+command_args_foreground="${contentd_args}"
+command_user="${contentd_user}:${contentd_group}"
+pidfile="/run/${RC_SVCNAME}.pid"
+supervisor=supervise-daemon
+respawn_delay=5
+respawn_max=0
+umask=077
+
+depend() {
+	use net
+}

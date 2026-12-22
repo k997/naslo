@@ -1,0 +1,10 @@
+===== BTRFS NEGATIVE: 已是 btrfs 成员再 mkfs(无 -f,预期非零 = 诚实不强制) =====
+
+--- RUN: mkfs.btrfs -d single -m single /dev/loop0
+ERROR: /dev/loop0 appears to contain an existing filesystem (type=btrfs)
+ERROR: use the -f option to force overwrite of /dev/loop0
+btrfs-progs v7.1
+See https://btrfs.readthedocs.io for more information.
+
+RC=1
+

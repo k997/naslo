@@ -1,0 +1,29 @@
+Overall:
+    Device size:		        1073741824
+    Device allocated:		         258342912
+    Device unallocated:		         815398912
+    Device missing:		                 0
+    Device slack:		                 0
+    Used:			            327680
+    Free (estimated):		         474808320	(min: 474808320)
+    Free (statfs, df):		         473759744
+    Data ratio:			              2.00
+    Metadata ratio:		              2.00
+    Global reserve:		           6029312	(used: 0)
+    Multiple profiles:		                no
+
+Data,RAID1: Size:67108864, Used:0 (0.00%)
+   /dev/loop6	  67108864
+   /dev/loop7	  67108864
+
+Metadata,RAID1: Size:53673984, Used:147456 (0.27%)
+   /dev/loop6	  53673984
+   /dev/loop7	  53673984
+
+System,RAID1: Size:8388608, Used:16384 (0.20%)
+   /dev/loop6	   8388608
+   /dev/loop7	   8388608
+
+Unallocated:
+   /dev/loop6	 407699456
+   /dev/loop7	 407699456

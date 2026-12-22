@@ -1,0 +1,34 @@
+# nas-recovery.service — naslo 本机恢复入口 systemd 单元（由
+# scripts/install.sh 安装到 /etc/systemd/system/）。
+#
+# 裁决：注册为 oneshot 且【不 enable、不开机自启】。依据是程序真实形态
+# （cmd/nas-recovery/main.go，架构 §13）：nas-recovery 是按需恢复入口——
+# 安装检查（check）、资源清理（cleanup）、数据库/配置恢复（restore）、
+# 平文件回滚（rollback）等子命令，「按需运行，不依赖正常业务启动成功」；
+# 不是常驻进程，不进 multi-user 链。它是子命令 CLI，不带参运行只打印
+# 用法并以 rc=1 退出——此刻 start 本单元得到 failed 是诚实状态（单元只是
+# 按需入口，不是「跑一个默认动作」的服务）；恢复操作也可完全绕开 systemd
+# 直接执行 /usr/local/bin/nas-recovery <子命令>。
+#
+# 本单元无 [Install] 段：systemd 拒绝 enable 无 [Install] 的单元，这是刻意的
+# 结构性保证（不可误入开机链），不靠安装脚本自律。调用方式：
+#   nas-recovery check   # 或其他子命令；经 systemd 时 systemctl start 亦同
+#
+# 字段来源：ExecStart 即裸二进制（子命令与 flag 由调用方给出，单元不预设
+# 具体恢复动作）。Type=oneshot：跑完即完，无常驻态。
+#
+# 安全裁决（root 运行、硬化刻意保守）：恢复/回滚/安全模式必须能停服、替换
+# 数据库与附属状态、改写系统级状态——ProtectSystem/PrivateTmp 等护栏与该
+# 动作面直接冲突，不设；「能力与动作面一致，不假装受限」。等恢复族的
+# 实际子命令落地后，再按真实写入面收窄并实测复验。
+
+[Unit]
+Description=naslo recovery entry (nas-recovery, on-demand — deliberately not enabled)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/bin/nas-recovery
+TimeoutStartSec=15min

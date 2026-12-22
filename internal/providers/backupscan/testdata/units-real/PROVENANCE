@@ -1,0 +1,19 @@
+units-real/ — 实机词形样本(纪律 9:真实 systemd unit 文件,逐字节拷贝)
+
+出处:本开发宿主 /usr/lib/systemd/system(2026-10-08 拷贝,零改动):
+
+  paccache.timer / paccache.service                  (pacman-contrib)
+  archlinux-keyring-wkd-sync.timer / ...-sync.service (archlinux-keyring)
+  fstrim.timer / fstrim.service                      (util-linux)
+
+真实词形要点(钉测依据):
+  - paccache.service 的 ExecStart 带未解析变量:`/usr/bin/paccache -r $PACCACHE_ARGS`
+    —— 通道必须逐字产出,域侧解析面把 `$` 判 OPAQUE(不猜变量的值)。
+  - fstrim.service 的 ExecStart 带多旗标长行(--listed-in 冒号复合词)。
+  - archlinux-keyring-wkd-sync.timer 无 Unit= 字段(同基名默认路由的
+    实机证据)。
+
+合成 fixture(测试运行时写入临时树,不入本目录):
+  naslo-fixture-*.timer/.service — 由真实格式词([Timer] Unit= 字段路由、
+  ExecStart 续行反斜杠拼接)组合而成;本宿主没有带 Unit= 字段或续行
+  ExecStart 的真实 timer,这两点如实以合成行钉格式、以真实文件钉词形。

@@ -1,0 +1,16 @@
+===== MDADM STOP + ZERO-SUPERBLOCK (拆卸收尾) =====
+
+--- RUN: mdadm --stop /dev/md0
+mdadm: stopped /dev/md0
+RC=0
+
+--- RUN: mdadm --zero-superblock /dev/loop0
+RC=0
+
+--- RUN: mdadm --zero-superblock /dev/loop1
+RC=0
+
+--- RUN: mdadm -E /dev/loop0
+mdadm: No md superblock detected on /dev/loop0.
+RC=1
+

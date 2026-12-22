@@ -1,0 +1,36 @@
+Runlevel: shutdown
+ savecache                                                         [  stopped  ]
+ killprocs                                                         [  stopped  ]
+ mount-ro                                                          [  stopped  ]
+Runlevel: default
+ cloud-init-hotplugd                                               [  started  ]
+ networking                                                        [  started  ]
+ cloud-init                                                        [  started  ]
+ qemu-guest-agent                                                  [  started  ]
+ cloud-config                                                      [  started  ]
+ cloud-final                                                       [  started  ]
+ chronyd                                                           [  started  ]
+ sshd                                                              [  started  ]
+Runlevel: nonetwork
+Runlevel: boot
+ modules                                                           [  started  ]
+ hwclock                                                           [  started  ]
+ hostname                                                          [  started  ]
+ swap                                                              [  started  ]
+ sysctl                                                            [  started  ]
+ bootmisc                                                          [  started  ]
+ syslog                                                            [  started  ]
+ cloud-init-local                                                  [  started  ]
+ acpid                                                             [  started  ]
+Runlevel: sysinit
+ devfs                                                             [  started  ]
+ dmesg                                                             [  started  ]
+ mdev                                                              [  started  ]
+ hwdrivers                                                         [  started  ]
+Dynamic Runlevel: hotplugged
+Dynamic Runlevel: needed/wanted
+ sysfs                                                             [  started  ]
+ fsck                                                              [  started  ]
+ root                                                              [  started  ]
+ localmount                                                        [  started  ]
+Dynamic Runlevel: manual

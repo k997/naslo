@@ -1,0 +1,14 @@
+# Explicitly match scripts/systemd/contentd.service.
+# naslo-managed-service: contentd
+# -manager-url 与服务令牌成对仲裁（managerproxy.go：配一缺一启动即拒）。
+# 服务令牌是 install.sh 铸造的部署共享秘密 /etc/naslo/manager-token
+# （0600 root:root，两进程同值共享）：OpenRC 无 systemd EnvironmentFile
+# 等价物，这里以 source 行注入 supervise-daemon 的进程环境（init 以 root
+# 读文件、以 contentd_user 落进程）；文件缺席时变量为空，contentd 启动
+# 即 typed 拒（fail-closed，与 systemd 单元缺席即失败同语义）。
+contentd_bin=@CONTENTD_BIN@
+contentd_args="serve -addr 127.0.0.1:8091 -data-dir /var/lib/naslo-content -manager-url http://127.0.0.1:8092"
+contentd_user=naslo
+contentd_group=naslo
+[ -r /etc/naslo/manager-token ] && . /etc/naslo/manager-token
+export NASLO_MANAGER_TOKEN

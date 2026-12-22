@@ -1,0 +1,8 @@
+# include-main — include 递归组合(6xx.12 spike:主文件装入子项目
+# service + networks)。子文件与主文件同目录真实存在。
+name: include-main
+include:
+  - ./included.yaml
+services:
+  main-svc:
+    image: main:1.0

@@ -1,0 +1,47 @@
+# nvmetcli 0.9-1 CLI 词形(naslo-hk3x)
+
+采集:nas-a,2026-10-12 23:03–23:19 +08:00,经主 checkout tests/vm ./vm exec,
+全部 sudo(除注明);命令逐字附于各段。上游无 --version 词;main() 先查
+euid 再处理 --help——非 root 连用法都拿不到。
+
+## `nvmetcli --help`(sudo;stdout;进程以 -1 退出,即 rc 255)
+
+syntax: /usr/local/bin/nvmetcli save [file_to_save_to]
+        /usr/local/bin/nvmetcli restore [file_to_restore_from]
+        /usr/local/bin/nvmetcli clear
+        /usr/local/bin/nvmetcli --help  (Print this information)
+        /usr/local/bin/nvmetcli <CMD>   (Run shell command and exit)
+rc=255
+
+## `nvmetcli --help`(naslab 非 root;stderr 一行;rc 255)
+
+/usr/local/lib/nvmetcli/nvmetcli: must run as root.
+rc=255
+
+## `nvmetcli save /tmp/hk3x-save.json`(树在位时;stdout 空;rc 0)
+
+save rc=0
+(无任何输出;写 <path>.temp 后改名落盘,文件模式 0600,父目录不存在时
+ os.makedirs 自动创建——/etc/nvmet 就是这样出现的,root:root 0755)
+
+## `sudo cmp /etc/nvmet/config.json /tmp/hk3x-save.json`
+
+(无输出)manual save identical to helper snapshot
+→ helper 每次 mutation 后的 nvmetcli save 与手工 save 字节一致
+
+## `nvmetcli restore /tmp/nonexistent.json`(sudo;缺席文件不是错误,rc 0)
+
+No saved config file at /tmp/nonexistent.json, ok, exiting
+rc=0
+
+## `nvmetcli restore /tmp/hk3x-save-empty.json`(空树快照恢复,sudo,rc 0)
+
+(无输出)empty restore rc=0
+
+## 动词表(upstream nvme.py 钉死,与 helper spawnEffect argv 对应)
+
+- `save <file>` → Root().save_to_file(file):configfs → JSON 快照(唯一持久化词)
+- `restore <file>` → JSON → configfs(boot 恢复词,归 naslo-12pu)
+- `clear` → clear_existing()
+- 缺省文件 = DEFAULT_SAVE_FILE = /etc/nvmet/config.json(与 helper
+  DefaultNvmetConfigPath 同值)

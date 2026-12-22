@@ -1,0 +1,4 @@
+# zfs version(leg1,逐字;构建/内核模块版本)
+zfs-2.3.9-0+deb13u1 zfs-kmod-2.3.9-0+deb13u1
+# zpool version(leg1 首行)
+zfs-2.3.9-0+deb13u1

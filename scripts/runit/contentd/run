@@ -1,0 +1,12 @@
+#!/bin/sh
+# contentd runit service. The run script stays in the foreground for runsv.
+# naslo-managed-service: contentd
+# -manager-url 与服务令牌成对仲裁（managerproxy.go：配一缺一启动即拒）。
+# 服务令牌是 install.sh 铸造的部署共享秘密 /etc/naslo/manager-token（0600
+# root:root，两进程同值共享）：run 脚本以 root 运行、chpst 落业务身份，
+# source 注入的变量随 exec 进程环境带过去；文件缺席时变量为空，contentd
+# 启动即 typed 拒（fail-closed，与 systemd 单元缺席即失败同语义）。
+umask 077
+[ -r /etc/naslo/manager-token ] && . /etc/naslo/manager-token
+export NASLO_MANAGER_TOKEN
+exec chpst -u naslo:naslo @CONTENTD_BIN@ serve -addr 127.0.0.1:8091 -data-dir /var/lib/naslo-content -manager-url http://127.0.0.1:8092

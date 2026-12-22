@@ -1,0 +1,13 @@
+  {
+      "report": [
+          {
+              "pv": [
+                  {"pv_name":"/dev/loop4", "pv_uuid":"XtEbSu-AJqW-lRFF-FBUr-8mu5-6C6R-JC6gUD", "vg_name":"vg0", "pv_size":"532676608B", "pv_free":"218103808B", "pv_attr":"a--", "pv_fmt":"lvm2", "dev_size":"536870912B"},
+                  {"pv_name":"/dev/loop5", "pv_uuid":"7X4aiU-KcvF-pX4D-KjFl-vRWL-o8kj-T0XF9p", "vg_name":"vg0", "pv_size":"532676608B", "pv_free":"532676608B", "pv_attr":"a--", "pv_fmt":"lvm2", "dev_size":"536870912B"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }

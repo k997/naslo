@@ -1,0 +1,3 @@
+--- RUN: umount /mnt/agg
+umount: /mnt/agg: not mounted.
+RC=32

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="720" y1="0" x2="720" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7DB0FF"/>
+      <stop offset="0.32" stop-color="#7FA3FF"/>
+      <stop offset="0.62" stop-color="#8E8EF5"/>
+      <stop offset="0.82" stop-color="#C48FD8"/>
+      <stop offset="1" stop-color="#F2B6B7"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="720" y1="420" x2="720" y2="590" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E8D7FF" stop-opacity="0.52"/>
+      <stop offset="1" stop-color="#F4E2FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="720" y1="470" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7B77D9"/>
+      <stop offset="0.16" stop-color="#6C72D9"/>
+      <stop offset="0.42" stop-color="#4E71C8"/>
+      <stop offset="0.68" stop-color="#2D5D9E"/>
+      <stop offset="1" stop-color="#163A69"/>
+    </linearGradient>
+    <linearGradient id="farMountains" x1="0" y1="310" x2="0" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7A7CD8"/>
+      <stop offset="1" stop-color="#495E9F"/>
+    </linearGradient>
+    <linearGradient id="nearMountains" x1="0" y1="300" x2="0" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4C5FB2"/>
+      <stop offset="1" stop-color="#263E76"/>
+    </linearGradient>
+    <linearGradient id="island" x1="1040" y1="430" x2="1040" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#334A45"/>
+      <stop offset="0.55" stop-color="#20362E"/>
+      <stop offset="1" stop-color="#162A22"/>
+    </linearGradient>
+    <linearGradient id="peakGlow" x1="1090" y1="230" x2="1140" y2="415" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FDB8B1"/>
+      <stop offset="1" stop-color="#C58ED8"/>
+    </linearGradient>
+    <linearGradient id="peakSnow" x1="1130" y1="170" x2="1130" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD2C7"/>
+      <stop offset="0.52" stop-color="#E9C5E6"/>
+      <stop offset="1" stop-color="#9B78C8"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1065 258) rotate(90) scale(250 320)">
+      <stop offset="0" stop-color="#FFCFBF" stop-opacity="0.56"/>
+      <stop offset="1" stop-color="#FFCFBF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloudPink" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(770 115) rotate(90) scale(110 320)">
+      <stop offset="0" stop-color="#E681D9" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#E681D9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloudBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(930 110) rotate(90) scale(100 280)">
+      <stop offset="0" stop-color="#7C8DF6" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7C8DF6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur24" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="blur10" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="blur5" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <clipPath id="waterClip">
+      <rect x="0" y="470" width="1440" height="430" rx="0"/>
+    </clipPath>
+  </defs>
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <ellipse cx="1065" cy="258" rx="350" ry="220" fill="url(#sunGlow)"/>
+  <g filter="url(#blur24)" opacity="0.95">
+    <path d="M470 130C590 88 655 56 742 62C849 68 944 126 1091 132C1195 136 1268 117 1340 91L1440 109V192C1328 170 1234 180 1112 188C962 198 830 158 696 160C605 162 529 183 446 216L354 206C380 183 404 157 470 130Z" fill="url(#cloudPink)"/>
+    <path d="M738 88C847 82 956 108 1085 94C1178 84 1269 47 1368 57L1440 67V145C1366 147 1288 171 1174 175C1017 181 910 147 786 138C676 130 598 140 518 171L468 155C536 106 646 92 738 88Z" fill="url(#cloudBlue)"/>
+    <ellipse cx="320" cy="210" rx="240" ry="88" fill="#A6B1FF" opacity="0.22"/>
+    <ellipse cx="210" cy="180" rx="170" ry="48" fill="#F0B6D8" opacity="0.18"/>
+  </g>
+  <path d="M0 420L74 391L135 414L215 358L291 411L350 335L436 395L522 344L633 420L725 351L832 403L920 354L1011 409L1094 334L1170 393L1277 321L1367 398L1440 360V610H0V420Z" fill="url(#farMountains)" opacity="0.72"/>
+  <path d="M0 472L82 445L141 471L231 415L307 457L385 372L478 458L588 401L667 468L760 421L855 470L961 399L1025 445L1104 314L1163 364L1214 456L1337 404L1440 463V652H0V472Z" fill="url(#nearMountains)" opacity="0.92"/>
+  <g>
+    <path d="M954 456L1045 362L1109 267L1154 176L1212 280L1287 456H954Z" fill="url(#peakGlow)" opacity="0.92"/>
+    <path d="M1022 456L1090 334L1110 273L1158 172L1210 281L1266 456H1022Z" fill="url(#peakSnow)"/>
+    <path d="M1108 266L1120 239L1145 198L1177 257L1206 309L1178 296L1158 303L1139 286L1125 291L1108 266Z" fill="#FFE4D9" opacity="0.9"/>
+    <path d="M1158 172L1148 232L1127 292L1090 335L1106 292L1109 265L1133 219L1158 172Z" fill="#F7D0DF" opacity="0.82"/>
+    <path d="M1158 172L1182 231L1210 281L1246 360L1266 456H1218L1198 347L1168 294L1158 172Z" fill="#8A6ABB" opacity="0.75"/>
+  </g>
+  <path d="M876 455C921 445 967 438 1031 438C1083 438 1149 445 1194 463C1237 480 1277 514 1280 543H834C838 514 861 480 876 455Z" fill="url(#island)"/>
+  <g fill="#102921">
+    <path d="M929 538L944 482L959 538H929Z"/>
+    <path d="M946 538L966 457L986 538H946Z"/>
+    <path d="M970 538L994 435L1018 538H970Z"/>
+    <path d="M998 538L1023 426L1048 538H998Z"/>
+    <path d="M1028 538L1055 414L1082 538H1028Z"/>
+    <path d="M1062 538L1092 401L1122 538H1062Z"/>
+    <path d="M1095 538L1124 396L1153 538H1095Z"/>
+    <path d="M1128 538L1154 410L1180 538H1128Z"/>
+    <path d="M1158 538L1181 428L1204 538H1158Z"/>
+    <path d="M1182 538L1200 456L1218 538H1182Z"/>
+  </g>
+  <rect y="470" width="1440" height="430" fill="url(#water)"/>
+  <rect y="470" width="1440" height="120" fill="url(#mist)"/>
+  <g clip-path="url(#waterClip)">
+    <g opacity="0.35" filter="url(#blur10)">
+      <path d="M954 484L1045 578L1109 673L1154 764L1212 660L1287 484H954Z" fill="#D291DD"/>
+      <path d="M0 518L82 545L141 519L231 575L307 533L385 618L478 532L588 589L667 522L760 569L855 520L961 591L1025 545L1104 676L1163 626L1214 534L1337 586L1440 527V900H0V518Z" fill="#4E71C8" opacity="0.5"/>
+      <path d="M876 485C921 495 967 502 1031 502C1083 502 1149 495 1194 477C1237 460 1277 426 1280 397H834C838 426 861 460 876 485Z" fill="#244F50" opacity="0.45"/>
+    </g>
+    <g stroke-linecap="round" opacity="0.42">
+      <path d="M118 560C226 541 316 548 420 561C530 575 606 577 744 558C867 541 976 536 1128 557C1230 570 1318 570 1390 563" stroke="#D1C4FF" stroke-width="3"/>
+      <path d="M56 595C178 580 278 586 394 601C524 618 636 620 770 600C909 579 1019 576 1170 594C1260 605 1330 606 1410 600" stroke="#AFB9FF" stroke-width="2.8"/>
+      <path d="M96 640C235 626 344 633 460 649C587 665 679 666 807 649C938 631 1071 630 1198 646C1299 658 1361 658 1420 650" stroke="#BBC7FF" stroke-width="2.4"/>
+      <path d="M30 697C152 684 245 690 360 706C491 724 634 726 772 706C908 687 1041 685 1160 700C1274 714 1342 714 1415 706" stroke="#95B0FA" stroke-width="2"/>
+      <path d="M85 760C233 747 331 754 470 771C590 786 716 788 838 770C951 754 1044 749 1176 764C1279 776 1346 777 1416 772" stroke="#79A2F2" stroke-width="1.7"/>
+    </g>
+    <g filter="url(#blur5)" opacity="0.34">
+      <rect x="1098" y="470" width="28" height="430" fill="#E0ACD8"/>
+      <rect x="1138" y="470" width="14" height="430" fill="#F4C0C0"/>
+      <rect x="1148" y="470" width="58" height="430" fill="#AD8AF2" opacity="0.45"/>
+      <rect x="340" y="470" width="88" height="430" fill="#B49AF7" opacity="0.28"/>
+      <rect x="620" y="470" width="56" height="430" fill="#B1A6FF" opacity="0.24"/>
+      <rect x="820" y="470" width="46" height="430" fill="#D0A6E9" opacity="0.25"/>
+    </g>
+  </g>
+  <rect y="458" width="1440" height="16" fill="#E7D0F7" opacity="0.56" filter="url(#blur5)"/>
+  <rect width="1440" height="900" fill="#1A1E4F" opacity="0.06"/>
+</svg>

@@ -1,0 +1,2 @@
+Installed packages
+dnf5.x86_64 5.4.3.0-2.fc44 0eae96ab45874228a86a12a132e699ed

@@ -1,0 +1,6 @@
+{
+  "$comment": "生成器版本唯一钉(naslo-awk 裁决)。mobile/tools/regenerate_client.sh 从本文件读版本号并从 Maven Central 下载对应 openapi-generator-cli jar;不用 npm 包装器,java 直接跑。升版=改本文件+重跑 make mobile-api-generate+全量复验(diff 审查+analyze+test)。",
+  "generator-cli": {
+    "version": "7.26.0"
+  }
+}

@@ -1,0 +1,446 @@
+Netid State  Recv-Q   Send-Q                                                                           Local Address:Port        Peer Address:PortProcess
+nl    UNCONN 0        0                                                                                            0:2189379                 *    
+nl    UNCONN 0        0                                                                                            0:1001                    *    
+nl    UNCONN 0        0                                                                                            0:-519681992              *    
+nl    UNCONN 0        0                                                                                            0:848                     *    
+nl    UNCONN 0        0                                                                                            0:2189581                 *    
+nl    UNCONN 960      0                                                                                            0:3240498                 *    
+nl    UNCONN 0        0                                                                                            0:708                     *    
+nl    UNCONN 0        0                                                                                            0:955                     *    
+nl    UNCONN 0        0                                                                                            0:977                     *    
+nl    UNCONN 0        0                                                                                            0:934                     *    
+nl    UNCONN 0        0                                                                                            0:2234                    *    
+nl    UNCONN 0        0                                                                                            0:578                     *    
+nl    UNCONN 0        0                                                                                            0:0                       *    
+nl    UNCONN 0        0                                                                                            0:-9640327                *    
+nl    UNCONN 212864   0                                                                                            0:3937                    *    
+nl    UNCONN 0        0                                                                                            0:571                     *    
+nl    UNCONN 0        0                                                                                            0:-151967070              *    
+nl    UNCONN 0        0                                                                                            0:2188779                 *    
+nl    UNCONN 0        0                                                                                            0:577                     *    
+nl    UNCONN 0        0                                                                                            0:-868220232              *    
+nl    UNCONN 960      0                                                                                            0:3240549                 *    
+nl    UNCONN 0        0                                                                                            0:1562818                 *    
+nl    UNCONN 0        0                                                                                            0:-1282801013             *    
+nl    UNCONN 0        0                                                                                            0:572                     *    
+nl    UNCONN 0        0                                                                                            0:2189581                 *    
+nl    UNCONN 0        0                                                                                            0:2189379                 *    
+nl    UNCONN 0        0                                                                                            0:2188779                 *    
+nl    UNCONN 0        0                                                                                            0:1562818                 *    
+nl    UNCONN 212864   0                                                                                            0:3937                    *    
+nl    UNCONN 0        0                                                                                            0:2234                    *    
+nl    UNCONN 0        0                                                                                            0:1001                    *    
+nl    UNCONN 0        0                                                                                            0:977                     *    
+nl    UNCONN 0        0                                                                                            0:955                     *    
+nl    UNCONN 0        0                                                                                            0:934                     *    
+nl    UNCONN 0        0                                                                                            0:708                     *    
+nl    UNCONN 0        0                                                                                            0:572                     *    
+nl    UNCONN 0        0                                                                                            0:-1282801013             *    
+nl    UNCONN 0        0                                                                                            0:577                     *    
+nl    UNCONN 0        0                                                                                            0:571                     *    
+nl    UNCONN 960      0                                                                                            4:0                       *    
+nl    UNCONN 0        0                                                                                            6:848                     *    
+nl    UNCONN 0        0                                                                                            6:0                       *    
+nl    UNCONN 0        0                                                                                            9:1                       *    
+nl    UNCONN 0        0                                                                                            9:0                       *    
+nl    UNCONN 0        0                                                                                            9:696                     *    
+nl    UNCONN 0        0                                                                                           10:0                       *    
+nl    UNCONN 0        0                                                                                           11:0                       *    
+nl    UNCONN 0        0                                                                                           12:848                     *    
+nl    UNCONN 0        0                                                                                           12:0                       *    
+nl    UNCONN 0        0                                                                                           15:-1898557901             *    
+nl    UNCONN 0        0                                                                                           15:-1076874390             *    
+nl    UNCONN 0        0                                                                                           15:-1617497596             *    
+nl    UNCONN 0        0                                                                                           15:2050                    *    
+nl    UNCONN 0        0                                                                                           15:-1793401839             *    
+nl    UNCONN 0        0                                                                                           15:-150994248              *    
+nl    UNCONN 0        0                                                                                           15:-917615478              *    
+nl    UNCONN 0        0                                                                                           15:-1422850205             *    
+nl    UNCONN 0        0                                                                                           15:696                     *    
+nl    UNCONN 0        0                                                                                           15:0                       *    
+nl    UNCONN 0        0                                                                                           15:-1583791147             *    
+nl    UNCONN 0        0                                                                                           15:-242283498              *    
+nl    UNCONN 0        0                                                                                           15:878090                  *    
+nl    UNCONN 73242240 0                                                                                           15:578                     *    
+nl    UNCONN 0        0                                                                                           15:-899148213              *    
+nl    UNCONN 0        0                                                                                           15:-1392424096             *    
+nl    UNCONN 0        0                                                                                           15:575                     *    
+nl    UNCONN 0        0                                                                                           15:-2084695490             *    
+nl    UNCONN 0        0                                                                                           15:-1654498845             *    
+nl    UNCONN 0        0                                                                                           15:-684311088              *    
+nl    UNCONN 0        0                                                                                           15:-923801448              *    
+nl    UNCONN 0        0                                                                                           15:-760602118              *    
+nl    UNCONN 0        0                                                                                           15:-1295931743             *    
+nl    UNCONN 0        0                                                                                           15:-889686455              *    
+nl    UNCONN 0        0                                                                                           15:-939798420              *    
+nl    UNCONN 0        0                                                                                           15:389                     *    
+nl    UNCONN 0        0                                                                                           15:2188779                 *    
+nl    UNCONN 0        0                                                                                           15:2070                    *    
+nl    UNCONN 0        0                                                                                           15:-38573184               *    
+nl    UNCONN 0        0                                                                                           15:-612973880              *    
+nl    UNCONN 0        0                                                                                           15:-1868420676             *    
+nl    UNCONN 0        0                                                                                           15:-1258805817             *    
+nl    UNCONN 0        0                                                                                           15:-374661414              *    
+nl    UNCONN 0        0                                                                                           15:-1560937127             *    
+nl    UNCONN 0        0                                                                                           15:-59203786               *    
+nl    UNCONN 0        0                                                                                           15:1                       *    
+nl    UNCONN 0        0                                                                                           15:2034                    *    
+nl    UNCONN 0        0                                                                                           15:572                     *    
+nl    UNCONN 0        0                                                                                           15:-1077006474             *    
+nl    UNCONN 0        0                                                                                           15:-2080942659             *    
+nl    UNCONN 0        0                                                                                           15:-680561025              *    
+nl    UNCONN 0        0                                                                                           15:345013                  *    
+nl    UNCONN 0        0                                                                                           15:-1834100470             *    
+nl    UNCONN 0        0                                                                                           15:2188779                 *    
+nl    UNCONN 0        0                                                                                           15:-1898557901             *    
+nl    UNCONN 0        0                                                                                           15:878090                  *    
+nl    UNCONN 0        0                                                                                           15:345013                  *    
+nl    UNCONN 0        0                                                                                           15:-59203786               *    
+nl    UNCONN 0        0                                                                                           15:2050                    *    
+nl    UNCONN 0        0                                                                                           15:2070                    *    
+nl    UNCONN 0        0                                                                                           15:2034                    *    
+nl    UNCONN 0        0                                                                                           15:696                     *    
+nl    UNCONN 0        0                                                                                           15:-150994248              *    
+nl    UNCONN 0        0                                                                                           15:572                     *    
+nl    UNCONN 0        0                                                                                           15:-684311088              *    
+nl    UNCONN 0        0                                                                                           15:-923801448              *    
+nl    UNCONN 0        0                                                                                           15:-680561025              *    
+nl    UNCONN 0        0                                                                                           15:-1422850205             *    
+nl    UNCONN 0        0                                                                                           15:575                     *    
+nl    UNCONN 73242240 0                                                                                           15:578                     *    
+nl    UNCONN 0        0                                                                                           15:1                       *    
+nl    UNCONN 0        0                                                                                           15:-899148213              *    
+nl    UNCONN 0        0                                                                                           16:578                     *    
+nl    UNCONN 0        0                                                                                           16:571                     *    
+nl    UNCONN 0        0                                                                                           16:572                     *    
+nl    UNCONN 0        0                                                                                           16:0                       *    
+nl    UNCONN 0        0                                                                                           16:572                     *    
+nl    UNCONN 0        0                                                                                           18:0                       *    
+nl    UNCONN 0        0                                                                                           21:0                       *    
+p_raw UNCONN 0        0                                                                                            *:ens18                   *    
+p_raw UNCONN 0        0                                                                                            *:vetha9ea515             *    
+p_raw UNCONN 0        0                                                                                            *:vethb2929ad             *    
+p_raw UNCONN 0        0                                                                                            *:veth2e0ced6             *    
+p_raw UNCONN 0        0                                                                                            *:veth02cbd98             *    
+p_raw UNCONN 0        0                                                                                            *:vethdc4dbc8             *    
+p_raw UNCONN 0        0                                                                                            *:veth3ad10a6             *    
+u_dgr UNCONN 0        0                                                                                            * 8046637                * 0    users:(("ksecretd",pid=974101,fd=3))
+u_str LISTEN 0        2                                          /var/run/xrdp/1000/xrdp_chansrv_audio_out_socket_10 25750512               * 0    users:(("xrdp-chansrv",pid=2149,fd=17))
+u_str LISTEN 0        4096                                   /home/kong/.codex/app-server-daemon/daemon-updater.sock 26887966               * 0    users:(("codex",pid=551193,fd=10))
+u_str LISTEN 0        2                                           /var/run/xrdp/1000/xrdp_chansrv_audio_in_socket_10 25750513               * 0    users:(("xrdp-chansrv",pid=2149,fd=18))
+u_str LISTEN 0        5                                                        /tmp/scoped_dirMhuVfE/SingletonSocket 18304928               * 0    users:(("ZCode",pid=2188779,fd=42))
+u_str LISTEN 0        4096                                                                        /tmp/.X11-unix/X10 14789                  * 0    users:(("Xorg",pid=2070,fd=8))
+u_str LISTEN 0        4096                                                                      /tmp/dbus-DBfHqi2iqv 20631                  * 0    users:(("dbus-daemon",pid=2165,fd=5))
+u_str LISTEN 0        4096                                                                    /tmp/bspwm_10_0-socket 22751                  * 0    users:(("bspwm",pid=2166,fd=4))
+u_str LISTEN 0        511                                         /tmp/znr-3f4bdbc8-51c9-4e56-ba27-f33f29ae3590.sock 18314521               * 0    users:(("zcode-cli",pid=2189732,fd=28))
+u_str LISTEN 0        511                                         /tmp/znr-1de793ae-1cb1-4d4a-a9f1-18287092c352.sock 18310740               * 0    users:(("zcode-cli",pid=2189725,fd=28))
+u_str LISTEN 0        511                                         /tmp/znr-2ecc933d-8806-4aa4-9a25-796b68dfddf6.sock 18316308               * 0    users:(("zcode-cli",pid=2189724,fd=28))
+u_str LISTEN 0        4096                                                                     /var/run/nri/nri.sock 2891                   * 0   
+u_str LISTEN 0        4096                                                     /run/containerd/containerd.sock.ttrpc 923                    * 0   
+u_str LISTEN 0        4096                                                           /run/containerd/containerd.sock 924                    * 0   
+u_str LISTEN 0        1                                     /var/lib/libvirt/qemu/domain-18-naslo-nas-b/monitor.sock 26426847               * 0   
+u_str LISTEN 0        4096                                                           /run/systemd/io.systemd.Manager 5867                   * 0   
+u_dgr UNCONN 0        0                                                                /run/user/1000/systemd/notify 23625                  * 0   
+u_str LISTEN 0        4096                                                /run/systemd/userdb/io.systemd.DynamicUser 5869                   * 0   
+u_str LISTEN 0        4096                                                            /run/user/1000/systemd/private 23632                  * 0   
+u_str LISTEN 0        4096                                                        /run/systemd/io.systemd.ManagedOOM 5870                   * 0   
+u_str LISTEN 0        4096        /run/containerd/s/63c0d221ba454dad69d3487d85c3092e5a0d04451afa00f090e80b33f61ec08e 27875862               * 0   
+u_str LISTEN 0        4096        /run/containerd/s/2517bfcc35d1d90117759214d9e828e1cd3e9a00ff920b2b5d63de3e69fc8d50 17268825               * 0   
+u_str LISTEN 0        4096                                                 /run/user/1000/systemd/io.systemd.Manager 23634                  * 0   
+u_str LISTEN 0        4096                                                              /var/run/docker/metrics.sock 4888                   * 0   
+u_str LISTEN 0        4096                                                    /run/systemd/report/io.systemd.Manager 5871                   * 0   
+u_str LISTEN 0        4096                                          /run/user/1000/systemd/report/io.systemd.Manager 23637                  * 0   
+u_str LISTEN 0        4096                                                                        /run/user/1000/bus 23646                  * 0    users:(("dbus-broker",pid=2044,fd=6),("dbus-broker-lau",pid=2043,fd=3))
+u_str LISTEN 0        4096                                                            /run/user/1000/gnupg/S.dirmngr 23647                  * 0   
+u_str LISTEN 0        4096                                                                      /run/systemd/private 3678                   * 0   
+u_str LISTEN 0        4096                                                  /run/user/1000/gnupg/S.gpg-agent.browser 23648                  * 0   
+u_str LISTEN 0        4096                                                           /run/systemd/io.systemd.Manager 3679                   * 0   
+u_str LISTEN 0        4096                                                               /run/systemd/journal/stdout 5881                   * 0   
+u_str LISTEN 0        4096                                                    /run/user/1000/gnupg/S.gpg-agent.extra 23649                  * 0   
+u_str LISTEN 0        4096                                                /run/systemd/userdb/io.systemd.DynamicUser 3681                   * 0   
+u_str LISTEN 0        4096                                                      /run/user/1000/gnupg/S.gpg-agent.ssh 23650                  * 0   
+u_str LISTEN 0        4096                                                        /run/systemd/io.systemd.ManagedOOM 3682                   * 0   
+u_str LISTEN 0        4096                                                          /run/user/1000/gnupg/S.gpg-agent 23651                  * 0   
+u_str LISTEN 0        4096                                                    /run/systemd/report/io.systemd.Manager 3683                   * 0   
+u_str LISTEN 0        4096                                                            /run/user/1000/gnupg/S.keyboxd 23652                  * 0   
+u_str LISTEN 0        5                                                                /run/user/1000/p11-kit/pkcs11 23653                  * 0   
+u_str LISTEN 0        4096                                                                  /run/lvm/lvmpolld.socket 3703                   * 0   
+u_str LISTEN 0        4096                                                               /run/user/1000/pulse/native 23654                  * 0    users:(("pipewire-pulse",pid=2052,fd=3))
+u_str LISTEN 0        4096                                                            /run/systemd/io.systemd.Import 10699                  * 0   
+u_str LISTEN 0        4096                                                       /run/systemd/io.systemd.AskPassword 3704                   * 0   
+u_str LISTEN 0        4096                                                                 /run/user/1000/pipewire-0 23655                  * 0    users:(("pipewire",pid=2049,fd=3))
+u_str LISTEN 0        4096                                                         /run/user/1000/pipewire-0-manager 23656                  * 0    users:(("pipewire",pid=2049,fd=4))
+u_seq LISTEN 0        4096                                                                     /run/systemd/coredump 3705                   * 0   
+u_str LISTEN 0        4096                                             /run/user/1000/systemd/io.systemd.AskPassword 23657                  * 0   
+u_str LISTEN 0        4096                                                       /run/systemd/io.systemd.Credentials 3706                   * 0   
+u_str LISTEN 0        4096                                                       /run/systemd/io.systemd.CryptEnroll 3707                   * 0   
+u_str LISTEN 0        4096                                                  /run/user/1000/systemd/io.systemd.Import 23658                  * 0   
+u_str LISTEN 0        4096                                                      /run/systemd/io.systemd.FactoryReset 3708                   * 0   
+u_str LISTEN 0        4096                                           /run/user/1000/systemd/io.systemd.JournalAccess 23659                  * 0   
+u_str LISTEN 0        4096                                                       /run/systemd/io.systemd.BootControl 11692                  * 0   
+u_str LISTEN 0        4096                                                          /run/systemd/io.systemd.Hostname 3709                   * 0   
+u_str LISTEN 0        4096                                                            /run/systemd/io.systemd.sysext 11693                  * 0   
+u_str LISTEN 0        4096                                                       /run/systemd/io.systemd.MuteConsole 3710                   * 0   
+u_str LISTEN 0        4096                                         /run/user/1000/systemd/machine/io.systemd.Machine 23660                  * 0   
+u_str LISTEN 0        4096        /run/containerd/s/184c8f54f5b54f677c1651b168d282dc628402f611ce516a8f3a797ac4f12980 13545945               * 0   
+u_str LISTEN 0        4096                                                            /run/systemd/io.systemd.Repart 3711                   * 0   
+u_str LISTEN 0        4096                                             /run/systemd/io.systemd.StorageProvider/block 3712                   * 0   
+u_str LISTEN 0        4096                                      /run/user/1000/systemd/io.systemd.StorageProvider/fs 23661                  * 0   
+u_str LISTEN 0        4096                                                /run/systemd/io.systemd.StorageProvider/fs 3713                   * 0   
+u_str LISTEN 0        4096                                                        /run/systemd/io.systemd.SysInstall 3714                   * 0   
+u_str LISTEN 0        4096                                                         /run/systemd/io.systemd.SysUpdate 3715                   * 0   
+u_str LISTEN 0        4096                                                                 /run/udev/io.systemd.Udev 3716                   * 0   
+u_str LISTEN 0        4096        /run/containerd/s/5bf347a21d379372cb84fbcdd292783707648e5b461fd23d13f970b3229e8467 13547927               * 0   
+u_str LISTEN 0        4096                                                 /run/user/1000/locus/locus.sock.bind-2047 12907                  * 0    users:(("locusd",pid=2047,fd=6))
+u_str LISTEN 0        4096        /run/containerd/s/15f5248b9491fb0396844660982b219bfe490ce0ddc4751fd6acb27d5701bccb 13544645               * 0   
+u_str LISTEN 0        4096                                             /run/user/1000/locus/container.sock.bind-2047 12909                  * 0    users:(("locusd",pid=2047,fd=7))
+u_str LISTEN 0        5                                                               /run/user/1000/kwallet5.socket 23678                  * 0    users:(("ksecretd",pid=2068,fd=11))
+u_str LISTEN 0        4096                                               /run/user/1000/locus/android.sock.bind-2047 23689                  * 0    users:(("locusd",pid=2047,fd=8))
+u_str LISTEN 0        4096                                                   /run/user/1000/locus/gpu.sock.bind-2047 22653                  * 0    users:(("locusd",pid=2047,fd=9))
+u_str LISTEN 0        4096                                              /run/user/1000/locus/hardware.sock.bind-2047 12916                  * 0    users:(("locusd",pid=2047,fd=10))
+u_dgr UNCONN 0        0                                                                                            * 25992720               * 0    users:(("ZCode",pid=2188779,fd=70))
+u_str LISTEN 0        4                                                         /run/user/1000/polybar/ipc.2190.sock 21671                  * 0    users:(("polybar",pid=2190,fd=13))
+u_str LISTEN 0        4                                                         /run/user/1000/polybar/ipc.2189.sock 15781                  * 0    users:(("polybar",pid=2189,fd=13))
+u_str LISTEN 0        4096                                                   /run/systemd/journal/io.systemd.journal 7474                   * 0   
+u_str LISTEN 0        4096                                                            /run/user/1000/at-spi/bus_10.0 13013                  * 0    users:(("dbus-daemon",pid=2266,fd=4))
+u_str LISTEN 0        4096                                                               /run/dbus/system_bus_socket 12498                  * 0   
+u_str LISTEN 0        4096                                                                          /run/docker.sock 12500                  * 0   
+u_str LISTEN 0        1000                                                                 /run/libvirt/libvirt-sock 12506                  * 0   
+u_str LISTEN 0        20                                                             /run/libvirt/libvirt-admin-sock 12507                  * 0   
+u_str LISTEN 0        1000                                                              /run/libvirt/libvirt-sock-ro 12508                  * 0   
+u_str LISTEN 0        5                                                                              /run/mpd/socket 12509                  * 0   
+u_str LISTEN 0        4096                                                           /run/polkit/agent-helper.socket 12512                  * 0   
+u_str LISTEN 0        511                                         /tmp/znr-ba0bba2e-d3a5-4dd5-b8e7-94b9cf1d89ff.sock 25515883               * 0    users:(("zcode-cli",pid=2937402,fd=28))
+u_str LISTEN 0        2                                                           /var/run/xrdp/1000/xrdp_display_10 12940                  * 0    users:(("Xorg",pid=2070,fd=12))
+u_dgr UNCONN 0        0                                                                                            * 7736                   * 0   
+u_dgr UNCONN 0        0                                                /var/run/xrdp/1000/xrdp_disconnect_display_10 12941                  * 0    users:(("Xorg",pid=2070,fd=13))
+u_str LISTEN 0        4096                                                                /run/ssh-unix-local/socket 12513                  * 0   
+u_str LISTEN 0        4096                                                             /run/systemd/io.systemd.Login 12514                  * 0   
+u_str LISTEN 0        4096                                                   /run/systemd/machine/io.systemd.Machine 12515                  * 0   
+u_dgr UNCONN 0        0                                                                                            * 18955                  * 0    users:(("kwalletd6",pid=2046,fd=10))
+u_str LISTEN 0        4096                                                               /run/libvirt/virtlockd-sock 12516                  * 0   
+u_str LISTEN 0        4096                                                         /run/libvirt/virtlockd-admin-sock 12517                  * 0   
+u_str LISTEN 0        30                                                                  /run/libvirt/virtlogd-sock 12518                  * 0   
+u_str LISTEN 0        30                                                            /run/libvirt/virtlogd-admin-sock 12519                  * 0   
+u_str LISTEN 0        4096                                                     /run/systemd/io.systemd.JournalAccess 498                    * 0   
+u_str LISTEN 0        4096                                                             /etc/pacman.d/gnupg/S.dirmngr 12499                  * 0   
+u_str LISTEN 0        4096                                                   /etc/pacman.d/gnupg/S.gpg-agent.browser 12501                  * 0   
+u_str LISTEN 0        2                                                                /var/run/xrdp/1000/xrdpapi_10 22729                  * 0    users:(("xrdp-chansrv",pid=2149,fd=12))
+u_str LISTEN 0        4096                                                     /etc/pacman.d/gnupg/S.gpg-agent.extra 12502                  * 0   
+u_str LISTEN 0        4096                                                       /etc/pacman.d/gnupg/S.gpg-agent.ssh 12503                  * 0   
+u_str LISTEN 0        4096                                                           /etc/pacman.d/gnupg/S.gpg-agent 12504                  * 0   
+u_str LISTEN 0        4096                                                             /etc/pacman.d/gnupg/S.keyboxd 12505                  * 0   
+u_dgr UNCONN 0        0                                                                                            * 17658                  * 0    users:(("wireplumber",pid=2050,fd=37))
+u_str LISTEN 0        5                                                                             /run/dhcpcd/sock 12536                  * 0   
+u_str LISTEN 0        4096                                                    /run/systemd/userdb/io.systemd.Machine 799                    * 0   
+u_str LISTEN 0        4096                                              /run/systemd/resolve.hook/io.systemd.Machine 801                    * 0   
+u_dgr UNCONN 0        0                                                                                            * 34652                  * 0    users:(("fcitx5",pid=2216,fd=30))
+u_str LISTEN 0        2                                                                /home/kong/.pcsc10/pcscd.comm 25752459               * 0    users:(("xrdp-chansrv",pid=2149,fd=19))
+u_dgr UNCONN 0        0                                                                                            * 15847                  * 0    users:(("xdg-desktop-por",pid=2234,fd=7))
+u_str LISTEN 0        4096                                              /var/run/docker/libnetwork/1b5995369a83.sock 9120                   * 0   
+u_dgr UNCONN 0        0                                                                                            * 8037117                * 0    users:(("kwalletd6",pid=974094,fd=14))
+u_dgr UNCONN 0        0                                                                                            * 18956                  * 0    users:(("kwalletd6",pid=2046,fd=11))
+u_str LISTEN 0        1                              /run/libvirt/qemu/channel/16-naslo-nas-a/org.qemu.guest_agent.0 18967245               * 0   
+u_str LISTEN 0        4096                                                /run/user/1000/Alacritty-:10.0-570032.sock 4361295                * 0    users:(("alacritty",pid=570032,fd=11))
+u_str LISTEN 0        4096        /run/containerd/s/d4898ee3dbf2d47d1f7d192f89576ba30b58b61fb9bc9c2d0ea073aade5966ff 13548737               * 0   
+u_str LISTEN 0        4096        /run/containerd/s/891bc72fbe87932eea97fc196945fb3da49741f237769d9c8ec11e151324bc19 12787                  * 0   
+u_dgr UNCONN 0        0                                                                                            * 12656652               * 0    users:(("xdg-desktop-por",pid=1562818,fd=7))
+u_str LISTEN 0        4096                                                            /run/tailscale/tailscaled.sock 2771                   * 0   
+u_str LISTEN 0        4096   /tmp/codex-daemon-1000/30b3ed7e3a80781ce377a63e3a7529a4bd045f0d4a38290dcb496be81bff8c08 26892678               * 0    users:(("codex",pid=3107328,fd=33))
+u_str LISTEN 0        1                                     /var/lib/libvirt/qemu/domain-16-naslo-nas-a/monitor.sock 18967246               * 0   
+u_str LISTEN 0        4096        /run/containerd/s/3b54a567defe3f9407580d7f08dd081aed2e55865576fdeceecc68e91cb63b66 15488                  * 0   
+u_str LISTEN 0        4096        /run/containerd/s/9a81ca11c6ab0ee5ad15551d3249911702831829309140eaa73524cd31a6dfbb 9156                   * 0   
+u_str LISTEN 0        1                              /run/libvirt/qemu/channel/18-naslo-nas-b/org.qemu.guest_agent.0 26426846               * 0   
+u_str LISTEN 0        4096        /run/containerd/s/e499b75afbdf44c63d4aae326869f7419300a372f34dd42bde0c33a484995440 8066                   * 0   
+u_str LISTEN 0        2                                                                  /var/run/xrdp/sesman.socket 7720                   * 0   
+u_dgr UNCONN 0        0                                                                        @13577778455192834514 4439                   * 0   
+u_str LISTEN 0        4096                                                                       @/tmp/.X11-unix/X10 14788                  * 0    users:(("Xorg",pid=2070,fd=7))
+udp   UNCONN 2880     0                                                                                      0.0.0.0:17               0.0.0.0:*   
+icmp6 UNCONN 0        0                                                                                            *:58                     *:*   
+icmp6 UNCONN 0        0                                                                                            *:58                     *:*   
+udp   UNCONN 2880     0                                                                                            *:17                     *:*   
+udp   UNCONN 0        0                                                                                      0.0.0.0:39001            0.0.0.0:*    users:(("condor_schedd",pid=625601,fd=11))
+udp   UNCONN 0        0                                                                                 192.168.78.1:53               0.0.0.0:*   
+udp   UNCONN 0        0                                                                                 192.168.77.1:53               0.0.0.0:*   
+udp   UNCONN 0        0                                                                                 192.168.79.1:53               0.0.0.0:*   
+udp   UNCONN 0        0                                                                                 192.168.80.1:53               0.0.0.0:*   
+udp   UNCONN 0        0                                                                              0.0.0.0%virbr78:67               0.0.0.0:*   
+udp   UNCONN 0        0                                                                              0.0.0.0%virbr79:67               0.0.0.0:*   
+udp   UNCONN 0        0                                                                              0.0.0.0%virbr80:67               0.0.0.0:*   
+udp   UNCONN 0        0                                                                              0.0.0.0%virbr77:67               0.0.0.0:*   
+udp   UNCONN 0        0                                                                                      0.0.0.0:68               0.0.0.0:*   
+udp   UNCONN 0        0                                                                                      0.0.0.0:33327            0.0.0.0:*    users:(("condor_master",pid=625588,fd=8))
+udp   UNCONN 0        0                                                                                      0.0.0.0:41641            0.0.0.0:*   
+udp   UNCONN 0        0                                                                192.168.112.1%br-82ff3b4b39a8:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                 192.168.32.1%br-aef014a508b7:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                             10.0.0.172%ens18:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                    100.115.143.35%tailscale0:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.80.1%virbr80:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.79.1%virbr79:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.78.1%virbr78:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.77.1%virbr77:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                 192.168.16.1%br-65e9edec66f7:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                  192.168.0.1%br-0fc1457dc85c:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.31.0.1%br-df3bcab62bb1:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.30.0.1%br-c9af853f121a:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.29.0.1%br-a38662a05224:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.28.0.1%br-5c4b676ef0d0:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.27.0.1%br-d8fda8578e66:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.26.0.1%br-5b9555fb57e2:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.25.0.1%br-c3197cbb157a:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.24.0.1%br-78a74262b160:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.23.0.1%br-aaf61a86d876:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.22.0.1%br-f4050254e63b:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.21.0.1%br-7f0a2f33b631:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.20.0.1%br-1a12b8f92952:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.19.0.1%br-36cbcde0b671:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.18.0.1%br-8277c7b7d876:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                           172.17.0.1%docker0:9993             0.0.0.0:*   
+udp   UNCONN 0        0                                                                                      0.0.0.0:42987            0.0.0.0:*    users:(("condor_startd",pid=625600,fd=13))
+udp   UNCONN 0        0                                                                192.168.112.1%br-82ff3b4b39a8:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                 192.168.32.1%br-aef014a508b7:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                             10.0.0.172%ens18:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                    100.115.143.35%tailscale0:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.80.1%virbr80:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.79.1%virbr79:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.78.1%virbr78:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.77.1%virbr77:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                 192.168.16.1%br-65e9edec66f7:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                  192.168.0.1%br-0fc1457dc85c:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.31.0.1%br-df3bcab62bb1:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.30.0.1%br-c9af853f121a:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.29.0.1%br-a38662a05224:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.28.0.1%br-5c4b676ef0d0:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.27.0.1%br-d8fda8578e66:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.26.0.1%br-5b9555fb57e2:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.25.0.1%br-c3197cbb157a:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.24.0.1%br-78a74262b160:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.23.0.1%br-aaf61a86d876:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.22.0.1%br-f4050254e63b:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.21.0.1%br-7f0a2f33b631:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.20.0.1%br-1a12b8f92952:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.19.0.1%br-36cbcde0b671:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.18.0.1%br-8277c7b7d876:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                           172.17.0.1%docker0:43261            0.0.0.0:*   
+udp   UNCONN 0        0                                                                192.168.112.1%br-82ff3b4b39a8:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                 192.168.32.1%br-aef014a508b7:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                             10.0.0.172%ens18:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                    100.115.143.35%tailscale0:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.80.1%virbr80:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.79.1%virbr79:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.78.1%virbr78:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                         192.168.77.1%virbr77:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                 192.168.16.1%br-65e9edec66f7:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                  192.168.0.1%br-0fc1457dc85c:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.31.0.1%br-df3bcab62bb1:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.30.0.1%br-c9af853f121a:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.29.0.1%br-a38662a05224:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.28.0.1%br-5c4b676ef0d0:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.27.0.1%br-d8fda8578e66:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.26.0.1%br-5b9555fb57e2:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.25.0.1%br-c3197cbb157a:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.24.0.1%br-78a74262b160:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.23.0.1%br-aaf61a86d876:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.22.0.1%br-f4050254e63b:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.21.0.1%br-7f0a2f33b631:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.20.0.1%br-1a12b8f92952:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.19.0.1%br-36cbcde0b671:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                   172.18.0.1%br-8277c7b7d876:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                           172.17.0.1%docker0:51476            0.0.0.0:*   
+udp   UNCONN 0        0                                                                                      0.0.0.0:45075            0.0.0.0:*    users:(("condor_schedd",pid=625601,fd=13))
+udp   UNCONN 0        0                                                                                      0.0.0.0:37655            0.0.0.0:*    users:(("condor_schedd",pid=625601,fd=8))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=50))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=49))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=48))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=46))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=45))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=44))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=43))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=42))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=41))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=36))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=35))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=34))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=33))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=32))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=31))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=29))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=27))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=26))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=25))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=24))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=23))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=21))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=19))
+udp   UNCONN 0        0                                                                                      0.0.0.0:5353             0.0.0.0:*    users:(("adb",pid=345013,fd=13))
+udp   UNCONN 0        0                                                                                            *:546                    *:*   
+udp   UNCONN 0        0                                                                                         [::]:41641               [::]:*   
+udp   UNCONN 0        0                                                       [fd7a:115c:a1e0::d137:8f23]%tailscale0:9993                [::]:*   
+udp   UNCONN 0        0                                              [2409:8a28:9c13:9670:97cf:9ef2:ead6:e34f]%ens18:9993                [::]:*   
+udp   UNCONN 0        0                                                       [fd7a:115c:a1e0::d137:8f23]%tailscale0:43261               [::]:*   
+udp   UNCONN 0        0                                              [2409:8a28:9c13:9670:97cf:9ef2:ead6:e34f]%ens18:43261               [::]:*   
+udp   UNCONN 0        0                                                       [fd7a:115c:a1e0::d137:8f23]%tailscale0:51476               [::]:*   
+udp   UNCONN 0        0                                              [2409:8a28:9c13:9670:97cf:9ef2:ead6:e34f]%ens18:51476               [::]:*   
+udp   UNCONN 0        0                                                                                            *:60315                  *:*   
+udp   UNCONN 0        0                                                                                            *:36492                  *:*   
+udp   UNCONN 0        0                                                                                            *:45880                  *:*   
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=54))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=53))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=52))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=51))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=47))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=40))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=30))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=28))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=22))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=20))
+udp   UNCONN 0        0                                                                                            *:5353                   *:*    users:(("adb",pid=345013,fd=16))
+udp   UNCONN 0        0                                                                                            *:46501                  *:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:8085             0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                   0.0.0.0:39001            0.0.0.0:*    users:(("condor_schedd",pid=625601,fd=10))
+tcp   LISTEN 0        50                                                                                     0.0.0.0:14944            0.0.0.0:*    users:(("smbd",pid=922017,fd=30))
+tcp   LISTEN 0        50                                                                                     0.0.0.0:14945            0.0.0.0:*    users:(("smbd",pid=924141,fd=30))
+tcp   LISTEN 0        50                                                                                     0.0.0.0:14946            0.0.0.0:*    users:(("smbd",pid=963259,fd=30))
+tcp   LISTEN 0        511                                                                                    0.0.0.0:7676             0.0.0.0:*    users:(("MainThread",pid=2045,fd=26))
+tcp   LISTEN 0        32                                                                                192.168.80.1:53               0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                   0.0.0.0:45075            0.0.0.0:*    users:(("condor_schedd",pid=625601,fd=12))
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:54545            0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                   0.0.0.0:37655            0.0.0.0:*    users:(("condor_schedd",pid=625601,fd=7))
+tcp   LISTEN 0        32                                                                                192.168.78.1:53               0.0.0.0:*   
+tcp   LISTEN 0        128                                                                                  127.0.0.1:5037             0.0.0.0:*    users:(("adb",pid=345013,fd=12))
+tcp   LISTEN 0        4096                                                                                   0.0.0.0:5432             0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:11451            0.0.0.0:*   
+tcp   LISTEN 0        32                                                                                192.168.79.1:53               0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:43425            0.0.0.0:*   
+tcp   LISTEN 0        128                                                                                    0.0.0.0:22               0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:51121            0.0.0.0:*   
+tcp   LISTEN 0        128                                                                                  127.0.0.1:42985            0.0.0.0:*    users:(("dart:req_sniff.",pid=1290154,fd=9))
+tcp   LISTEN 0        32                                                                                192.168.77.1:53               0.0.0.0:*   
+tcp   LISTEN 0        50                                                                                     0.0.0.0:139              0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:34687            0.0.0.0:*   
+tcp   LISTEN 0        50                                                                                     0.0.0.0:445              0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:1455             0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                   0.0.0.0:33327            0.0.0.0:*    users:(("condor_master",pid=625588,fd=7))
+tcp   LISTEN 0        128                                                                                  127.0.0.1:41279            0.0.0.0:*    users:(("dart:req_sniff.",pid=1290225,fd=9))
+tcp   LISTEN 0        4096                                                                            100.115.143.35:64237            0.0.0.0:*   
+tcp   LISTEN 0        5                                                                                      0.0.0.0:9993             0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                 127.0.0.1:8317             0.0.0.0:*   
+tcp   LISTEN 0        4096                                                                                   0.0.0.0:42987            0.0.0.0:*    users:(("condor_startd",pid=625600,fd=12))
+tcp   LISTEN 0        5                                                                                            *:6600                   *:*   
+tcp   LISTEN 0        50                                                                                        [::]:14944               [::]:*    users:(("smbd",pid=922017,fd=29))
+tcp   LISTEN 0        50                                                                                        [::]:14945               [::]:*    users:(("smbd",pid=924141,fd=29))
+tcp   LISTEN 0        50                                                                                        [::]:14946               [::]:*    users:(("smbd",pid=963259,fd=29))
+tcp   LISTEN 0        4096                                                                                      [::]:5432                [::]:*   
+tcp   LISTEN 0        2                                                                                            *:3389                   *:*   
+tcp   LISTEN 0        4096                                                                                         *:20241                  *:*   
+tcp   LISTEN 0        128                                                                                       [::]:22                  [::]:*   
+tcp   LISTEN 0        50                                                                                        [::]:139                 [::]:*   
+tcp   LISTEN 0        50                                                                                        [::]:445                 [::]:*   
+tcp   LISTEN 0        4096                                                               [fd7a:115c:a1e0::d137:8f23]:57329               [::]:*   
+tcp   LISTEN 0        4096                                                                                         *:34053                  *:*   
+tcp   LISTEN 0        5                                                                                            *:9993                   *:*   
+mptcp LISTEN 0        4096                                                                                 127.0.0.1:43425            0.0.0.0:*   
+mptcp LISTEN 0        4096                                                                            100.115.143.35:64237            0.0.0.0:*   
+mptcp LISTEN 0        4096                                                                                         *:20241                  *:*   
+mptcp LISTEN 0        4096                                                               [fd7a:115c:a1e0::d137:8f23]:57329               [::]:*   
+mptcp LISTEN 0        4096                                                                                         *:34053                  *:*   

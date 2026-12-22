@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Background photo upload (naslo-qn3e): the dataSync foreground
+         service's user-visible progress. -->
+    <string name="backup_upload_title">Uploading photos</string>
+    <string name="backup_upload_channel">Photo upload</string>
+</resources>

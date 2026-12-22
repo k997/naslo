@@ -1,0 +1,45 @@
+# full — 成功路径总fixture(naslo-bvc 竖切钉测;6xx.12 spike 用例的
+# 正式化):变量默认值插值、profiles、healthcheck、depends_on.condition、
+# 端口/卷双语法、networks。引擎对拍(engine_crosscheck_test.go)用同
+# 一文件渲染比对。
+name: full
+services:
+  web:
+    image: ${WEB_IMAGE:-nginx:1.27}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+      - target: 8443
+        published: "8443"
+        protocol: tcp
+    volumes:
+      - ./web-content:/usr/share/nginx/html:ro
+      - web-assets:/assets
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      api:
+        condition: service_healthy
+      worker:
+        condition: service_completed_successfully
+    networks:
+      - frontend
+  api:
+    image: api:2.0
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      timeout: 3s
+  debug:
+    image: debug:1.0
+    profiles:
+      - full
+  worker:
+    image: busybox:1.36
+    command: ["echo", "done"]
+volumes:
+  web-assets: {}
+networks:
+  frontend: {}

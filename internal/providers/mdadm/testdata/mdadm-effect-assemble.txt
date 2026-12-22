@@ -1,0 +1,39 @@
+===== MDADM ASSEMBLE (导入/纳管词形: --assemble <node> --run <members...>; 超块仍在场) =====
+
+--- RUN: mdadm --assemble /dev/md0 --run /dev/loop0 /dev/loop1
+mdadm: /dev/md0 has been started with 1 drive (out of 2).
+RC=0
+
+--- RUN: mdadm --detail /dev/md0
+/dev/md0:
+           Version : 1.2
+     Creation Time : Wed Oct  7 08:38:45 2026
+        Raid Level : raid1
+        Array Size : 523264 (511.00 MiB 535.82 MB)
+     Used Dev Size : 523264 (511.00 MiB 535.82 MB)
+      Raid Devices : 2
+     Total Devices : 1
+       Persistence : Superblock is persistent
+
+       Update Time : Wed Oct  7 08:38:47 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : eef6e7777939:0  (local to host eef6e7777939)
+              UUID : 7eebfe1f:49624e8a:5c71206a:6c6ef764
+            Events : 17
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       -       0        0        1      removed
+RC=0
+
+--- RUN: mdadm --detail --scan
+ARRAY /dev/md0 metadata=1.2 UUID=7eebfe1f:49624e8a:5c71206a:6c6ef764
+RC=0
+

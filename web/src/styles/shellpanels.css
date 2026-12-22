@@ -1,0 +1,270 @@
+/*
+ * Shared presentation for the task, notification, transfer and user-menu
+ * panels. Panel-specific files keep only differences in width, content
+ * and state.
+ */
+
+/* Quiet top-bar entries. */
+.taskcenter-button,
+.notifpanel-button,
+.usermenu-button,
+.transfer-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-1);
+  min-width: var(--naslo-control-height);
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.notifpanel-button {
+  position: relative;
+}
+
+.taskcenter-button:hover,
+.notifpanel-button:hover,
+.usermenu-button:hover,
+.transfer-toggle:hover {
+  background: var(--naslo-fill-hover);
+}
+
+.taskcenter-button:focus-visible,
+.notifpanel-button:focus-visible,
+.usermenu-button:focus-visible,
+.transfer-toggle:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.taskcenter-button[aria-expanded="true"],
+.notifpanel-button[aria-expanded="true"],
+.usermenu-button[aria-expanded="true"],
+.transfer-toggle[aria-expanded="true"] {
+  background: var(--naslo-fill-selected);
+}
+
+/* Shared panel shell. Positioning and size are chosen by each panel.
+ * Panel tier (naslo-9o28c): above the windows' unbounded inline z, below
+ * toasts and modals. */
+.taskcenter-panel,
+.notifpanel-panel,
+.usermenu-panel,
+.transfer-panel {
+  position: absolute;
+  z-index: var(--naslo-z-panel);
+  display: flex;
+  flex-direction: column;
+  background: var(--naslo-color-surface);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-xl);
+  box-shadow: var(--naslo-shadow-popover);
+}
+
+.taskcenter-header,
+.notifpanel-header,
+.usermenu-header,
+.transfer-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  margin-bottom: var(--naslo-space-2);
+}
+
+.taskcenter-title,
+.notifpanel-title,
+.usermenu-title,
+.transfer-panel-title {
+  flex: 1;
+  margin: 0;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+.taskcenter-tool,
+.notifpanel-tool,
+.transfer-panel-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--naslo-control-height);
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.taskcenter-tool:hover,
+.notifpanel-tool:hover,
+.transfer-panel-close:hover {
+  color: var(--naslo-color-text);
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}
+
+.taskcenter-tool:focus-visible,
+.notifpanel-tool:focus-visible,
+.transfer-panel-close:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.taskcenter-body,
+.notifpanel-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.taskcenter-status,
+.notifpanel-status,
+.transfer-empty {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* Badges share shape and typography; each feature keeps its meaning color. */
+.notifpanel-badge,
+.transfer-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--naslo-badge-size);
+  height: var(--naslo-badge-size);
+  padding: 0 var(--naslo-space-1);
+  border-radius: var(--naslo-radius-pill);
+  color: var(--naslo-color-text-inverse);
+  font-size: var(--naslo-font-size-sm);
+  line-height: 1;
+  text-align: center;
+}
+
+/* Refusal box keeps the same error framing and raw details presentation. */
+.taskcenter-refusal,
+.notifpanel-refusal,
+.usermenu-refusal {
+  margin: 0;
+  padding: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-danger-bg);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.taskcenter-refusal summary,
+.notifpanel-refusal summary,
+.usermenu-refusal summary {
+  color: var(--naslo-color-text-muted);
+  cursor: pointer;
+}
+
+.taskcenter-refusal-details,
+.notifpanel-refusal-details,
+.usermenu-refusal-details {
+  margin: var(--naslo-space-2) 0 0;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.taskcenter-refusal-details code,
+.notifpanel-refusal-details code,
+.usermenu-refusal-details code {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* Flat list/row scaffolding shared by the ledger panels. Transfer rows
+ * remain distinct cards with their own progress and state presentation. */
+.taskcenter-rows,
+.notifpanel-rows,
+.transfer-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taskcenter-row,
+.notifpanel-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-2) 0;
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.taskcenter-row:last-child,
+.notifpanel-row:last-child {
+  border-bottom: none;
+}
+
+.taskcenter-row-main,
+.notifpanel-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  flex-wrap: wrap;
+}
+
+.taskcenter-row-meta,
+.notifpanel-row-meta {
+  display: flex;
+  gap: var(--naslo-space-3);
+  flex-wrap: wrap;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.taskcenter-row-actions,
+.notifpanel-row-actions,
+.transfer-item-actions {
+  display: flex;
+  gap: var(--naslo-space-2);
+}
+
+.taskcenter-cancel,
+.notifpanel-mark-read,
+.transfer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.taskcenter-cancel:focus-visible,
+.notifpanel-mark-read:focus-visible,
+.transfer-action:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.taskcenter-cancel:disabled,
+.notifpanel-mark-read:disabled,
+.transfer-action:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}

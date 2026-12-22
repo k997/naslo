@@ -1,0 +1,24 @@
+#!/sbin/openrc-run
+# naslo-sftpgo OpenRC service definition. Configuration is rendered by the
+# manager into /var/lib/naslo-manager/sftpgo/. naslo-managed-service:
+# naslo-sftpgo
+#
+# naslo-jlu5m（systemd 同族单元的 OpenRC 落点）：sftpgo 生命周期归宿主服务
+# 管理域，运行身份 naslo-manager（受管配置/dump 0700 属主——最小特权保证
+# 可读；SFTPGo 账号是虚拟用户，无 per-connection setuid 需求）。start_pre
+# 在受管配置缺席（首代际未渲染）时诚实拒绝启动——不是启动失败后的重试
+# 风暴，与 naslo-smb 的 start_pre 同款裁决。
+
+description="naslo managed SFTPGo instance (SFTP/FTP/FTPS on the NAS-managed config)"
+command="${naslo_sftpgo_bin}"
+command_args_foreground="${naslo_sftpgo_args}"
+command_user="${naslo_sftpgo_user}:${naslo_sftpgo_group}"
+directory="/var/lib/naslo-manager/sftpgo"
+supervisor=supervise-daemon
+respawn_delay=5
+respawn_max=0
+umask=022
+
+start_pre() {
+	[ -f /var/lib/naslo-manager/sftpgo/sftpgo.json ] || return 1
+}

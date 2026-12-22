@@ -1,0 +1,25 @@
+===== CONFIG MODIFY via setxattr (minfreespace 词形: 字节) + 读回复核 =====
+
+--- RUN: setfattr -n user.mergerfs.minfreespace -v 1073741824 /mnt/agg/.mergerfs
+RC=0
+
+--- RUN: getfattr -n user.mergerfs.minfreespace /mnt/agg/.mergerfs
+getfattr: Removing leading '/' from absolute path names
+# file: mnt/agg/.mergerfs
+user.mergerfs.minfreespace="1073741824"
+
+RC=0
+
+===== CONFIG MODIFY branches 词形 (+RW 显式) =====
+
+--- RUN: setfattr -n user.mergerfs.branches -v /b0=RW:/b1=RW /mnt/agg/.mergerfs
+RC=0
+
+--- RUN: getfattr -n user.mergerfs.branches /mnt/agg/.mergerfs
+getfattr: Removing leading '/' from absolute path names
+# file: mnt/agg/.mergerfs
+user.mergerfs.branches="/b0=RW:/b1=RW"
+
+RC=0
+
+===== NEGATIVE: 未挂载点的 mergerfs 配置 xattr(挂载点缺席形态) =====

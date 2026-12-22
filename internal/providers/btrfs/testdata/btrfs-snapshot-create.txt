@@ -1,0 +1,28 @@
+===== BTRFS SUBVOLUME SNAPSHOT -R(效应词形:btrfs subvolume snapshot -r <src> <dst>;naslo-d3z.9)=====
+===== provenance:2026-10-08 特权容器 root 腿(Arch btrfs-progs v7.1,与 d3z.3 同法;512MiB 回环盘实建 =====
+===== single btrfs 挂载 /mnt/bt,快照命名空间 = 挂载根下 snapshot/ 普通目录)。VM 真机复钉随 =====
+===== tests/vm/scenarios/btrfs-snapshot-vertical.sh。逐字,rc 逐字。=====
+
+--- RUN: btrfs subvolume snapshot -r /mnt/bt /mnt/bt/snapshot/snap-001  (成功形态:stdout 单行回执;无 stderr)
+Create readonly snapshot of '/mnt/bt' in '/mnt/bt/snapshot/snap-001'
+RC=0
+
+--- RUN: btrfs subvolume snapshot -r /mnt/bt/docs /mnt/bt/snapshot/snap-dir  (源是普通目录=不可快照形态,纪律 9 实钉)
+ERROR: Not a Btrfs subvolume: Invalid argument
+RC=1
+
+--- RUN: btrfs subvolume snapshot -r /mnt/bt /mnt/bt/snapshot/snap-001  (dst 与既有只读快照同名=确定性冲突;内核词形是 EROFS 而非 EEXIST)
+ERROR: Could not create subvolume: Read-only file system
+RC=1
+
+--- RUN: btrfs subvolume snapshot -r /mnt/bt /mnt/bt/absent-dir/snap-x  (dst 父目录缺席)
+ERROR: Could not open: No such file or directory
+RC=1
+
+--- RUN: sh -c 'echo nope > /mnt/bt/snapshot/snap-001/b.txt'  (只读快照内写=EROFS;历史读取面永不落写路径的内核证据)
+sh: line 1: /mnt/bt/snapshot/snap-001/b.txt: Read-only file system
+RC=1
+
+--- RUN: sh -c 'rm -f /mnt/bt/snapshot/snap-001/b.txt'  (只读快照内删=EROFS,同上)
+rm: cannot remove '/mnt/bt/snapshot/snap-001/b.txt': Read-only file system
+RC=1

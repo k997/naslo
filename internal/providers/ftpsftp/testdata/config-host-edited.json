@@ -1,0 +1,45 @@
+{
+  "extra_admin": {"port": 8080},
+  "naslo": {
+    "managed": true
+  },
+  "sftpd": {
+    "enabled_ssh_commands": [],
+    "bindings": [
+      {
+        "address": "127.0.0.1",
+        "port": 22,
+        "apply_proxy_config": false
+      }
+    ],
+    "host_keys": [
+      "/var/lib/naslo/sftpgo/host_ed25519"
+    ]
+  },
+  "ftpd": {
+    "bindings": [
+      {
+        "address": "127.0.0.1",
+        "port": 2121,
+        "tls_mode": 1,
+        "certificate_file": "/etc/naslo/sftpgo/ftps-cert.pem",
+        "certificate_key_file": "/etc/naslo/sftpgo/ftps-key.pem",
+        "apply_proxy_config": false
+      }
+    ],
+    "passive_port_range": {
+      "start": 50000,
+      "end": 50100
+    }
+  },
+  "httpd": {
+    "bindings": []
+  },
+  "smtp": {
+    "templates_path": "/usr/share/sftpgo/templates"
+  },
+  "data_provider": {
+    "driver": "memory",
+    "name": "/var/lib/naslo/sftpgo/users-dump.json"
+  }
+}

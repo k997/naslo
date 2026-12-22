@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListAllMyBucketsResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Owner><ID>AKIA01ROOTTESTKEY</ID><DisplayName></DisplayName></Owner><Buckets><Bucket><CreationDate>2026-10-06T00:06:18Z</CreationDate><Name>link-bucket</Name><BucketRegion>us-east-1</BucketRegion></Bucket><Bucket><CreationDate>2026-10-06T00:06:18Z</CreationDate><Name>real-dir</Name><BucketRegion>us-east-1</BucketRegion></Bucket></Buckets></ListAllMyBucketsResult>

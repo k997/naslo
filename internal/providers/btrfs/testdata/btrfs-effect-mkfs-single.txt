@@ -1,0 +1,55 @@
+===== BTRFS MKFS SINGLE (容量优先词形: -d single -m single) =====
+
+--- RUN: wipefs -a /dev/loop2
+RC=0
+
+--- RUN: mkfs.btrfs -d single -m single /dev/loop2 /dev/loop3
+btrfs-progs v7.1
+See https://btrfs.readthedocs.io for more information.
+
+Performing full device TRIM /dev/loop2 (512.00MiB) ...
+Performing full device TRIM /dev/loop3 (512.00MiB) ...
+NOTE: default settings have changed in version 6.19 (supported since linux 6.1):
+      - enable block-group-tree (-O bgt)
+
+Label:              (null)
+UUID:               14ba7cdc-07d5-4e50-8760-a8b3787f36b4
+Node size:          16384
+Sector size:        4096	(CPU page size: 4096)
+Filesystem size:    1.00GiB
+Block group profiles:
+  Data:             single            8.00MiB
+  Metadata:         single            8.00MiB
+  System:           single            4.00MiB
+SSD detected:       yes
+Zoned device:       no
+Features:           extref, skinny-metadata, no-holes, free-space-tree, block-group-tree
+Checksum:           crc32c
+Number of devices:  2
+Devices:
+   ID        SIZE  PATH      
+    1   512.00MiB  /dev/loop2
+    2   512.00MiB  /dev/loop3
+
+RC=0
+
+--- RUN: btrfs filesystem show --raw
+Label: none  uuid: 9c8210e7-993f-422d-a62f-ec81e4dc7437
+	Total devices 1 FS bytes used 66629611520
+	devid    1 size 128849018880 used 107449679872 path /dev/sda2
+
+Label: none  uuid: 4e29c7d9-5596-499b-87bf-96d058ffae28
+	Total devices 2 FS bytes used 163840
+	devid    1 size 536870912 used 129171456 path /dev/loop0
+	devid    2 size 536870912 used 129171456 path /dev/loop1
+
+Label: none  uuid: 4639f3f1-e22f-4d79-b9ab-9c8e990f45d1
+	Total devices 1 FS bytes used 234410975232
+	devid    1 size 383003918336 used 321124302848 path /dev/sda3
+
+Label: none  uuid: 14ba7cdc-07d5-4e50-8760-a8b3787f36b4
+	Total devices 2 FS bytes used 163840
+	devid    1 size 536870912 used 20971520 path /dev/loop2
+	devid    2 size 536870912 used 0 path /dev/loop3
+RC=0
+

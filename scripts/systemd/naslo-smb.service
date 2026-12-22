@@ -1,0 +1,71 @@
+# naslo-smb.service — naslo 托管 SMB 实例的 systemd 单元（naslo-b26o/x3ko
+# 部署拓扑裁决：独立 systemd 管理域，smbd 生命周期归宿主服务管理域）。
+#
+# 字段来源（逐项对到真实 Samba 4.25 行为；发行版 smbd.service 的同形裁
+# 剪——不凭想象写配置）：
+#   ExecStart   /usr/sbin/smbd --foreground --no-process-group
+#               --configfile=/var/lib/naslo-smb/smb.conf
+#               -l /var/lib/naslo-smb/log
+#               实例身份 = 配置（§5.2）：--configfile 钉 NAS 受管片段；
+#               --foreground = 前台形态交给 systemd 监督（-D 的 daemonize
+#               在 systemd 域下无意义）；--no-process-group = smbd 不自行
+#               setpgid，systemd 的进程组管理完整；-l 钉日志基目录
+#               （adapters-a.md:79 隔离纪律：不碰发行版默认 /var/log/
+#               samba；目录缺席时 smbd 连日志都打不开，由部署预建）。
+#   条件        ConditionPathExists：受管片段由 Manager 首落盘（首次
+#               Apply 经 helper 受控写）。缺席 = 启动跳过（单元 inactive
+#               零 crash loop）——新鲜安装到首个 share 之间 SMB 诚实缺席
+#               （端口无监听者）。
+#               ConditionFileIsExecutable：smbd 二进制缺席（未装
+#               Samba）同样跳过——SMB 面能力缺席是宿主事实，不是部署失败。
+#   运行身份    root：标准 Samba 多系统用户权限语义——smbd 按连接切换
+#               uid 实现 per-user 文件访问（裁决：不强制固定非 root uid，
+#               非 root 形态会让全部连接共用一个 uid，破坏多用户语义）。
+#               六目录/日志目录 0700 root 属主，业务 uid（naslo/
+#               naslo-manager）零属主零写面（x3ko 关闭面）。
+#   ExecReload  smbcontrol smbd reload-config（与 helper smb.reload 同一
+#               钉死 argv 词形；ops 面手工 reload 与管理面同一条总线）。
+#   Restart=on-failure：smbd 退出 0（smbcontrol shutdown 的优雅停）不
+#   重启；异常退出/被杀重启（on-abort/on-watchdog 同理）。
+#
+# 硬化基线（真边界是配置所有权 + helper 受控通道，单元护栏只挡直写系
+# 统面）：ProtectSystem=full 禁写 /usr /boot /etc——smbd 的写面只有六
+# 目录、日志目录与共享数据面（/srv/spaces 等用户数据落点，严格位于
+# full 允许的写范围）。不设任何隐含 mount namespace 的开关
+# （PrivateTmp/Protect*）：smbd 跨数据面工作，私有 ns 会把数据面隔进
+# 不可见的世界（nas-helper naslo-w10 同款教训）。AF_NETLINK 供接口枚
+# 举（lib/interface 走 netlink）。CapabilityBoundingSet 不置空：smbd
+# 以 root 常驻需要按连接 setuid/setgid 与端口绑定能力，置空即破坏产品
+# 语义；root 身份本身就是既有裁决（宿主服务管理域）。
+#
+# NoNewPrivileges 显式不设（VM 实钉的反例）：no_new_privs 位下 smbd
+# 的 root 权限 juggling（source3/lib/util_sec.c：按连接 drop 到用户
+# uid 后为下一次操作 regain root）的 regain 一步被内核拒（EPERM），
+# smbd 子进程 PANIC「failed to set uid」并 dump core，树连接以
+# NT_STATUS_CONNECTION_DISCONNECTED 断——2026-10-24 Debian trixie
+# Samba 4.22.11 实机逐字在案。发行版 smbd.service 同样不设该键；本单
+# 元的特权形态是标准 Samba root 形态，安全边界在配置属主与 helper 通
+# 道，不在该开关。
+
+[Unit]
+Description=naslo managed SMB instance (smbd on the NAS-managed config)
+After=network.target
+ConditionPathExists=/var/lib/naslo-smb/smb.conf
+ConditionFileIsExecutable=/usr/sbin/smbd
+
+[Service]
+Type=notify
+NotifyAccess=all
+User=root
+ExecStart=/usr/sbin/smbd --foreground --no-process-group --configfile=/var/lib/naslo-smb/smb.conf -l /var/lib/naslo-smb/log
+ExecReload=/usr/bin/smbcontrol smbd reload-config --configfile=/var/lib/naslo-smb/smb.conf
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+ProtectSystem=full
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

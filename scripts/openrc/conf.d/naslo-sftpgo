@@ -1,0 +1,8 @@
+# naslo-sftpgo OpenRC configuration. The managed instance config is rendered
+# by the manager (0700 dir owned by the manager runtime user); sftpgo runs
+# as that user for least-privilege read access. naslo-managed-service:
+# naslo-sftpgo
+naslo_sftpgo_bin=/usr/local/bin/sftpgo
+naslo_sftpgo_args="serve --config-dir=/var/lib/naslo-manager/sftpgo --config-file=/var/lib/naslo-manager/sftpgo/sftpgo.json"
+naslo_sftpgo_user=naslo-manager
+naslo_sftpgo_group=naslo-manager

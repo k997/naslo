@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+# nas-helper OpenRC service definition. Configuration lives in
+# /etc/conf.d/nas-helper.
+# naslo-managed-service: nas-helper
+
+description="naslo privileged helper (nas-helper)"
+command="${nas_helper_bin}"
+command_args_foreground="${nas_helper_args}"
+command_user="${nas_helper_user}:${nas_helper_group}"
+pidfile="/run/${RC_SVCNAME}.pid"
+supervisor=supervise-daemon
+respawn_delay=5
+respawn_max=0
+umask=022
+
+start_pre() {
+	install -d -m 0750 -o root -g naslo /run/naslo
+}

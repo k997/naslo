@@ -1,0 +1,11 @@
+# gitleaks 允许清单。2026-10-25 全历史扫描(1174 commits)41 条告警逐条
+# 定性:全部为测试夹具合成凭据或 UI 文案误报,无真实泄漏。本文件只放行
+# 下列可指认的合成模式,不放宽 tests/vm 与产品代码的密钥看守。
+title = "naslo synthetic test fixtures"
+
+[allow]
+rules = [
+  { description = "synthetic credentials in test files and testdata fixtures (naslo-S3-secret-9x7q / testIdentityA/B / AKIA01ROETESTKEY 等;真实凭据只走 env 白名单与 tests/vm custody seal)", paths = '''(^|/)testdata/|_test\.go$|\.test\.ts$''' },
+  { description = "configvault 测试身份 A 的合成 age key,被 tests/vm/scenarios/recovery-vertical.sh 复用作 drill 身份,与 internal/providers/configvault/vault_test.go 同一枚字符串", regexes = '''AGE-SECRET-KEY-133Q5WAXGS9453DM7P4EFXWS75JFZSG0VNRQ30FLPT44S253CQ9RS6DAFTF''' },
+  { description = "登录页 i18n 文案含 Bootstrap token 等界面词,不是凭据", paths = '''^web/src/i18n\.ts$''', regexes = '''(?i)bootstrap.?token''' },
+]

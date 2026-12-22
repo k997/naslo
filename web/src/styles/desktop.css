@@ -1,0 +1,307 @@
+/*
+ * Desktop surface (spec docs/design/web-ui-spec.md §2/§3/§7): wallpaper,
+ * desktop icon grid, and the bottom Dock. The wallpaper VALUE is a token
+ * (--naslo-wallpaper, artwork per theme — a theme descriptor swaps it
+ * like any alias); the Dock/desktop-icon tints below are artwork sitting
+ * ON the token-driven surfaces and never leak into components (every
+ * component color stays on --naslo-* tokens).
+ * Import by pages/desktop.ts.
+ */
+
+/* --- wallpaper ---------------------------------------------------------- */
+
+.desktop-page {
+  background: var(--naslo-wallpaper);
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+}
+
+.desktop-page[data-wallpaper="dusk"] {
+  background-image: var(--naslo-wallpaper-dusk);
+}
+
+.desktop-page[data-wallpaper="lagoon"] {
+  background-image: var(--naslo-wallpaper-lagoon);
+}
+
+/* --- desktop icon grid (left side, two columns, 72px icons) -------------- */
+
+.desktop-icons {
+  position: absolute;
+  /* Below the slim top bar, hugging the left edge (spec §2). Window tier
+   * floor (naslo-9o28c): the grid sits UNDER every window (they carry the
+   * unbounded inline z above this 0 floor). */
+  top: 64px;
+  left: var(--naslo-space-4);
+  z-index: var(--naslo-z-window);
+  display: grid;
+  grid-template-columns: repeat(2, 92px);
+  gap: var(--naslo-space-2) var(--naslo-space-2);
+  align-content: start;
+  justify-items: center;
+}
+
+.desktop-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  width: 92px;
+  padding: var(--naslo-space-2) var(--naslo-space-1);
+  background: transparent;
+  color: var(--naslo-color-text-inverse);
+  border: var(--naslo-border-width) solid transparent;
+  border-radius: var(--naslo-radius-lg);
+  cursor: pointer;
+  text-align: center;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    transform var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+/* Frosted hover chip on the wallpaper (reference ①: 大图标+下方文字 with a
+ * quiet highlight, never a solid box). */
+.desktop-icon:hover {
+  background: color-mix(in srgb, var(--naslo-color-surface) 55%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: color-mix(in srgb, var(--naslo-color-border) 60%, transparent);
+}
+
+/* naslo-s5747: 单击选中的视觉(macOS 惯例)——fill-selected 底 + label
+ * 提亮,与 hover 的磨砂薄片同形;双击才打开,选中只是暂态高亮。 */
+.desktop-icon[data-selected="true"] {
+  background: var(--naslo-fill-selected);
+  border-color: color-mix(in srgb, var(--naslo-color-border) 60%, transparent);
+}
+
+.desktop-icon[data-selected="true"] .desktop-icon-title {
+  color: var(--naslo-color-primary);
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .desktop-icon:hover {
+  background: var(--naslo-veil-hover);
+}
+
+.desktop-icon svg {
+  width: 72px;
+  height: 72px;
+  /* The macOS plate feel: a soft ground shadow per theme keeps the
+   * squircle sitting ON the wallpaper (artwork token). */
+  filter: var(--naslo-icon-shadow);
+}
+
+.desktop-icon-title {
+  font-size: var(--naslo-font-size-sm);
+  line-height: 1.3;
+  text-shadow: var(--naslo-glow-on-wallpaper);
+}
+
+/* --- dock ----------------------------------------------------------------
+ * Bottom-centered frosted capsule (reference ①/⑤ Dock 组件示意): launcher
+ * entry, hairline divider, pinned/running apps, running indicator dots. */
+
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-1);
+  width: fit-content;
+  margin: 0 auto var(--naslo-space-2);
+  padding: var(--naslo-space-2);
+  background: var(--naslo-color-glass-dock);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: var(--naslo-border-width) solid var(--naslo-color-glass-edge);
+  border-radius: 22px;
+  box-shadow: var(--naslo-shadow-dock), var(--naslo-shadow-glass-inset);
+  /* naslo-9o28c (dock 实例菜单被窗口盖住): the dock's own backdrop-filter
+   * already makes it a stacking context, so ANY z-index on the popped-up
+   * instance menu stays local and the whole dock subtree paints below the
+   * windows' unbounded inline z (real-Chromium elementFromPoint repro:
+   * even a z=1 window covered the z=100 menu). The dock's box never
+   * overlaps the clipped window layer (flex sibling), so raising the dock
+   * itself to the panel tier changes nothing visually EXCEPT the menu,
+   * which must stay above any focused window. */
+  position: relative;
+  z-index: var(--naslo-z-panel);
+}
+
+.dock-launcher,
+.dock-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--naslo-radius-lg);
+  cursor: pointer;
+  /* Hover magnification is a gentle uniform scale on ONE item (spec §2:
+   * no fisheye spreading), Hover 100ms (reference 动效). */
+  transition: transform var(--naslo-motion-hover) var(--naslo-ease-out),
+    background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dock-launcher:hover,
+.dock-item:hover {
+  background: color-mix(in srgb, var(--naslo-color-surface) 55%, transparent);
+  transform: scale(1.08);
+}
+
+:root[data-theme="dark"] .dock-launcher:hover,
+:root[data-theme="dark"] .dock-item:hover {
+  background: var(--naslo-veil-hover);
+}
+
+.dock-launcher svg,
+.dock-item svg {
+  width: 40px;
+  height: 40px;
+  filter: var(--naslo-icon-shadow-dock);
+}
+
+.dock-launcher-glyph {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--naslo-color-text-muted);
+}
+
+/* Running indicator dot (reference ⑤ 运行中指示): a small centered dot
+ * under the icon — muted for running, accent for the focused app's
+ * window, faint when every window of the app is minimized. */
+.dock-item::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--naslo-color-text-muted);
+  opacity: 0;
+  transition: opacity var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dock-item[data-running="true"]::after {
+  opacity: 0.6;
+}
+
+.dock-item[data-focused-app="true"]::after {
+  background: var(--naslo-color-primary);
+  opacity: 1;
+}
+
+.dock-item[data-all-minimized="true"]::after {
+  opacity: 0.3;
+}
+
+.dock-item[data-all-minimized="true"] svg {
+  opacity: 0.65;
+}
+
+.dock-divider {
+  align-self: stretch;
+  width: var(--naslo-border-width);
+  margin: var(--naslo-space-1) var(--naslo-space-2);
+  background: color-mix(in srgb, var(--naslo-color-border-strong) 55%, transparent);
+}
+
+/* --- dock window-instance entry (naslo-20g0, §11.1 次级入口) --------------
+ * A multi-window app's dock entry gains a quiet expand button beside it
+ * (the group wrapper anchors the pop-up instance list). The primary-click
+ * semantics of the app entry itself are unchanged. */
+
+.dock-app-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dock-windows {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 52px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--naslo-radius-lg);
+  color: var(--naslo-color-text-muted);
+  cursor: pointer;
+  transition: color var(--naslo-motion-hover) var(--naslo-ease-out),
+    background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.dock-windows svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dock-windows:hover,
+.dock-windows[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--naslo-color-surface) 55%, transparent);
+}
+
+:root[data-theme="dark"] .dock-windows:hover,
+:root[data-theme="dark"] .dock-windows[aria-expanded="true"] {
+  background: var(--naslo-veil-hover);
+}
+
+.dock-windows[aria-expanded="true"] {
+  color: var(--naslo-color-primary);
+}
+
+.dock-window-menu {
+  position: absolute;
+  bottom: calc(100% + var(--naslo-space-2));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  max-width: 320px;
+  padding: var(--naslo-space-1);
+  background: color-mix(in srgb, var(--naslo-color-surface) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-border) 75%, transparent);
+  border-radius: var(--naslo-radius-lg);
+  box-shadow: var(--naslo-shadow-dock);
+  /* Panel tier (naslo-9o28c). Inside the dock's stacking context this is
+   * a local value (it only has to sit above the dock icons); the dock
+   * itself carries the tier that beats the window pool — see .dock. */
+  z-index: var(--naslo-z-panel);
+}
+
+.dock-window-entry {
+  display: block;
+  width: 100%;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  color: var(--naslo-color-text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.dock-window-entry:hover,
+.dock-window-entry:focus-visible {
+  background: color-mix(in srgb, var(--naslo-color-surface) 55%, transparent);
+}
+
+.dock-window-entry[data-minimized="true"] {
+  color: var(--naslo-color-text-muted);
+}

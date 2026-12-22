@@ -1,0 +1,86 @@
+# 已知 spec 缺口登记(消费面缺口;generator 严格校验错误一律修上游,不留腿)
+#
+# 本文件曾经登记的 generator 校验缺口(EXPECTED 定界区)已全部随上游
+# 修复 deliberate prune;当前 EXPECTED 区不存在——regenerate_client.sh 对
+# 原文严格校验必须零错误通过,任何新悬空 ref 都会响亮失败(诚实降级,
+# 不经 fill 占位静默放行)。
+# 注:本文件任何位置不得再出现 EXPECTED 起始定界符字面量——那是
+# regenerate_client.sh 判断「仍有登记」的 grep 键,出现在散文里会误报。
+#
+# ---------------------------------------------------------------------------
+# photos 悬空 $ref(naslo-awk 登记,2026-10-07 随上游修复剪除):
+# POST /api/photos/search 请求体曾引用未定义的
+# '#/components/schemas/PhotosSearchRequest'(EXPECTED 两条逐字登记与
+# fill_known_spec_gaps.py 占位腿一并剪除——留腿会响亮失败)。修复:spec
+# 按 internal/api/photos.go serveSearch 的 wire 形状逐字段定义
+# PhotosSearchRequest(严格对象,至少一个搜索条件否则 422)。教训存档:
+# apidoc 三向钉测只钉 manifest↔spec 路由面与 errs 词表↔枚举,不解析 $ref
+# 悬空——上游 spec 加 $ref 时必须跑一次严格校验(python yaml 不报悬空,
+# openapi-generator 才报)。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# T8 消费面缺口(已修复上游,naslo-0t4.5.9 登记后由主会话剪除,2026-10-07):
+# /api/v1/apps/{uid}/upgrade 的 If-Match description 曾是 flow 标量裸逗号
+# 语法错误(登记与 fill_known_spec_gaps.py REPAIRS 腿已随上游加引号修复
+# 一并 deliberate prune——按该腿自身纪律「登记过期不静默」,源修复落地后
+# 留着会响亮失败)。教训存档:同类错误共三起(v6y summary/4kl description/
+# 本条),Go 侧 apidoc 解析器较宽容主控门禁不拦,严格解析器才红——上游
+# spec 编辑含冒号/逗号/花括号/竖线的标量一律加引号。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# T4 消费面缺口(naslo-0t4.5.4 登记;2026-10-10 naslo-i6yt 随上游修复剪除):
+# openapi.yaml 曾没有「已注册文件根(list roots)」枚举面,mobile 只能带外钉
+# 装配唯一注册根 "data"。上游已补 GET /api/v1/files/roots(naslo-oivm.2 路由、
+# naslo-seg8 补文档;FilesRootsView = roots[] + virtualRootId),mobile 已改为
+# 会话内枚举选根(单根直选、多根按 name 呈现),带外钉随之废除。同批发现并
+# 修复:UploadCreateRequest 曾缺 oivm.3 已要求的上传 rootId 字段(后端
+# internal/api/upload.go 缺省 typed 422、web/src/api/upload.ts 已携带),spec
+# 漂移已按后端事实补齐。教训存档:上游改写面请求体(如加 rootId)时,spec
+# 与 Go/web 三处必须同批,否则消费端生成物静默落后于服务端硬门。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# T6 消费面缺口(naslo-0t4.5.7 登记;非 generator 校验错误,不影响上方
+# EXPECTED 区——regenerate_client.sh 只解析 EXPECTED 定界符之间的行)
+#
+# 缺口 1(SSE topic 覆写):GET /api/v1/events 的处理端把查询串覆写为
+# topics=files(internal/api/events.go serveEvents),即该流当前只投递
+# files.changed;operation.changed 已在总线发布(internal/operation/
+# runner.go,TopicOperation)但没有任何 SSE 出口,notifications 亦无 topic。
+# 客户端处置:SSE 事件只做刷新触发不做事实源(与 web/src/api/sse.ts 同
+# 纪律);Operation 终态观察走轮询(OperationsStore 仅在屏幕打开且存在
+# 非终态行时计时);站内通知唯一事实源 = GET /notifications 列表。
+# 上游若把 operation/notify topic 接进该端点,客户端应改为事件驱动刷新、
+# 停掉轮询——词汇(files.changed/resync/hello 帧形)不变。
+#
+# 缺口 2(SSE 无 openapi 面):text/event-stream 流(帧形:id/event/data、
+# hello/resync 事件、Last-Event-ID/last_event_id 续传)不在 openapi.yaml
+# 描述范围;客户端按 internal/events/sse.go 逐字手写消费腿
+# (lib/src/events/sse_client.dart + NasdClient.eventsConnect),与 web
+# sse.ts 各自成立、互不引用。上游若改帧词汇,两侧同修。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# T6 消费面缺口(backup 读面):GET /api/v1/backup/tasks 是 mobile 的
+# Backup 状态只读展示面;schedule/retention 为服务端 canonical 单行 JSON
+# 逐字渲染,客户端不发明解析器、不发明写动词(备份创建/修改属 Web 流程,
+# mobile.go 覆盖审计表既有裁决)。上游若补结构化 schedule schema,客户端
+# 可改结构化渲染,词汇迁移前逐字渲染不变。
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# T7 消费面缺口(naslo-0t4.5.8 登记;非 generator 校验错误,不影响上方
+# EXPECTED 区)
+#
+# 缺口(推送中继面在 API/spec 中不存在):openapi 有完整的 push-devices
+# 设备关联面(POST/GET/DELETE,生成客户端齐备),但从通知到设备 token 的
+# 投递腿不存在——notify 域只有 devicesForPrincipal 解析缝,没有 FCM/APNs
+# 发送器,通知渠道词汇是本地连接引用,spec 亦无推送消息形状。客户端处置:
+# 设备登记/注销(注销即撤销关联,写后必观察钉测)、点击重鉴权流、内容
+# 卫生白名单(uid/kind/severity/title/body 五键,PushContentPolicy 钉测)
+# 全部按既有契约落地;投递腿与 payload 契约的服务端半边归后端票(评估见
+# mobile/README.md T7 段)。上游若接推送渠道,payload 必须过客户端白名单
+# 同款清单(凭据材料/观察令牌/文件路径与文件名三类,永不入推送)。
+# ---------------------------------------------------------------------------

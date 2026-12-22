@@ -1,0 +1,1 @@
+340 1006 0:80 / /mnt/agg rw,nosuid,nodev,relatime - fuse.mergerfs 0:1 rw,user_id=0,group_id=0,default_permissions,allow_other

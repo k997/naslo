@@ -1,0 +1,18 @@
+# 构建产物不入库；例外：internal/web/dist 是 go:embed 的占位产物，按
+# 约定随源码提交（见 web/README.md）。
+node_modules/
+.vite/
+coverage/
+test-results/
+playwright-report/
+test-artifacts/
+.e2e-data/
+# passkey 腿的专用 harness 实例数据目录(naslo-bnw,playwright.config.ts
+# 双实例裁决);runtime 产物永不入 git。
+.e2e-data-passkey/
+# passkey-firefox 腿的专用 harness 实例数据目录(naslo-o878,第三实例
+# 裁决);runtime 产物永不入 git。
+.e2e-data-passkey-ff/
+# 隔离运行(worktree/并行 checkout)经 NASLO_E2E_*_DATA 覆写的实例数据
+# 目录变体(e2e/instances.ts);同一理由:runtime 产物永不入 git。
+.e2e-data-*/

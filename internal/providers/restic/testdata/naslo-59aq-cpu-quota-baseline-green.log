@@ -1,0 +1,24 @@
+2026年 10月 19日 星期一 22:27:38 CST
+round 1 rc=0 dur=2.23s face=[]
+round 2 rc=0 dur=2.21s face=[]
+round 3 rc=0 dur=2.31s face=[]
+round 4 rc=0 dur=2.29s face=[]
+round 5 rc=0 dur=1.64s face=[]
+round 6 rc=0 dur=2.24s face=[]
+--- container logs tail (last 15):
+14:27:47 | vgw | 200 |     669.457µs | 172.17.0.1 | PUT | /probe-1109925497/config | - | 
+14:27:47 | vgw | 200 |     217.795µs | 172.17.0.1 | GET | /probe-2530611146/ | - | location=
+14:27:47 | vgw | 200 |      98.226µs | 172.17.0.1 | HEAD | /probe-2530611146/ | - | 
+14:27:47 | vgw | 404 |     153.816µs | 172.17.0.1 | HEAD | /probe-2530611146/config | - | 
+14:27:47 | vgw | 200 |     151.794µs | 172.17.0.1 | GET | /probe-2530611146/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=keys%2F
+14:27:47 | vgw | 200 |     207.319µs | 172.17.0.1 | GET | /probe-2530611146/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=snapshots%2F
+14:27:49 | vgw | 200 |     696.241µs | 172.17.0.1 | PUT | /probe-2530611146/keys/26098a084870c9d5adf5ea559007e6d29a889925d2c5b12306ee79fdb54615ac | - | 
+14:27:49 | vgw | 200 |     594.058µs | 172.17.0.1 | PUT | /probe-2530611146/config | - | 
+14:27:49 | vgw | 200 |     295.242µs | 172.17.0.1 | GET | /probe-10447793/ | - | location=
+14:27:49 | vgw | 200 |     139.704µs | 172.17.0.1 | HEAD | /probe-10447793/ | - | 
+14:27:49 | vgw | 404 |     230.864µs | 172.17.0.1 | HEAD | /probe-10447793/config | - | 
+14:27:49 | vgw | 200 |      232.77µs | 172.17.0.1 | GET | /probe-10447793/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=keys%2F
+14:27:49 | vgw | 200 |      216.74µs | 172.17.0.1 | GET | /probe-10447793/ | - | delimiter=%2F&encoding-type=url&fetch-owner=true&list-type=2&prefix=snapshots%2F
+14:27:51 | vgw | 200 |     820.203µs | 172.17.0.1 | PUT | /probe-10447793/keys/10ce259614c2351d84df54ba57c9d8e429a8fe0834d6f0f988906b79305ade40 | - | 
+14:27:51 | vgw | 200 |     581.617µs | 172.17.0.1 | PUT | /probe-10447793/config | - | 
+2026年 10月 19日 星期一 22:27:51 CST

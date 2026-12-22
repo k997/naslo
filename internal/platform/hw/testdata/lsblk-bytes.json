@@ -1,0 +1,63 @@
+{
+   "blockdevices": [
+      {
+         "name": "sda",
+         "uuid": null,
+         "fstype": null,
+         "type": "disk",
+         "label": null,
+         "ro": false,
+         "size": 512110190592,
+         "maj:min": "8:0",
+         "wwn": null,
+         "serial": "drive-scsi0",
+         "children": [
+            {
+               "name": "sda1",
+               "uuid": "50EC-0322",
+               "fstype": "vfat",
+               "type": "part",
+               "label": null,
+               "ro": false,
+               "size": 255852544,
+               "maj:min": "8:1",
+               "wwn": null,
+               "serial": null
+            },{
+               "name": "sda2",
+               "uuid": "9c8210e7-993f-422d-a62f-ec81e4dc7437",
+               "fstype": "btrfs",
+               "type": "part",
+               "label": null,
+               "ro": false,
+               "size": 128849018880,
+               "maj:min": "8:2",
+               "wwn": null,
+               "serial": null
+            },{
+               "name": "sda3",
+               "uuid": "4639f3f1-e22f-4d79-b9ab-9c8e990f45d1",
+               "fstype": "btrfs",
+               "type": "part",
+               "label": null,
+               "ro": false,
+               "size": 383003918336,
+               "maj:min": "8:3",
+               "wwn": null,
+               "serial": null
+            }
+         ]
+      },{
+         "name": "zram0",
+         "uuid": "8d3acd05-b6eb-46b6-8737-032a8aa2ddd8",
+         "fstype": "swap",
+         "type": "disk",
+         "label": "zram0",
+         "ro": false,
+         "size": 8342470656,
+         "maj:min": "253:0",
+         "wwn": null,
+         "serial": null
+      }
+   ]
+}

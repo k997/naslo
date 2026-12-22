@@ -1,0 +1,670 @@
+/*
+ * Media App styles (naslo-6xx.6.1). Components consume ONLY the
+ * --naslo-* design tokens (styles/tokens.css); visual direction follows
+ * the shell: weak shadows, 1px borders, small radii, compact density.
+ * No upstream CSS or assets — built from the design system (GPL
+ * discipline, jellyfin.md §5.10).
+ */
+
+.media-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+}
+
+.media-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: var(--naslo-color-surface);
+  flex: none;
+}
+
+.media-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  border: none;
+  background: none;
+  color: var(--naslo-color-text-muted);
+  padding: var(--naslo-space-1) var(--naslo-space-3);
+  border-radius: var(--naslo-radius-md);
+  cursor: pointer;
+  font-size: var(--naslo-font-size-md);
+  transition:
+    background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.media-nav-item svg {
+  flex: none;
+}
+
+.media-nav-item:hover {
+  color: var(--naslo-color-text);
+  background: var(--naslo-fill-hover);
+}
+
+.media-nav-item:active {
+  background: var(--naslo-fill-active);
+}
+
+.media-nav-active,
+.media-nav-active:hover {
+  color: var(--naslo-color-primary);
+  background: var(--naslo-fill-selected);
+  font-weight: 600;
+}
+
+.media-nav-back {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--naslo-control-height);
+  height: var(--naslo-control-height);
+  border: none;
+  background: none;
+  color: var(--naslo-color-text-muted);
+  border-radius: var(--naslo-radius-md);
+  cursor: pointer;
+  transition:
+    background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.media-nav-back:hover {
+  color: var(--naslo-color-text);
+  background: var(--naslo-fill-hover);
+}
+
+.media-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--naslo-space-3);
+}
+
+.media-view-head {
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+  margin: 0 0 var(--naslo-space-3);
+}
+
+.media-row-head {
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  color: var(--naslo-color-text);
+  margin: var(--naslo-space-4) 0 var(--naslo-space-2);
+}
+
+.media-status {
+  color: var(--naslo-color-text-muted);
+  margin: var(--naslo-space-2) 0;
+}
+
+/* --- in-place failures -----------------------------------------------------*/
+
+/* The slot keeps the view's testid/hidden contract; the face inside is
+ * either the layered naslo-refusal box (plain refusals) or the nine-state
+ * media-error paragraph (errorStates.ts). */
+
+.media-error-slot {
+  margin: var(--naslo-space-2) 0;
+}
+
+/* Nine-state face (media-error): calm surface + a danger spine instead of
+ * the bare red frame; the verbatim line, the reason and the recovery
+ * entry layer as rows. operation_uncertain swaps the spine to the warning
+ * color — a warning is not a failure. */
+.media-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--naslo-space-1);
+  color: var(--naslo-color-danger);
+  background: var(--naslo-color-surface);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-left: 3px solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  box-shadow: var(--naslo-shadow-raised);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  margin: var(--naslo-space-2) 0;
+}
+
+.media-error[data-uncertain] {
+  border-left-color: var(--naslo-color-warning);
+  color: var(--naslo-color-warning);
+}
+
+.media-error-refusal {
+  color: var(--naslo-color-text);
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.media-error-reason {
+  color: var(--naslo-color-text);
+}
+
+.media-error-recovery {
+  margin-top: var(--naslo-space-1);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  padding: var(--naslo-space-1) var(--naslo-space-3);
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+  font-size: var(--naslo-font-size-sm);
+  min-height: var(--naslo-control-height);
+}
+
+.media-error-recovery:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}
+
+/* Layered face (ui/refusal errorBox) scoped to the media surfaces: the
+ * mapped message + action lead, the verbatim alert line visible, the
+ * technical record folded (refusal.css owns the fold's inner dress). */
+.media-error-slot .naslo-refusal {
+  margin: 0;
+  color: var(--naslo-color-text);
+  background: var(--naslo-color-surface);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-left: 3px solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  box-shadow: var(--naslo-shadow-raised);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+}
+
+.media-error-slot .naslo-refusal.media-capability-unavailable {
+  border-left-color: var(--naslo-color-info);
+  background: color-mix(in srgb, var(--naslo-color-info-bg) 42%, var(--naslo-color-surface));
+  box-shadow: none;
+}
+
+.media-error-slot .naslo-refusal[data-uncertain] {
+  border-left-color: var(--naslo-color-warning);
+}
+
+.media-error-slot .settings-error {
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.media-total {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  margin: 0 0 var(--naslo-space-2);
+}
+
+/* --- item grid ---------------------------------------------------------- */
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-3);
+}
+
+/* Horizontal poster strip (home rows): one scroll-snap line of fixed
+ * width cards. The inner padding + negative margins give the hover lift
+ * and shadow room outside the clip; the edge mask is an ALPHA fade (the
+ * stop color is irrelevant) hinting that the row scrolls. */
+.media-row {
+  display: flex;
+  gap: var(--naslo-space-3);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  padding: var(--naslo-space-1) var(--naslo-space-1) var(--naslo-space-2);
+  margin: 0 calc(-1 * var(--naslo-space-1)) var(--naslo-space-2);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--naslo-space-3),
+    #000 calc(100% - var(--naslo-space-3)),
+    transparent
+  );
+}
+
+.media-library-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-3);
+}
+
+.media-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--naslo-space-1);
+  text-align: left;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-2);
+  cursor: pointer;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  min-width: 0;
+  transition:
+    transform var(--naslo-motion-hover) var(--naslo-ease-out),
+    box-shadow var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.media-card:hover {
+  border-color: var(--naslo-color-border-strong);
+  box-shadow: var(--naslo-shadow-popover);
+  transform: translateY(-2px);
+}
+
+.media-row .media-card {
+  flex: 0 0 auto;
+  width: 160px;
+  scroll-snap-align: start;
+}
+
+.media-card-poster {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
+  background: var(--naslo-color-bg);
+  border-radius: var(--naslo-radius-md);
+  color: var(--naslo-color-border-strong);
+  overflow: hidden;
+}
+
+.media-card-poster-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.media-card-library .media-card-poster {
+  aspect-ratio: 16 / 9;
+}
+
+.media-card-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--naslo-color-border);
+  border-radius: 0 0 var(--naslo-radius-md) var(--naslo-radius-md);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.media-card-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--naslo-color-primary);
+}
+
+.media-card-badges {
+  position: absolute;
+  top: var(--naslo-space-1);
+  right: var(--naslo-space-1);
+  display: flex;
+  gap: var(--naslo-space-1);
+  z-index: 1;
+}
+
+/* Badge chips: a small frosted-surface pill so the glyph stays readable
+ * over any poster; the color channel (fav/played) rides the glyph. */
+.media-card-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--naslo-radius-pill);
+  background: color-mix(in srgb, var(--naslo-color-surface) 88%, transparent);
+  box-shadow: var(--naslo-shadow-raised);
+  color: var(--naslo-color-text);
+}
+
+.media-card-badge svg {
+  display: block;
+}
+
+.media-card-badge-fav {
+  color: var(--naslo-color-danger);
+}
+
+.media-card-badge-played {
+  color: var(--naslo-color-success);
+}
+
+.media-card-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-card-meta {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- home empty face ------------------------------------------------------- */
+
+.media-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  text-align: center;
+  border: var(--naslo-border-width) dashed var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-6);
+  margin: var(--naslo-space-3) 0;
+}
+
+.media-empty-art {
+  color: var(--naslo-color-border-strong);
+}
+
+.media-empty-title {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+}
+
+.media-empty-action {
+  margin-top: var(--naslo-space-1);
+}
+
+/* --- detail -------------------------------------------------------------- */
+
+.media-detail-backdrop {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--naslo-space-3);
+  overflow: hidden;
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-bg);
+  color: var(--naslo-color-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.media-detail-backdrop-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-detail-meta {
+  color: var(--naslo-color-text-muted);
+  margin: 0 0 var(--naslo-space-3);
+}
+
+.media-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+.media-btn {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  padding: var(--naslo-space-1) var(--naslo-space-3);
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+  min-height: var(--naslo-control-height);
+}
+
+.media-btn:hover {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.media-btn-primary {
+  background: var(--naslo-color-primary);
+  border-color: var(--naslo-color-primary);
+  color: var(--naslo-color-text-inverse);
+}
+
+.media-btn-primary:hover {
+  background: var(--naslo-color-primary-hover);
+}
+
+.media-btn-danger {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+}
+
+/* --- search -------------------------------------------------------------- */
+
+.media-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-md);
+  margin-bottom: var(--naslo-space-3);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+}
+
+/* --- player --------------------------------------------------------------- */
+
+.media-player-video {
+  width: 100%;
+  max-height: 70vh;
+  background: var(--naslo-palette-black);
+  border-radius: var(--naslo-radius-md);
+}
+
+/* --- admin ----------------------------------------------------------------- */
+
+.media-admin-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-2);
+}
+
+.media-admin-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  min-width: 0;
+}
+
+.media-admin-name {
+  font-weight: 600;
+}
+
+.media-admin-facts,
+.media-admin-refresh {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.media-admin-acl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-2);
+}
+
+.media-admin-acl-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.media-admin-acl-input {
+  flex: 1 1 240px;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+}
+
+.media-admin-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+.media-admin-scanstate {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.media-admin-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-3);
+  margin-top: var(--naslo-space-3);
+  max-width: 560px;
+}
+
+.media-admin-input {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-2);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.media-admin-form-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.media-admin-folder-row {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-1) 0;
+}
+
+.media-admin-folder {
+  flex: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-admin-mount {
+  flex: 1 1 200px;
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+}
+
+.media-more {
+  display: block;
+  margin: 0 auto var(--naslo-space-3);
+}
+
+/* --- browse controls (sort + playback-state filters) ---------------------- */
+
+.media-browse-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+}
+
+.media-browse-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  margin-bottom: var(--naslo-space-3);
+}
+
+.media-select {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  min-height: var(--naslo-control-height);
+}
+
+.media-browse-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-3);
+}
+
+.media-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* --- player settings ------------------------------------------------------- */
+
+.media-player-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+}
+
+.media-player-panel {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-2) var(--naslo-space-3) var(--naslo-space-3);
+  margin-bottom: var(--naslo-space-3);
+}
+
+.media-player-panel .media-select {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+}

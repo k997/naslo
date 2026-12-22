@@ -1,0 +1,2 @@
+Installed Packages
+dnf.noarch                         4.14.0-8.el9                          @System

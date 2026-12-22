@@ -1,0 +1,2 @@
+// Version identity must match the containing app for distribution.
+#include "../Flutter/Generated.xcconfig"

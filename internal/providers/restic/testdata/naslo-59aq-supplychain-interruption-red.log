@@ -1,0 +1,18 @@
+=== RUN   TestResticS3VerticalRealBinary
+    dockerorphans.go:203: docker-orphans: no nas-* compose stacks on host
+    dockerorphans.go:454: docker-orphans: no bare vertical containers in the sweep namespaces on host
+    s3_vertical_test.go:301: init: restic restic.init exited 1: {"message_type":"exit_error","code":1,"message":"Fatal: Fatal: create repository at s3:http://127.0.0.1:33338/naslo-vt-dd2e7620 failed: client.BucketExists: Get \"http://127.0.0.1:33338/naslo-vt-dd2e7620/?location=\": Connection closed by foreign host http://127.0.0.1:33338/naslo-vt-dd2e7620/?location=. Retry again."} (S3 server logs: No IAM service configured, enabling single account mode
+        ┌────────────────────────────────────────────────────────────────────┐
+        │                             VersityGW                              │
+        │Version v1.8.0, Build fd04bc1df2656298577b82667a4195c77f8c7563, BuildTime 2026-09-04T23:11:49Z│
+        │               (bound on host 0.0.0.0 and port 9000)                │
+        │                                                                    │
+        │Admin/S3 service listening on:                                      │
+        │  http://127.0.0.1:9000                                             │
+        │  http://[::1]:9000                                                 │
+        │  http://172.17.0.2:9000                                            │
+        └────────────────────────────────────────────────────────────────────┘)
+--- FAIL: TestResticS3VerticalRealBinary (2.00s)
+FAIL
+FAIL	naslo/internal/providers/restic	2.004s
+FAIL

@@ -1,0 +1,2 @@
+--- RUN: fusermount3 -u /mnt/agg
+RC=0

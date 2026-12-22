@@ -1,0 +1,29 @@
+===== LVM LVCREATE LINEAR 100%FREE (生产词形; 容器无 udev 的已知 quirk: -Zn 绕开,两形都钉) =====
+
+--- RUN: lvcreate --type linear -l 100%FREE -n data naslopintest
+  /dev/naslopintest/data: not found: device not cleared
+  Aborting. Failed to wipe start of new LV.
+RC=5
+NOTE: 若上方失败于 wipe start of new LV(dm 节点 quirk,doc.go 在案),下方 -Zn 容器形态逐字钉:
+
+--- RUN: lvcreate --type linear -Zn -l 100%FREE -n data naslopintest
+  WARNING: Logical volume naslopintest/data not zeroed.
+  Logical volume "data" created.
+RC=0
+
+--- RUN: lvs --reportformat json --units b -o lv_name,vg_name,lv_uuid,lv_size,lv_attr,lv_layout,segtype,lv_path,lv_dm_path
+  {
+      "report": [
+          {
+              "lv": [
+                  {"lv_name":"data", "vg_name":"naslopintest", "lv_uuid":"6eIyoc-tEG8-vVFc-zt2y-z8Zb-qNKW-Orfxsh", "lv_size":"1065353216B", "lv_attr":"-wi-a-----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/naslopintest/data", "lv_dm_path":"/dev/mapper/naslopintest-data"},
+                  {"lv_name":"data", "vg_name":"naslopintest", "lv_uuid":"6eIyoc-tEG8-vVFc-zt2y-z8Zb-qNKW-Orfxsh", "lv_size":"1065353216B", "lv_attr":"-wi-a-----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/naslopintest/data", "lv_dm_path":"/dev/mapper/naslopintest-data"}
+              ]
+          }
+      ]
+      ,
+      "log": [
+      ]
+  }
+RC=0
+

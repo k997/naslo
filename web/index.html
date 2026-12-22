@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>naslo</title>
+    <script>
+      // Pre-paint theme bootstrap (qna/07 §J): the persisted choice must
+      // hold BEFORE first styled paint, or dark users flash light. This
+      // mirrors theme.ts's storage key and built-in base fallback — the
+      // registry is not loaded yet, so only the two built-in bases are
+      // resolvable here (custom alias overrides land with the app
+      // bundle). Keep both files in sync; main.test.ts pins this block.
+      (function () {
+        try {
+          var id = localStorage.getItem("naslo.theme");
+          document.documentElement.dataset.theme = id === "dark" ? "dark" : "light";
+        } catch (e) {
+          /* storage unavailable: light stands. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

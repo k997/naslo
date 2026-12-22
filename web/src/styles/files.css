@@ -1,0 +1,2625 @@
+/*
+ * Files App + transfer panel styles (naslo-53j.3). Tokens only — no raw
+ * colors/spacing. Row height MUST match FILE_ROW_HEIGHT_PX (48px) in
+ * apps/filesApp/filesApp.ts: the virtual list positions rows at
+ * index * 48px. The grid view is NOT virtualized (fixed-row kernel only
+ * windows rows); it renders the loaded entries under an honest cap.
+ * Mono faces use --naslo-font-family-mono (tokens.css) — this section
+ * never hand-rolls a font stack. The transfer-panel segment below the
+ * marked line belongs to the desktop top bar and is untouched by the
+ * Files visual pass.
+ */
+
+.files-app {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  /* 窗口宽度自适应(container queries):紧凑布局按窗口容器宽度触发,
+   * 不按视口——宽屏上把 Files 窗口缩窄时(实测 520px 窗口在 1600px
+   * 视口下工具栏把「回收站」整块裁掉)同样要拿到侧栏顶置 + 工具栏
+   * 网格的紧凑形态。与 Dashboard 同款(inline-size 查询)。 */
+  container-type: inline-size;
+  background: var(--naslo-color-surface);
+}
+
+.files-sidebar {
+  display: flex;
+  flex: 0 0 216px;
+  flex-direction: column;
+  gap: var(--naslo-space-3);
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--naslo-space-4) var(--naslo-space-2);
+  border-right: var(--naslo-border-width) solid var(--naslo-color-border);
+  background: color-mix(in srgb, var(--naslo-color-bg) 64%, var(--naslo-color-surface));
+}
+
+.files-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  padding: 0 var(--naslo-space-2) var(--naslo-space-2);
+  color: var(--naslo-color-text);
+  font-weight: 600;
+}
+
+.files-sidebar-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--naslo-color-primary);
+}
+
+.files-sidebar-section-title {
+  padding: 0 var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+}
+
+.files-root-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.files-location {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--naslo-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--naslo-radius-md);
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  font: inherit;
+  font-size: var(--naslo-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-location:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.files-location.is-active {
+  background: var(--naslo-fill-selected);
+  color: var(--naslo-color-primary);
+  font-weight: 600;
+}
+
+.files-location:disabled {
+  cursor: progress;
+}
+
+.files-location-icon {
+  display: inline-flex;
+  flex: none;
+  color: currentColor;
+}
+
+.files-location-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-root-empty,
+.files-roots-error {
+  margin: 0;
+  padding: var(--naslo-space-2);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.files-roots-error {
+  color: var(--naslo-color-danger);
+}
+
+.files-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* naslo-9o28c: 选中操作条的 overlay 宿主——选择出现/消失不再挤推列表
+   * (旧布局下首击选中让列表整体下移 52px,双击打开的第二击落空,e2e
+   * doc-edit 两腿实证;真实用户的标准双击同样会挂)。Finder 的悬浮操作
+   * 条模式:列表占满,条浮在底部。 */
+  position: relative;
+}
+
+/* Toolbar: one compact flush row — crumbs are the single path surface on
+ * the left (they truncate, never wrap), the actions sit right as a quiet
+ * icon group with upload as the one filled primary. */
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--naslo-space-2);
+  /* The window body is flush for app surfaces (base.css); the toolbar
+   * owns its inset. */
+  padding: var(--naslo-space-2) var(--naslo-space-4);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.files-toolbar-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--naslo-space-2);
+}
+
+/* --- window-width awareness (container queries) -------------------------------
+ * 紧凑布局按「窗口容器宽度」触发,不按视口。这套规则原来是视口查询
+ * (@media max-width: 520px),对宽屏上可缩放的文件窗口永不生效:实测
+ * 1600px 视口下 520px 宽的窗口,工具栏 nowrap 把「回收站」整块裁掉。
+ * .files-app 是查询容器(见其 container-type);app 根元素自身的规则
+ * (列翻转)由 .window-body 祖先容器驱动(base.css),app 内部后代
+ * 仍按 .files-app 容器解析——两层宽度一致,语义不漂移。 */
+@container (width <= 680px) {
+  /* 结构层:侧栏顶置成横条、工具栏转两行网格。680px = 侧栏 216px +
+   * 工具栏内容约 432px + 边框内衬——低于它,nowrap 工具栏在侧栏旁
+   * 再也放不下。此规则查询的是 .window-body(祖先容器)——容器查询
+   * 匹配不了容器自身,没有 window-body 这层容器时这里是死规则
+ * (naslo-9o28c:390px 移动端实证)。 */
+  .files-app {
+    flex-direction: column;
+  }
+
+  .files-sidebar {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--naslo-space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--naslo-space-2) var(--naslo-space-3);
+    border-right: none;
+    border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  }
+
+  .files-sidebar-brand,
+  .files-sidebar-section-title {
+    display: none;
+  }
+
+  .files-root-nav {
+    flex-direction: row;
+    flex: 1 1 auto;
+    gap: var(--naslo-space-2);
+    overflow-x: auto;
+  }
+
+  .files-location {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0 var(--naslo-space-3);
+  }
+
+  .files-main {
+    flex: 1 1 auto;
+  }
+
+  .files-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--naslo-space-1);
+    padding: var(--naslo-space-2) var(--naslo-space-3);
+  }
+
+  .files-crumbs {
+    min-height: var(--naslo-control-height-relaxed);
+  }
+
+  .files-toolbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: var(--naslo-space-2);
+  }
+
+  .files-archive-toolbar {
+    gap: var(--naslo-space-2);
+    padding: var(--naslo-space-2) var(--naslo-space-3);
+  }
+
+  .files-archive-configure {
+    min-width: 144px;
+  }
+}
+
+/* 手机 chrome:触达高度、隐藏次要列、底部 sheet 形态的归档对话框。
+ * 100% 上限让 sheet 永不高出所在窗口(对话框已被 .files-app 的布局
+ * 包含成为包含块,百分比解析到窗口高度)——矮窗口里不再溢出窗沿。 */
+@container (width <= 520px) {
+  .files-archive-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(84dvh, 720px, 100%);
+    margin: 0;
+    padding: var(--naslo-space-6) var(--naslo-space-4) calc(var(--naslo-space-4) + env(safe-area-inset-bottom));
+    border-radius: var(--naslo-radius-xl) var(--naslo-radius-xl) 0 0;
+    border-bottom: 0;
+  }
+
+  .files-archive-dialog-actions {
+    display: flex;
+    justify-content: stretch;
+  }
+
+  .files-archive-dialog-actions > button {
+    flex: 1 1 0;
+    padding-inline: var(--naslo-space-2);
+  }
+
+  .files-archive-dismiss {
+    margin-right: 0;
+  }
+
+  .files-upload,
+  .files-upload-folder {
+    min-height: 44px;
+    padding: 0 var(--naslo-space-3);
+  }
+
+  /* 文字动词与上传同升触达高度;actions 行允许按整钮换行(naslo-9o28c
+   * 移动端实证:390px 下四个钮挤一行,文字被逐字竖排)。 */
+  .files-write-new-folder,
+  .files-write-new-file,
+  .files-toolbar-trash {
+    min-height: 44px;
+  }
+
+  .files-toolbar-actions {
+    flex-wrap: wrap;
+  }
+
+  .files-reload,
+  .files-view-btn,
+  .files-hidden-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .files-row {
+    height: 48px;
+    min-height: 48px;
+    gap: var(--naslo-space-2);
+    padding: 0 var(--naslo-space-2);
+  }
+
+  .files-selection-control {
+    width: 44px;
+    height: 44px;
+  }
+
+  .files-entry-actions {
+    width: auto;
+    gap: 0;
+  }
+
+  .files-entry-download,
+  .files-entry-preview {
+    width: 44px;
+    height: 44px;
+  }
+
+  .files-entry-download svg,
+  .files-entry-preview svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .files-entry-size,
+  .files-entry-modtime {
+    display: none;
+  }
+
+  /* 列头随列走(naslo-g30og):窄容器下列被收起,对应列头也收起。 */
+  .files-list-header-size,
+  .files-list-header-mtime,
+  .files-list-header-actions-spacer {
+    display: none;
+  }
+
+  .files-list-header {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .files-list-header-cell {
+    padding: var(--naslo-space-2) 0;
+    font-size: var(--naslo-font-size-sm);
+  }
+
+  .files-entry-download,
+  .files-entry-preview {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.files-crumbs {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.files-crumb {
+  flex: none;
+  background: transparent;
+  color: var(--naslo-color-primary);
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-1);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-crumb:hover {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-primary-hover);
+}
+
+/* 上一级(naslo-9o28c):与 reload/view-btn 同款的安静图标钮;根目录时
+ * 由渲染层置 hidden(路径事实),不靠 CSS 藏。 */
+.files-parent-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-parent-btn:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.files-parent-btn:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* 深路径折叠(naslo-9o28c):根 crumb 是唯一可收缩的面包屑——它沉到
+ * "s…" 也仍可点回根;末段(当前层)与中间层永不被裁(flex:none)。
+ * 容器整体 overflow:hidden 已有,收缩只发生在根段,信息不丢(title)。 */
+.files-crumb-root {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.files-select-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: var(--naslo-border-width) solid transparent;
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-select-all:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+/* 部分选中态:图标染上主色是可感的中间态(aria-pressed 仍只表达全选
+ * 成立;颜色不是唯一载体——title 与 pressed 态并存)。 */
+.files-select-all[data-partial="true"] {
+  color: var(--naslo-color-primary);
+}
+
+.files-select-all[aria-pressed="true"] {
+  background: var(--naslo-fill-selected);
+  color: var(--naslo-color-primary);
+  border-color: var(--naslo-color-primary);
+}
+
+.files-select-all:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* 列表计数行(naslo-9o28c):一行小字,占据最小高度,列表区域的
+ * "有多少项"从数行数变成读一行。 */
+.files-listmeta {
+  flex: none;
+  padding: var(--naslo-space-1) var(--naslo-space-4);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+/* 行键盘可达(naslo-9o28c):行/卡获得 tabindex 后的可见焦点环——
+ * 与行内图标的 focus-visible 同一 ring 词汇。 */
+.files-row:focus-visible,
+.files-grid-card:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.files-crumb-sep {
+  flex: none;
+  color: var(--naslo-color-text-muted);
+}
+
+/* The verbatim path line is no longer a visible duplicate of the crumbs;
+ * the code node stays as the screen-reader surface and the pinned legacy
+ * testid (registry/desktop tests) — visually hidden, still in the a11y
+ * tree. */
+.files-path {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.files-path-value {
+  font-family: var(--naslo-font-family-mono);
+  color: var(--naslo-color-text);
+}
+
+/* 目录内即时过滤输入(naslo-btdnk):工具栏内的紧凑输入,与视图切换钮
+ * 同高;聚焦可见性走 base.css 的全局 :focus-visible 描边,不另造规则。 */
+.files-filter-input {
+  box-sizing: border-box;
+  flex: 0 1 160px;
+  width: 160px;
+  min-width: 0;
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-filter-input::placeholder {
+  color: var(--naslo-color-text-muted);
+}
+
+/* Toolbar actions: shared quiet-control face (naslo-l0be fills), 28px —
+ * control height minus one space step — keeps the bar dense. */
+.files-reload,
+.files-view-btn,
+.files-hidden-toggle,
+.files-sort-key,
+.files-sort-dir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-1);
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-reload:hover,
+.files-view-btn:hover,
+.files-hidden-toggle:hover,
+.files-sort-key:hover,
+.files-sort-dir:hover {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.files-reload:active,
+.files-view-btn:active,
+.files-hidden-toggle:active,
+.files-sort-key:active,
+.files-sort-dir:active {
+  background: var(--naslo-fill-active);
+}
+
+.files-view-group {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--naslo-space-1);
+}
+
+/* 列表排序控件(naslo-nub6p):键下拉与方向词按钮共用上面安静控件脸;
+ * select 需要横向内距与右侧箭头间隙。方向是文本按钮,不并入 44px 触屏
+ * 方块规则(文字会被裁掉),紧凑行由 .files-toolbar-actions 的 wrap 承接。 */
+.files-sort-key {
+  padding: 0 var(--naslo-space-2);
+  color: var(--naslo-color-text);
+}
+
+.files-sort-key:hover,
+.files-sort-key:active {
+  color: var(--naslo-color-text);
+}
+
+/* Active segment: the shared accent selection wash. */
+.files-view-btn.is-active {
+  background: var(--naslo-fill-selected);
+  color: var(--naslo-color-primary);
+}
+
+/* 隐藏文件开关的 pressed 态(naslo-btdnk):与 is-active 同一 selection
+ * wash——状态由 aria-pressed + 动作文案承载,颜色只是顺带的第三通道。 */
+.files-hidden-toggle[aria-pressed="true"] {
+  background: var(--naslo-fill-selected);
+  color: var(--naslo-color-primary);
+}
+
+.files-upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-3);
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+/* 上传文件夹(naslo-398yo):与上传同一主色动词脸,只承载选择器入口
+ * (webkitdirectory);不加更重的视觉层级——它是同一上传动作的另一种
+ * 选择方式,不是第二个产品动词。 */
+.files-upload-folder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-upload-folder:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+  border-color: var(--naslo-color-border-strong);
+}
+
+.files-upload-folder:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* 工具栏文字动词(新建文件夹/新建文件/回收站, naslo-9o28c):此前零样式,
+ * 渲染成浏览器默认按钮脸——与相邻的 上传/视图组/刷新 完全两种质感;
+ * 且无 nowrap,窄窗口下 CJK 文字逐字竖排(实机截图取证)。统一为中性
+ * 控件(与 .files-archive-cancel 同脸),文字永不断行。 */
+.files-write-new-folder,
+.files-write-new-file,
+.files-toolbar-trash {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--naslo-motion-hover) var(--naslo-ease-out),
+    border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-write-new-folder:hover:not(:disabled),
+.files-write-new-file:hover:not(:disabled),
+.files-toolbar-trash:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+  border-color: var(--naslo-color-border-strong);
+}
+
+.files-write-new-folder:disabled,
+.files-write-new-file:disabled,
+.files-toolbar-trash:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.files-upload:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+.files-reload:focus-visible,
+.files-upload:focus-visible,
+.files-upload-folder:focus-visible,
+.files-view-btn:focus-visible,
+.files-hidden-toggle:focus-visible,
+.files-write-new-folder:focus-visible,
+.files-write-new-file:focus-visible,
+.files-toolbar-trash:focus-visible,
+.files-crumb:focus-visible,
+.files-entry-download:focus-visible,
+.files-entry-preview:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.files-upload-input {
+  display: none;
+}
+
+.files-archive-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  /* naslo-9o28c: 悬浮于列表底部(不再参与 flex 挤推)。与 write bar 双双
+   * 可见时按槽位竖排(archive 在下、write 在上),单条可见时不重叠。 */
+  position: absolute;
+  left: var(--naslo-space-3);
+  right: var(--naslo-space-3);
+  bottom: var(--naslo-space-3);
+  z-index: 20;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  box-shadow: var(--naslo-shadow-popover);
+}
+
+.files-selection-count {
+  flex: 0 0 auto;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+}
+
+.files-archive-field select,
+.files-archive-save-path {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  max-width: 100%;
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-archive-save-path {
+  font-family: var(--naslo-font-family-mono);
+}
+
+.files-archive-create,
+.files-archive-cancel,
+.files-archive-dismiss,
+.files-archive-configure {
+  min-height: 44px;
+  padding: 0 var(--naslo-space-3);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.files-archive-configure {
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+  font-weight: 600;
+}
+
+.files-archive-configure:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+.files-archive-create {
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+  font-weight: 600;
+}
+
+.files-archive-create:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+.files-archive-cancel {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.files-archive-cancel:hover:not(:disabled) {
+  background: var(--naslo-fill-active);
+}
+
+.files-archive-create:disabled,
+.files-archive-cancel:disabled,
+.files-archive-configure:disabled,
+.files-archive-field select:disabled,
+.files-archive-save-path:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.files-archive-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  /* 100% 上限:对话框已被 .files-app 的布局包含(container-type 的副作
+   * 用),百分比解析到窗口高度——窗口比视口矮时对话框不再溢出窗沿。 */
+  max-height: min(82vh, 680px, 100%);
+  overflow: auto;
+  padding: var(--naslo-space-6);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-xl);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  box-shadow: var(--naslo-shadow-window-active);
+}
+
+.files-archive-dialog::backdrop {
+  background: var(--naslo-scrim);
+  backdrop-filter: blur(3px);
+}
+
+.files-archive-dialog[open] {
+  display: grid;
+  gap: var(--naslo-space-4);
+}
+
+.files-archive-dialog-head h2 {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+}
+
+.files-archive-dialog-count {
+  margin: calc(var(--naslo-space-3) * -1) 0 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-archive-field {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.36fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--naslo-space-3);
+  min-width: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-archive-field[hidden] {
+  display: none;
+}
+
+.files-archive-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+  padding-top: var(--naslo-space-2);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.files-archive-dismiss {
+  margin-right: auto;
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+}
+
+.files-archive-dismiss:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.files-archive-status {
+  margin: 0;
+  padding: 0 var(--naslo-space-3);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.files-archive-status-summary {
+  margin: var(--naslo-space-2) 0;
+  color: var(--naslo-color-text);
+}
+
+/* naslo-ndr9.c: the polite live line (terminal/error copy only) shares the
+ * summary line's rhythm. Both lines stay permanently mounted — never
+ * display:none — so the live region announces reliably; an EMPTY line
+ * collapses to zero footprint through the margin reset instead (an empty
+ * block generates no line boxes). */
+.files-archive-status-live {
+  margin: var(--naslo-space-2) 0;
+  color: var(--naslo-color-text);
+}
+
+.files-archive-status-summary:empty,
+.files-archive-status-live:empty {
+  margin: 0;
+}
+
+.files-archive-status .naslo-refusal {
+  margin: var(--naslo-space-2) 0;
+  padding: var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-inline-start: 3px solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+}
+
+.files-archive-status[hidden] {
+  display: none;
+}
+
+.files-error {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: 0;
+  font-size: var(--naslo-font-size-sm);
+  word-break: break-word;
+}
+
+.files-error .naslo-refusal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--naslo-space-1) var(--naslo-space-2);
+  margin: 0;
+  padding: var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-inline-start: 3px solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  box-shadow: none;
+}
+
+.files-error .naslo-refusal-message,
+.files-error .naslo-refusal-action {
+  margin: 0;
+}
+
+.files-error .naslo-refusal-message {
+  font-weight: 600;
+}
+
+.files-error .naslo-refusal-action,
+.files-error .naslo-refusal-details summary {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-app .naslo-refusal-raw {
+  display: none;
+}
+
+.files-app .naslo-refusal-retry {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-height: var(--naslo-control-height-relaxed);
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.files-app .naslo-refusal-details {
+  grid-column: 1 / -1;
+}
+
+.files-status {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* Empty states (empty directory AND no-storage share the grammar):
+ * centered artwork + copy + front CTA (fnOS reference: the empty state IS
+ * the first unlocked step). The [hidden] restatement beats the class
+ * display on purpose — the UA [hidden] rule loses to any class display
+ * value. */
+.files-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-3);
+  padding: var(--naslo-space-6) var(--naslo-space-4);
+  text-align: center;
+}
+
+.files-empty-state[hidden] {
+  display: none;
+}
+
+.files-empty-art {
+  color: var(--naslo-color-text-muted);
+  opacity: 0.6;
+}
+
+.files-empty-cta {
+  height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-3);
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+  border: none;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.files-empty-cta:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+}
+
+.files-empty-cta:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: default;
+}
+
+.files-empty-cta:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.files-list {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+}
+
+.files-list[hidden] {
+  display: none;
+}
+
+.files-page-continuation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-3);
+  margin: var(--naslo-space-2) 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-page-continuation[hidden] {
+  display: none;
+}
+
+.files-page-continuation-button {
+  flex: 0 0 auto;
+}
+
+.files-list-sizer {
+  min-height: 1px;
+}
+
+/* Row height MUST stay 48px (FILE_ROW_HEIGHT_PX in filesApp.ts — the
+ * virtual list positions rows at index * 48px). Every row hovers with the
+ * shared wash (naslo-l0be) — files carry hover-revealed actions, not
+ * just the navigable dirs. */
+.files-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  min-height: 48px;
+  gap: var(--naslo-space-2);
+  padding: 0 var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  border-bottom: var(--naslo-border-width) solid color-mix(in srgb, var(--naslo-color-border) 55%, transparent);
+  line-height: 1;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-row:hover {
+  background: var(--naslo-fill-hover);
+}
+
+/* 列头(naslo-g30og):排序的装配点。布局与行同构(复选框列宽 + 名称
+ * flex + 右对齐大小/时间 + 动作列宽),方向箭头只作辅助——激活列加粗,
+ * aria-sort 承载语义。 */
+.files-list-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--naslo-space-2);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  font-size: var(--naslo-font-size-xs);
+}
+
+.files-list-header-spacer {
+  flex: none;
+  width: 44px; /* the selection-control column */
+}
+
+.files-list-header-actions-spacer {
+  flex: none;
+  width: 52px; /* the reserved actions slot */
+}
+
+.files-list-header-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  background: transparent;
+  border: none;
+  padding: var(--naslo-space-1) 0;
+  color: var(--naslo-color-text-muted);
+  font-family: var(--naslo-font-family-ui);
+  font-size: var(--naslo-font-size-xs);
+  cursor: pointer;
+}
+
+.files-list-header-cell:hover {
+  color: var(--naslo-color-text);
+}
+
+.files-list-header-cell:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.files-list-header-cell.is-active {
+  color: var(--naslo-color-text);
+  font-weight: 600;
+}
+
+.files-list-header-name {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.files-list-header-size {
+  min-width: 64px;
+  justify-content: flex-end;
+}
+
+.files-list-header-mtime {
+  flex: none;
+}
+
+.files-list-header-arrow {
+  min-width: 1em;
+  text-align: center;
+}
+
+.files-row[data-selected="true"],
+.files-grid-card[data-selected="true"] {
+  background: var(--naslo-fill-selected);
+}
+
+/* 剪贴板剪切态(naslo-g30og):待移走的行/卡片淡化——桌面「这些将离开」
+ * 线索;复制不淡化(复制不清空来源)。 */
+.files-row-cut,
+.files-grid-card.files-row-cut {
+  opacity: 0.55;
+}
+
+.files-row[data-selected="true"] .files-entry-name {
+  color: var(--naslo-color-text);
+  font-weight: 600;
+}
+
+.files-grid-card[data-selected="true"] .files-entry-name {
+  color: var(--naslo-color-text);
+  font-weight: 600;
+}
+
+.files-row-dir {
+  cursor: pointer;
+}
+
+.files-app[data-actions-available="false"] .files-row-dir {
+  cursor: default;
+}
+
+/* Row type icon (folder/file) — the row's identity marker when no
+ * thumbnail cell exists. */
+.files-entry-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--naslo-color-text-muted);
+}
+
+.files-selection-control {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.files-archive-entry-select {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--naslo-color-primary);
+  cursor: pointer;
+}
+
+.files-archive-entry-select:disabled {
+  cursor: not-allowed;
+}
+
+.files-selection-control:has(.files-archive-entry-select:disabled) {
+  cursor: not-allowed;
+}
+
+.files-archive-entry-select:focus-visible,
+.files-archive-field select:focus-visible,
+.files-archive-save-path:focus-visible,
+.files-archive-create:focus-visible,
+.files-archive-cancel:focus-visible,
+.files-archive-configure:focus-visible,
+.files-archive-dismiss:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.files-entry-icon-dir {
+  color: var(--naslo-color-primary);
+}
+
+.files-entry-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--naslo-color-text);
+  font-family: var(--naslo-font-family-ui);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 500;
+}
+
+.files-row-dir .files-entry-name {
+  color: var(--naslo-color-primary);
+}
+
+:root[data-theme="dark"] .files-location.is-active,
+:root[data-theme="dark"] .files-crumb,
+:root[data-theme="dark"] .files-row-dir .files-entry-name {
+  color: var(--naslo-color-primary-hover);
+}
+
+.files-entry-size,
+.files-entry-modtime {
+  flex: none;
+  color: var(--naslo-color-text-muted);
+  font-family: var(--naslo-font-family-mono);
+  white-space: nowrap;
+}
+
+.files-entry-size {
+  min-width: 64px;
+  text-align: right;
+}
+
+/* Reserved actions slot (2×22px buttons + gap): identical width on dirs
+ * (empty) and files, so the modTime column stays aligned across rows. */
+.files-entry-actions {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--naslo-space-1);
+  width: 52px;
+}
+
+/* Inline row actions: quiet icon buttons revealed by row hover or
+ * keyboard focus-within (opacity keeps them tab-reachable; pointer-events
+ * keeps the hidden state from stealing clicks). */
+.files-entry-download,
+.files-entry-preview,
+.files-entry-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--naslo-motion-hover) var(--naslo-ease-out),
+    background var(--naslo-motion-hover) var(--naslo-ease-out),
+    color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-entry-download:hover,
+.files-entry-preview:hover,
+.files-entry-share:hover {
+  background: var(--naslo-fill-hover);
+  color: var(--naslo-color-text);
+}
+
+.files-row:hover .files-entry-download,
+.files-row:hover .files-entry-preview,
+.files-row:hover .files-entry-share,
+.files-row:focus-within .files-entry-download,
+.files-row:focus-within .files-entry-preview,
+.files-row:focus-within .files-entry-share {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.files-entry-download:disabled,
+.files-entry-preview:disabled,
+.files-entry-share:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* --- grid view (loaded entries, honest cap) -------------------------------- */
+
+.files-grid {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+}
+
+.files-grid[hidden] {
+  display: none;
+}
+
+.files-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--naslo-space-2);
+  align-content: start;
+  padding: var(--naslo-space-3);
+}
+
+.files-grid-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-1);
+  border-radius: var(--naslo-radius-md);
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-grid-card:hover {
+  background: var(--naslo-fill-hover);
+}
+
+.files-grid-card.is-clickable {
+  cursor: pointer;
+}
+
+.files-grid-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-bg);
+  color: var(--naslo-color-text-muted);
+  overflow: hidden;
+}
+
+.files-grid-card-dir .files-grid-thumb {
+  color: var(--naslo-color-primary);
+}
+
+/* The row thumbnail cell fills the card's thumb ground edge to edge. */
+.files-grid-thumb .files-entry-thumb {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.files-grid-name {
+  font-size: var(--naslo-font-size-sm);
+  line-height: var(--naslo-line-height);
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.files-grid-card .files-entry-download,
+.files-grid-card .files-entry-share {
+  position: absolute;
+  top: var(--naslo-space-1);
+  right: var(--naslo-space-1);
+  background: var(--naslo-color-surface);
+}
+
+.files-grid-card .files-selection-control {
+  position: absolute;
+  top: var(--naslo-space-2);
+  left: var(--naslo-space-2);
+  z-index: 1;
+}
+
+.files-grid-card:hover .files-entry-download,
+.files-grid-card:hover .files-entry-share,
+.files-grid-card:focus-within .files-entry-download,
+.files-grid-card:focus-within .files-entry-share {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.files-grid-note {
+  margin: 0;
+  padding: 0 var(--naslo-space-3) var(--naslo-space-3);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-grid-note[hidden] {
+  display: none;
+}
+
+/* --- preview / thumbnails (naslo-d9x.8) ------------------------------------ */
+
+.files-entry-thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  overflow: hidden;
+  background: var(--naslo-color-surface-raised);
+}
+
+.files-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.files-thumb-failed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--naslo-color-danger);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 700;
+  cursor: help;
+}
+
+.files-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-2);
+  max-height: 60%;
+  overflow: auto;
+}
+
+.files-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--naslo-space-2);
+}
+
+.files-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--naslo-font-family-mono);
+  color: var(--naslo-color-text-muted);
+}
+
+.files-preview-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 24px;
+  width: 24px;
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.files-preview-close:hover {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.files-preview-close:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.files-preview-body {
+  min-height: 0;
+}
+
+.files-preview-media {
+  max-width: 100%;
+  max-height: 40vh;
+  display: block;
+}
+
+/* 图片交互舞台(naslo-btdnk):overflow hidden 的全宽舞台承载缩放/手势
+ * 变换;图片居中,transform 由 previewStage 直接写 style(过渡只在
+ * snap-back 时开,拖拽跟手时为零延迟)。 */
+.files-preview-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+  min-height: 120px;
+  touch-action: none; /* 手势面:指针事件独占,浏览器不再翻译触摸滚动 */
+}
+
+.files-preview-stage-img {
+  max-width: 100%;
+  max-height: 40vh;
+  user-select: none;
+  will-change: transform;
+}
+
+/* 画廊导航(naslo-btdnk):头部的 prev/n-N/next 紧凑组;单图时整组隐藏。 */
+.files-preview-gallery {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--naslo-space-1);
+}
+
+.files-preview-gallery[hidden] {
+  display: none;
+}
+
+.files-preview-gallery-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 24px;
+  width: 24px;
+  padding: 0;
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-preview-gallery-btn:hover:not(:disabled) {
+  background: var(--naslo-fill-hover);
+}
+
+.files-preview-gallery-btn:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.files-preview-gallery-pos {
+  flex: none;
+  min-width: 3ch;
+  text-align: center;
+  font-size: var(--naslo-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--naslo-color-text-muted);
+}
+
+/* 音频窗内播放(naslo-btdnk):原生控件全宽;max-height 对无固高的
+ * <audio> 无意义,只留宽度纪律。 */
+.files-preview-audio {
+  width: 100%;
+  max-height: none;
+}
+
+.files-preview-text {
+  margin: 0;
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.files-preview-error {
+  margin: 0;
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  background: var(--naslo-color-danger-bg);
+  color: var(--naslo-color-danger);
+  border: var(--naslo-border-width) solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  word-break: break-word;
+}
+
+/* --- transfer panel (desktop shell task-bar entry, naslo-ipv9) ---------- */
+
+/* The entry lives IN the desktop top bar (the task bar that hosts the task
+ * center / notification center buttons); the panel hangs below it on the
+ * SAME overlay layer (z-index 5000, styles/base.css precedent). */
+.transfer-root {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.transfer-badge {
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+}
+
+.transfer-badge[hidden] {
+  display: none;
+}
+
+/* Drops from the SHELL root (naslo-9o28c: the panel moved out of the
+ * topbar's z 20 stacking context — its z 5000 could never compete with the
+ * windows' unbounded inline z). The task center / notification panels hang
+ * from top:52px right:12px on the shared anchor; the transfer panel now
+ * presents the same face from the same anchor. */
+.transfer-panel {
+  top: 52px;
+  right: var(--naslo-space-3);
+  width: min(360px, calc(100vw - 2 * var(--naslo-space-3)));
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  padding: var(--naslo-space-3);
+}
+
+.transfer-panel[hidden] {
+  display: none;
+}
+
+.transfer-empty[hidden] {
+  display: none;
+}
+
+.transfer-list {
+  gap: var(--naslo-space-2);
+}
+
+.transfer-item {
+  padding: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  display: grid;
+  gap: var(--naslo-space-1);
+}
+
+.transfer-item[data-state="uncertain"],
+.transfer-item[data-state="failed"] {
+  border-color: var(--naslo-color-danger);
+}
+
+.transfer-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--naslo-space-2);
+}
+
+.transfer-kind {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--naslo-color-text-muted);
+}
+
+.transfer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.transfer-state {
+  flex: none;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+.transfer-item[data-state="committed"] .transfer-state {
+  color: var(--naslo-color-success);
+}
+
+.transfer-item[data-state="uncertain"] .transfer-state,
+.transfer-item[data-state="failed"] .transfer-state {
+  color: var(--naslo-color-danger);
+}
+
+.transfer-progress-track {
+  height: 6px;
+  background: var(--naslo-color-surface-raised);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  overflow: hidden;
+}
+
+.transfer-progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--naslo-color-primary);
+  transition: width 120ms linear;
+}
+
+.transfer-item[data-state="committed"] .transfer-progress-fill {
+  background: var(--naslo-color-success);
+}
+
+.transfer-item[data-state="uncertain"] .transfer-progress-fill {
+  background: var(--naslo-color-danger);
+}
+
+.transfer-error {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-danger);
+  word-break: break-word;
+}
+
+.transfer-uncertain-hint {
+  font-weight: 600;
+}
+
+/* naslo-kri7: the handle-lost note on a restored record — informational
+ * (muted meta styling), unlike the danger-colored refusal line. */
+.transfer-restored-note {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  word-break: break-word;
+}
+
+.transfer-item-actions {
+  justify-content: flex-end;
+}
+
+.transfer-action:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}
+
+/* naslo-tijz write plane: selection action bar (rename/delete/move/copy),
+ * status lines, and the destination dialog. Shapes mirror the archive
+ * family above (same tokens) — one visual language for the files
+ * toolbar stack. */
+.files-write-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  /* naslo-9o28c: 悬浮槽位在 archive 条之上(两者同因选中出现)。 */
+  position: absolute;
+  left: var(--naslo-space-3);
+  right: var(--naslo-space-3);
+  bottom: calc(var(--naslo-space-3) + 60px);
+  z-index: 20;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  box-shadow: var(--naslo-shadow-popover);
+}
+
+.files-write-toolbar button {
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-3);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.files-write-toolbar button:hover:not(:disabled) {
+  background: var(--naslo-color-surface-hover, var(--naslo-color-surface));
+}
+
+.files-write-toolbar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.files-write-delete {
+  color: var(--naslo-color-danger, var(--naslo-color-text));
+}
+
+.files-write-status {
+  display: grid;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+.files-write-status p {
+  margin: 0;
+}
+
+.files-write-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(82vh, 680px);
+  overflow: auto;
+  padding: var(--naslo-space-6);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-xl);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  box-shadow: var(--naslo-shadow-window-active);
+}
+
+.files-write-dialog::backdrop {
+  background: var(--naslo-scrim);
+  backdrop-filter: blur(3px);
+}
+
+.files-write-dialog[open] {
+  display: grid;
+  gap: var(--naslo-space-4);
+}
+
+.files-write-dialog-head h2 {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+  font-weight: 600;
+}
+
+.files-write-field {
+  display: grid;
+  gap: var(--naslo-space-1);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+.files-write-field select,
+.files-write-dest-path {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  max-width: 100%;
+  padding: 0 var(--naslo-space-2);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-write-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--naslo-space-2);
+}
+
+.files-write-dialog-actions button {
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-1));
+  padding: 0 var(--naslo-space-3);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+/* naslo-s5747: the move/copy destination picker inside the write dialog —
+ * semantics line (verb + count → browsed directory verbatim), the mini
+ * directory browser (crumbs + 32px rows in a ~200px scroll box), and the
+ * collapsed Advanced fallback. All tokens, one visual language with the
+ * dialog family above. */
+.files-write-dialog-target {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.files-write-dialog-target-dir {
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text);
+}
+
+.files-write-dest-browser {
+  display: grid;
+  gap: var(--naslo-space-2);
+  min-width: 0;
+}
+
+.files-write-dest-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  min-width: 0;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-write-dest-crumbs button {
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-3));
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-write-dest-crumbs button:hover {
+  background: var(--naslo-color-surface-hover, var(--naslo-color-surface));
+}
+
+.files-write-dest-crumbs button[aria-current="true"] {
+  background: var(--naslo-fill-selected);
+}
+
+.files-write-dest-crumb-sep {
+  color: var(--naslo-color-text-muted);
+}
+
+.files-write-dest-list {
+  box-sizing: border-box;
+  height: 200px;
+  overflow-y: auto;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-1);
+}
+
+.files-write-dest-dir {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.files-write-dest-dir:hover,
+.files-write-dest-dir:focus-visible {
+  background: var(--naslo-fill-selected);
+}
+
+.files-write-dest-dir-icon {
+  display: inline-flex;
+  color: var(--naslo-color-text-muted);
+}
+
+.files-write-dest-dir-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-write-dest-empty,
+.files-write-dest-partial {
+  margin: 0;
+  padding: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+}
+
+.files-write-dest-advanced {
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding-top: var(--naslo-space-2);
+}
+
+.files-write-dest-advanced-summary {
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text-muted);
+  cursor: pointer;
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-2));
+  display: flex;
+  align-items: center;
+}
+
+.files-write-dest-advanced .files-write-field {
+  margin-top: var(--naslo-space-2);
+}
+
+/* naslo-s5747: the properties dialog — the write-dialog vocabulary with a
+ * definition-list body; the path row is mono verbatim wire. */
+.files-properties-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(82vh, 680px);
+  overflow: auto;
+  padding: var(--naslo-space-6);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-xl);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  box-shadow: var(--naslo-shadow-window-active);
+}
+
+.files-properties-dialog::backdrop {
+  background: var(--naslo-scrim);
+  backdrop-filter: blur(3px);
+}
+
+.files-properties-dialog[open] {
+  display: grid;
+  gap: var(--naslo-space-4);
+}
+
+.files-properties-body {
+  min-width: 0;
+}
+
+.files-properties-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--naslo-space-2) var(--naslo-space-3);
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+}
+
+.files-properties-label {
+  color: var(--naslo-color-text-muted);
+}
+
+.files-properties-value {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.files-properties-path {
+  font-family: var(--naslo-font-family-mono);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* --- document surface (naslo-ajyh): the in-window 打开文件 view --------- */
+
+.files-doc-host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.files-doc-host[hidden] {
+  display: none;
+}
+
+.files-doc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  min-height: 0;
+  flex: 1;
+}
+
+.files-doc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  flex-wrap: wrap;
+}
+
+.files-doc-back {
+  min-width: calc(var(--naslo-control-height));
+  min-height: var(--naslo-control-height);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.files-doc-back:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.files-doc-title {
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  color: var(--naslo-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 40%;
+}
+
+.files-doc-extras {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  margin-left: auto;
+}
+
+.files-doc-tool {
+  min-height: var(--naslo-control-height);
+  min-width: calc(var(--naslo-control-height) - var(--naslo-space-2));
+  padding: 0 var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.files-doc-tool[hidden] {
+  display: none;
+}
+
+.files-doc-zoom-label {
+  font-size: var(--naslo-font-size-xs);
+  color: var(--naslo-color-text-muted, var(--naslo-color-text));
+  min-width: 5.5em;
+  text-align: center;
+}
+
+.files-doc-save {
+  min-height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-primary);
+  border-radius: var(--naslo-radius-sm);
+  /* 主动作 = 实色强调底 + 反白文字(规范 §12 控件三态)。这里原先引用
+   * 未定义的 --naslo-color-accent,回退值把保存键渲染成了「边框色底 +
+   * 正文色字」的灰色块,与禁用态无异。 */
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-on-primary);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.files-doc-save:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+  border-color: var(--naslo-color-primary-hover);
+}
+
+.files-doc-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.files-doc-save[hidden] {
+  display: none;
+}
+
+.files-doc-dirty {
+  font-size: var(--naslo-font-size-xs);
+  color: var(--naslo-color-warning, var(--naslo-color-text));
+}
+
+.files-doc-dirty[hidden] {
+  display: none;
+}
+
+.files-doc-status {
+  min-height: 1.2em;
+  font-size: var(--naslo-font-size-xs);
+  color: var(--naslo-color-text-muted, var(--naslo-color-text));
+}
+
+.files-doc-status[data-kind="error"] {
+  color: var(--naslo-color-danger, var(--naslo-color-text));
+  word-break: break-all;
+}
+
+.files-doc-status:empty {
+  min-height: 0;
+}
+
+.files-doc-panelhost:empty {
+  display: none;
+}
+
+.files-doc-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-warning, var(--naslo-color-border));
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-3);
+}
+
+.files-doc-conflict-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  color: var(--naslo-color-text);
+}
+
+.files-doc-conflict-text {
+  margin: 0;
+  font-size: var(--naslo-font-size-sm);
+  color: var(--naslo-color-text);
+}
+
+.files-doc-conflict-btn {
+  align-self: flex-start;
+  min-height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+  cursor: pointer;
+}
+
+.files-doc-conflict-btn.is-strong {
+  border-color: var(--naslo-color-danger, var(--naslo-color-border));
+  color: var(--naslo-color-danger, var(--naslo-color-text));
+}
+
+.files-doc-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  overflow: hidden;
+}
+
+.files-doc-body > .naslo-skeleton {
+  margin: var(--naslo-space-3);
+}
+
+.files-doc-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.files-doc-editor .cm-editor {
+  flex: 1;
+  min-height: 0;
+}
+
+.files-doc-markdown {
+  padding: var(--naslo-space-4);
+  overflow: auto;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-sm);
+  line-height: 1.6;
+}
+
+.files-doc-markdown pre {
+  background: var(--naslo-color-surface-raised, rgba(127, 127, 127, 0.08));
+  border-radius: var(--naslo-radius-sm);
+  padding: var(--naslo-space-2);
+  overflow: auto;
+}
+
+.files-doc-markdown code {
+  font-family: ui-monospace, monospace;
+  font-size: var(--naslo-font-size-xs);
+}
+
+.files-doc-markdown img {
+  max-width: 100%;
+}
+
+.files-doc-markdown table {
+  border-collapse: collapse;
+}
+
+.files-doc-markdown th,
+.files-doc-markdown td {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+}
+
+.files-doc-csvwrap {
+  overflow: auto;
+  padding: var(--naslo-space-2);
+}
+
+.files-doc-note {
+  font-size: var(--naslo-font-size-xs);
+  color: var(--naslo-color-text-muted, var(--naslo-color-text));
+}
+
+.files-doc-csv {
+  border-collapse: collapse;
+  font-size: var(--naslo-font-size-xs);
+  color: var(--naslo-color-text);
+}
+
+.files-doc-csv th,
+.files-doc-csv td {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding: var(--naslo-space-1) var(--naslo-space-2);
+  text-align: left;
+  white-space: nowrap;
+  max-width: 24em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.files-doc-csv thead th {
+  background: var(--naslo-color-surface-raised, rgba(127, 127, 127, 0.08));
+  position: sticky;
+  top: 0;
+}
+
+.files-doc-pdf {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-2);
+  flex: 1;
+  min-height: 0;
+}
+
+.files-doc-pdf-page {
+  max-width: 100%;
+  height: auto;
+  /* 文档页悬浮在预览画布上:用浮层阴影 token(原先引用的
+   * --naslo-shadow-window 未定义,只能吃硬编码 rgba 回退值)。 */
+  box-shadow: var(--naslo-shadow-popover);
+  background: #fff;
+}
+
+.files-doc-docx {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: var(--naslo-space-2);
+  background: var(--naslo-color-surface-raised, rgba(127, 127, 127, 0.06));
+}
+
+.files-doc-xlsx {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.files-doc-xlsx-tabs {
+  display: flex;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-2) var(--naslo-space-2) 0;
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  overflow-x: auto;
+}
+
+.files-doc-xlsx-tab {
+  min-height: calc(var(--naslo-control-height) - var(--naslo-space-2));
+  padding: 0 var(--naslo-space-3);
+  border: var(--naslo-border-width) solid transparent;
+  border-bottom: none;
+  border-radius: var(--naslo-radius-sm) var(--naslo-radius-sm) 0 0;
+  background: transparent;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-xs);
+  cursor: pointer;
+}
+
+.files-doc-xlsx-tab.is-active {
+  border-color: var(--naslo-color-border);
+  background: var(--naslo-color-surface);
+  font-weight: 600;
+}
+
+.files-doc-xlsx-body {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.files-row-file.is-clickable {
+  cursor: pointer;
+}
+
+/* --- pdf search / fullscreen highlights (naslo-kid8) --------------------- */
+
+.files-doc-pdf-frame {
+  position: relative;
+  line-height: 0;
+}
+
+.files-doc-pdf-highlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.files-doc-pdf:fullscreen {
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-3);
+  justify-content: center;
+}
+
+.files-doc-pdf-search {
+  min-height: var(--naslo-control-height);
+  width: 9.5em;
+  padding: 0 var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-xs);
+}
+
+.files-doc-tool.is-active {
+  border-color: var(--naslo-color-primary);
+  color: var(--naslo-color-primary);
+}
+
+/* --- document surface compact breakpoints (naslo-kid8): the doc view
+ * rides the window system's compact mode; the toolbar wraps tighter and
+ * the title takes the free width instead of being clamped for the
+ * desktop sidebar layout. Container query (not viewport): a narrow
+ * doc-preview window on a wide screen needs the same wrap. */
+@container (width <= 840px) {
+  .files-doc-toolbar {
+    gap: var(--naslo-space-1);
+  }
+
+  .files-doc-title {
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 6em;
+  }
+
+  .files-doc-extras {
+    margin-left: 0;
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .files-doc-pdf-search {
+    width: 7em;
+  }
+
+  .files-doc-pdf {
+    padding: var(--naslo-space-1);
+  }
+
+  .files-doc-markdown,
+  .files-doc-csvwrap,
+  .files-doc-docx {
+    padding: var(--naslo-space-2);
+  }
+
+  .files-doc-zoom-label {
+    min-width: 0;
+  }
+}
+
+/* ==========================================================================
+ * 上下文菜单(naslo-9o28c):行级动词的右键直达。包含块是 .files-app
+ * (inline-size 容器的布局收纳),定位由 contextMenu.ts 用 client 坐标
+ * 换算并钳制;这里只管质感——surface 底、popover 阴影、md 圆角,与
+ * dock 菜单/launcher 同一浮层词汇。条目危险度只动文字色(红字),底色
+ * 留给 hover;图标与文字同排,颜色不作唯一载体(危险项另有文案本身)。
+ * ========================================================================== */
+.files-context-menu {
+  position: absolute;
+  z-index: 1000;
+  min-width: 200px;
+  max-width: 320px;
+  padding: var(--naslo-space-1);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  box-shadow: var(--naslo-shadow-popover);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.files-context-item {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text);
+  border: none;
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.files-context-item:hover:not(:disabled),
+.files-context-item:focus-visible {
+  background: var(--naslo-fill-hover);
+}
+
+.files-context-item:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.files-context-item:disabled {
+  opacity: var(--naslo-state-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.files-context-item-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--naslo-color-text-muted);
+}
+
+.files-context-item-danger {
+  color: var(--naslo-color-danger);
+}
+
+.files-context-item-danger .files-context-item-icon {
+  color: var(--naslo-color-danger);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Drag & drop affordances (naslo-w8r0v). Two highlight axes, applied by  */
+/* the filesApp glue while a drag is over a target and removed when the   */
+/* per-element enter/leave counter reaches zero (dragleave child-jitter   */
+/* guard):                                                                */
+/*  - .is-drop-target — a dir row / grid card / breadcrumb level / root   */
+/*    nav entry that will RECEIVE an internal move;                       */
+/*  - .is-drop-surface — the listing surface (list / grid / empty state)  */
+/*    that accepts an external drop for upload.                           */
+/* Both are reinforcement for the cursor; state is never carried by color */
+/* alone (the drop itself is the act).                                    */
+/* ---------------------------------------------------------------------- */
+
+.files-row.is-drop-target,
+.files-grid-card.is-drop-target,
+.files-crumb.is-drop-target,
+.files-location.is-drop-target {
+  background: var(--naslo-fill-selected);
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: -2px;
+}
+
+.files-list.is-drop-surface,
+.files-grid.is-drop-surface,
+.files-empty-state.is-drop-surface,
+.files-status.is-drop-surface {
+  outline: 2px dashed var(--naslo-color-focus-ring);
+  outline-offset: -4px;
+  background: color-mix(in srgb, var(--naslo-fill-hover) 60%, transparent);
+}

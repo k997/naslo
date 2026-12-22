@@ -1,0 +1,7 @@
+# zpool destroy 后成员盘磁盘级 wipefs(leg9,逐字)——只有 GPT/PMBR,
+# 无 zfs_member 词面:zfs 标签在 -part1 分区内层,磁盘级 wipefs 不显示。
+# 成员盘签名判定必须观察到分区层,不能只认磁盘级词面。
+DEVICE                            OFFSET      TYPE UUID LABEL
+scsi-0QEMU_QEMU_HARDDISK_NASDISK1 0x200       gpt       
+scsi-0QEMU_QEMU_HARDDISK_NASDISK1 0x1fffffe00 gpt       
+scsi-0QEMU_QEMU_HARDDISK_NASDISK1 0x1fe       PMBR

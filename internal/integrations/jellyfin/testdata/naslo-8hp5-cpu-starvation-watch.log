@@ -1,0 +1,5 @@
+[19:40:30] watcher start name=naslo-jf-mfe2probe-1-1792410029779610763 throttle=0.01 testlog=/home/kong/workspace/naslo/.wt/naslo-8hp5/.inject-tmp/injected-run-001.log
+[19:44:21] phase marker seen; APPLY docker update --cpus=0.01 naslo-jf-mfe2probe-1-1792410029779610763
+naslo-jf-mfe2probe-1-1792410029779610763
+[19:44:21] throttle verified NanoCpus=10000000
+[19:46:39] watcher end (container exited)

@@ -1,0 +1,816 @@
+/*
+ * Photos App styles (issue naslo-6xx.5.1.1). Tokens only — no raw
+ * colors/spacing/shadows; every value comes from a --naslo-* alias
+ * (styles/tokens.css is the single theme surface). All UI is composed
+ * from these classes + ui/dom.el — zero third-party frontend code, zero
+ * immich-web material (GPL hard line).
+ *
+ * Geometry contracts:
+ *  - .photos-timeline-header height MUST match TIMELINE_HEADER_ROW_PX
+ *    (32px) in apps/photosApp/timelineGrid.ts.
+ *  - .photos-cell size is set inline by the grid (PHOTOS_CELL_PX); the
+ *    class only supplies the visual skin.
+ */
+
+.photos-app {
+  position: relative; /* the asset viewer overlay anchors to this box */
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  height: 100%;
+  min-height: 0;
+  /* 窗口宽度自适应:窄窗口里 tab 条改单行横滚(见下方容器查询),与
+   * Files/Settings/Dashboard 同款的容器查询纪律。 */
+  container-type: inline-size;
+}
+
+/* --- toolbar: view tabs left, verbs right ------------------------------- */
+
+.photos-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+  /* The window body is flush for app surfaces (base.css); the toolbar
+   * owns its inset. */
+  padding: var(--naslo-space-1) var(--naslo-space-3);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+/* A wrap splits at the tab|action boundary: the tabs group wraps inside
+ * itself, the verb cluster rides to the toolbar's far side as one block. */
+.photos-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-1);
+  min-width: 0;
+}
+
+/* --- window-width awareness (container queries) -----------------------------
+ * 9 个视图 tab 全部带图标后,wrap 会在更宽的窗口里就已堆成多行,把
+ * 时间线挤出首屏(naslo-9o28c:横滚阈值从 ≤520px 提到 ≤1000px)。窄容器
+ * 下改单行横滚:所有 tab 保持一次点击可达,tab 条高度恒定一行。
+ * 必须放在基础 .photos-tabs 规则之后——同特异性下后者会覆盖这里的
+ * flex-wrap(实测踩过:查询块在前时 nowrap 被打回 wrap,只剩 overflow
+ * 生效,tab 仍折行)。 */
+@container (width <= 1000px) {
+  .photos-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .photos-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.photos-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  margin-left: auto;
+}
+
+.photos-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  background: transparent;
+  color: var(--naslo-color-text-muted);
+  border: var(--naslo-border-width) solid transparent;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--naslo-motion-tab) var(--naslo-ease-out),
+    color var(--naslo-motion-tab) var(--naslo-ease-out);
+}
+
+.photos-tab:hover {
+  color: var(--naslo-color-text);
+  background: var(--naslo-fill-hover);
+}
+
+/* Active tab: the shared accent selection wash + accent text (naslo-l0be
+ * fills; no ad-hoc color-mix here). */
+.photos-tab-active,
+.photos-tab-active:hover {
+  color: var(--naslo-color-primary);
+  background: var(--naslo-fill-selected);
+}
+
+.photos-tab svg {
+  flex: 0 0 auto;
+}
+
+/* --- buttons -------------------------------------------------------------- */
+
+.photos-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--naslo-space-1);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  padding: 0 var(--naslo-space-3);
+  font-size: var(--naslo-font-size-md);
+  line-height: var(--naslo-control-height);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.photos-button:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}
+
+/* The one filled verb of the toolbar (Upload): accent fill, inverse text. */
+.photos-button-primary {
+  background: var(--naslo-color-primary);
+  color: var(--naslo-color-text-inverse);
+  border-color: var(--naslo-color-primary);
+}
+
+.photos-button-primary:hover:not(:disabled) {
+  background: var(--naslo-color-primary-hover);
+  border-color: var(--naslo-color-primary-hover);
+}
+
+/* Compact icon-only action (the uploads-panel switch). */
+.photos-icon-button {
+  width: var(--naslo-control-height);
+  justify-content: center;
+  padding: 0;
+}
+
+.photos-button-danger {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+}
+
+.photos-button-danger:hover:not(:disabled) {
+  background: var(--naslo-color-danger-bg);
+}
+
+.photos-upload-input {
+  display: none;
+}
+
+/* Keyboard focus stays visible on every interactive surface (the global
+ * base.css ring, restated here with the app's densities: tighter offset
+ * inside the dense grid). */
+.photos-tab:focus-visible,
+.photos-button:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.photos-input:focus-visible,
+.photos-cell:focus-visible,
+.photos-advanced summary:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* --- content chrome -------------------------------------------------------- */
+
+.photos-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-3);
+  min-height: 0;
+}
+
+.photos-content-grow {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+/* A bare action button dropped in the content flow (the trash view's
+ * empty verb) keeps its natural width. */
+.photos-content > .photos-button {
+  align-self: flex-start;
+}
+
+.photos-scope-note {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  border-left: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding-left: var(--naslo-space-2);
+}
+
+/* Empty state: centered art + copy (the filesApp empty-state posture;
+ * the art glyph is aria-hidden decoration beside the copy). */
+.photos-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-6) var(--naslo-space-4);
+  text-align: center;
+}
+
+.photos-empty-art {
+  color: var(--naslo-color-text-muted);
+  opacity: 0.6;
+}
+
+.photos-empty-title {
+  margin: 0;
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+}
+
+/* Inside an empty state the honest-scope note loses its rail and reads as
+ * centered explanation. */
+.photos-empty .photos-scope-note {
+  max-width: 52ch;
+  border-left: none;
+  padding-left: 0;
+}
+
+/* Layered refusal surfaces. The base face carries the verbatim answer;
+ * the nine-state variant (errorStates.ts) keeps it and stacks the
+ * reason + recovery entry beneath. Nested (the timeline's bucket note
+ * wrapping a state box) drops to the neutral card so danger tint reads
+ * exactly once. */
+.photos-refusal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--naslo-space-2);
+  color: var(--naslo-color-text);
+  background: var(--naslo-color-surface);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-inline-start: 3px solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-md);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  font-size: var(--naslo-font-size-md);
+  color: var(--naslo-color-danger);
+  overflow-wrap: anywhere;
+}
+
+/* NOT_FOUND on the timeline = the service is not mounted here at all:
+ * the layered refusal sits inside the centered empty state. */
+.photos-timeline-absent {
+  flex: 1;
+}
+
+.photos-timeline-absent .naslo-refusal {
+  width: min(480px, 100%);
+  text-align: left;
+}
+
+.photos-refusal-code {
+  overflow-wrap: anywhere;
+}
+
+.photos-refusal.photos-capability-unavailable {
+  border-inline-start-color: var(--naslo-color-info);
+  background: color-mix(in srgb, var(--naslo-color-info-bg) 46%, var(--naslo-color-surface));
+  box-shadow: none;
+}
+
+.photos-refusal-reason {
+  color: var(--naslo-color-text);
+  overflow-wrap: anywhere;
+}
+
+.photos-refusal[data-uncertain] {
+  border-left: 3px solid var(--naslo-color-warning);
+  background: var(--naslo-color-warning-bg);
+  color: var(--naslo-color-text);
+}
+
+.photos-refusal .photos-refusal-state {
+  align-self: stretch;
+  background: var(--naslo-color-surface);
+  border-color: var(--naslo-color-border);
+}
+
+.photos-refusal .photos-refusal-state .photos-refusal-code {
+  color: var(--naslo-color-danger);
+}
+
+/* errorBox (ui/refusal.ts) inside photos windows: refusal.css dresses the
+ * mapped layers; the raw verbatim line's .settings-error face lives in
+ * settings.css, which photos windows do not import — the same face,
+ * scoped here. */
+.photos-app .settings-error {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-inline-start: 3px solid var(--naslo-color-danger);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  margin: var(--naslo-space-2) 0;
+  border-radius: var(--naslo-radius-md);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* --- forms ------------------------------------------------------------------ */
+
+.photos-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+/* The product-form face (create/search panels): a surface card with
+ * stacked labeled rows — inputs share the canonical control face. Capped
+ * so a maximized window does not stretch one input across 1300px. */
+.photos-form-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--naslo-space-3);
+  max-width: 560px;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-3);
+}
+
+.photos-form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+}
+
+.photos-form-card .photos-form-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--naslo-space-1);
+}
+
+.photos-form-card .photos-input {
+  width: 100%;
+}
+
+.photos-form-card .photos-button {
+  align-self: flex-start;
+}
+
+.photos-form-label {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+/* Canonical input face (mirrors settings.css .settings-input — visual
+ * parameters only; the shared file stays untouched). */
+.photos-input {
+  box-sizing: border-box;
+  height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border-strong);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface-raised);
+  color: var(--naslo-color-text);
+  font: inherit;
+  font-size: var(--naslo-font-size-md);
+  min-width: 0;
+  transition: border-color var(--naslo-motion-hover) var(--naslo-ease-out),
+    background var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.photos-input:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-color-bg);
+}
+
+select.photos-input {
+  cursor: pointer;
+}
+
+/* --- secondary disclosure (trash restore-by-id) ------------------------------ */
+
+.photos-advanced {
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  align-self: center;
+  width: min(360px, 100%);
+  text-align: left;
+}
+
+.photos-advanced > summary {
+  cursor: pointer;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  user-select: none;
+}
+
+.photos-advanced > summary:hover {
+  color: var(--naslo-color-text);
+}
+
+.photos-advanced[open] > summary {
+  margin-bottom: var(--naslo-space-2);
+}
+
+.photos-advanced-form .photos-input {
+  flex: 1 1 240px;
+}
+
+/* --- flat asset grid (favorites/search/album/people/map cells) --------- */
+
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--naslo-space-1);
+  overflow: auto;
+}
+
+.photos-cell {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-bg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.photos-cell:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.photos-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--naslo-motion-hover) var(--naslo-ease-out);
+}
+
+.photos-cell:hover:not(:disabled) img {
+  transform: scale(1.04);
+}
+
+/* Thumbnail failure (naslo-fbsv ④): the onerror handler flips the cell's
+ * data-thumb-state and this skin marks it — a failed answer (404/401 …)
+ * must never look like the unloaded placeholder. The danger "!" + help
+ * cursor mirror files.css .files-thumb-failed. */
+.photos-cell[data-thumb-state="failed"] {
+  position: relative;
+  border-color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+  cursor: help;
+}
+
+.photos-cell[data-thumb-state="failed"] img {
+  display: none;
+}
+
+.photos-cell[data-thumb-state="failed"]::after {
+  content: "!";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--naslo-color-danger);
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 700;
+}
+
+.photos-album-grid-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+}
+
+/* --- timeline (virtualized; geometry owned by timelineGrid.ts) --------- */
+
+.photos-timeline {
+  flex: 1 1 auto;
+  overflow: auto;
+  min-height: 0;
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+}
+
+.photos-timeline-sizer {
+  width: 100%;
+}
+
+.photos-timeline-header {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+  padding: 0 var(--naslo-space-3);
+  /* 32px MUST match TIMELINE_HEADER_ROW_PX (timelineGrid.ts). */
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  color: var(--naslo-color-text);
+  /* Month band (naslo-zhxj): a light month-header ground over the surface
+   * scroller, bounded by a separator on BOTH edges — border-top closes the
+   * group against the PREVIOUS month's last photo row (two adjacent month
+   * groups otherwise blend into one run of cells), border-bottom separates
+   * the band from its own cells. Global border-box keeps both lines inside
+   * the 32px row height, so the TIMELINE_HEADER_ROW_PX geometry contract
+   * and the grid's inline positioning protocol are untouched. (Sticky is
+   * NOT possible in CSS alone: the grid positions header rows absolutely —
+   * inline style beats any class — so the header scrolls with its
+   * bucket.) */
+  background: var(--naslo-color-bg);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.photos-timeline-bucket {
+  font-variant-numeric: tabular-nums;
+}
+
+.photos-timeline-row {
+  display: flex;
+  gap: var(--naslo-space-1);
+  padding: var(--naslo-space-1) var(--naslo-space-1) 0;
+  box-sizing: border-box;
+  /* Geometry interlock with timelineGrid.ts (naslo-09in): the 4px TOP
+   * padding is the grid's vertical rhythm — rowHeightAt sizes each cell
+   * row at cellPx + TIMELINE_ROW_VPAD_PX (border-box: 4 pad + 160 cell =
+   * 164), so consecutive rows keep a 4px vertical gap equal to the
+   * horizontal gap and cells never overflow into the next row's top.
+   * The horizontal chrome (pad 8px + gap 4px) MUST match
+   * TIMELINE_ROW_PAD_PX / TIMELINE_ROW_GAP_PX — columnsFor subtracts it. */
+}
+
+.photos-timeline-row .photos-cell {
+  flex: 0 0 auto;
+}
+
+/* --- lists (albums/people/memories/map/libraries/uploads) -------------- */
+
+.photos-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  overflow: auto;
+}
+
+.photos-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border-bottom: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding-bottom: var(--naslo-space-2);
+}
+
+.photos-list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--naslo-space-2);
+}
+
+.photos-list-title {
+  color: var(--naslo-color-text);
+  font-size: var(--naslo-font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.photos-list-meta {
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.photos-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  padding: var(--naslo-space-3);
+  background: var(--naslo-color-surface);
+}
+
+.photos-detail-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+  color: var(--naslo-color-text);
+}
+
+/* Section heading inside a detail (album contents / find / members):
+ * one step under the title, no UA default margins. */
+.photos-detail-subtitle {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  font-weight: 600;
+  color: var(--naslo-color-text);
+}
+
+/* --- uploads panel ------------------------------------------------------- */
+
+.photos-uploads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-2);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding-top: var(--naslo-space-2);
+  /* A busy queue must never squeeze the timeline away. */
+  max-height: 40%;
+  overflow: auto;
+}
+
+.photos-upload-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+/* The panel's empty note keeps its art but not the full-window posture. */
+.photos-uploads .photos-empty {
+  flex: initial;
+  padding: var(--naslo-space-2);
+}
+
+/* --- asset viewer (overlay inside the window) ---------------------------- */
+
+.photos-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--naslo-color-bg);
+  border-radius: var(--naslo-radius-md);
+}
+
+/* naslo-g30og: zoomed panning — the stage grabs while scale > 1; the
+ * media opts out of native touch gestures (pointer events own it). */
+.photos-viewer-stage.is-pannable {
+  cursor: grab;
+}
+
+.photos-viewer-stage.is-pannable:active {
+  cursor: grabbing;
+}
+
+.photos-viewer-media {
+  touch-action: none;
+}
+
+.photos-viewer-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.photos-viewer-media {
+  max-width: 100%;
+  max-height: 100%;
+  transform-origin: center center;
+}
+
+.photos-viewer-video {
+  background: var(--naslo-palette-black);
+}
+
+.photos-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-2);
+  padding: var(--naslo-space-2);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+}
+
+.photos-viewer-nav,
+.photos-viewer-zoom,
+.photos-viewer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--naslo-space-1);
+  height: var(--naslo-control-height);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  font-size: var(--naslo-font-size-md);
+  padding: 0 var(--naslo-space-2);
+  cursor: pointer;
+}
+
+.photos-viewer-nav:hover,
+.photos-viewer-zoom:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}
+
+.photos-viewer-nav:focus-visible,
+.photos-viewer-zoom:focus-visible,
+.photos-viewer-close:focus-visible,
+.photos-viewer-restore:focus-visible {
+  outline: 2px solid var(--naslo-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.photos-viewer-close {
+  color: var(--naslo-color-danger);
+  border-color: var(--naslo-color-danger);
+}
+
+.photos-viewer-close:hover {
+  background: var(--naslo-color-danger-bg);
+}
+
+.photos-viewer-error {
+  color: var(--naslo-color-danger);
+  background: var(--naslo-color-danger-bg);
+  border-top: var(--naslo-border-width) solid var(--naslo-color-danger);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  font-size: var(--naslo-font-size-md);
+}
+
+.photos-viewer-details {
+  border-top: var(--naslo-border-width) solid var(--naslo-color-border);
+  padding: var(--naslo-space-2) var(--naslo-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--naslo-space-1);
+  max-height: 40%;
+  overflow: auto;
+}
+
+.photos-viewer-filename {
+  margin: 0;
+  font-size: var(--naslo-font-size-md);
+  color: var(--naslo-color-text);
+  overflow-wrap: anywhere;
+}
+
+.photos-viewer-favorite {
+  margin: 0;
+  color: var(--naslo-color-success);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.photos-viewer-note {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.photos-viewer-loading {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.photos-viewer-row {
+  display: flex;
+  gap: var(--naslo-space-2);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.photos-viewer-row-label {
+  color: var(--naslo-color-text-muted);
+  flex: 0 0 auto;
+}
+
+.photos-viewer-row-value {
+  color: var(--naslo-color-text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.photos-viewer-restore {
+  align-self: flex-start;
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  line-height: var(--naslo-control-height);
+  padding: 0 var(--naslo-space-3);
+  font-size: var(--naslo-font-size-md);
+  cursor: pointer;
+}
+
+.photos-viewer-restore:hover {
+  border-color: var(--naslo-color-border-strong);
+  background: var(--naslo-fill-hover);
+}

@@ -1,0 +1,24 @@
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+
+# Go build artifacts
+/bin/
+*.test
+/nasd
+/nasd-e2e
+/nas-helper
+/nas-recovery
+
+# e2e harness scratch dirs
+.e2e-data/
+/build/
+
+# web 包管理器钉死 npm:pnpm 产物不入库(反复出现的根因=agent 按 e2e 注释与
+# Nexora 审计文档惯性跑 pnpm install,pnpm≥10 自动生成 lockfile+workspace 桩)
+pnpm-lock.yaml
+pnpm-workspace.yaml

@@ -1,0 +1,68 @@
+# 出处:nas-a,2026-10-12。每条=真实命令 + 逐字回显 + 观察到的退出码(均 sudo)。
+# 节点:targetcli 2.1.53,内核 6.12.107+deb13-amd64。
+
+## targetcli 非交互 CLI 词形与错误
+
+# 缺 CLI 路径(注意:iblock 的 CLI 路径词是 /backstores/block,不是 /backstores/iblock)
+$ targetcli /backstores/iblock create naslo-ndrn-b1 /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1
+No such path /backstores/iblock            (exit=1)
+
+# 创建成功词形
+$ targetcli /backstores/block create naslo-ndrn-b1 /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1
+Created block storage object naslo-ndrn-b1 using /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1.   (exit=0)
+
+# 同名 backstore 重复创建
+$ targetcli /backstores/block create naslo-ndrn-b1 /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NASDISK1
+Storage object block/naslo-ndrn-b1 exists  (exit=1)
+
+# 不存在的设备
+$ targetcli /backstores/block create naslo-ndrn-bad /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NOEXIST
+Could not open /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_NOEXIST   (exit=1)
+
+# 同一设备被第二个 backstore 占用(rtslib O_EXCL 预检)
+$ targetcli /backstores/block create naslo-ndrn-b4 /dev/sdb   # sdb 已被 b3 持有
+Cannot configure StorageObject because device /dev/sdb is already in use   (exit=1)
+
+# 同名 LUN(同一 storage object 再映射)
+$ targetcli /iscsi/<iqn>/tpg1/luns create /backstores/block/naslo-ndrn-b1   # 第二次
+lun for storage object block/naslo-ndrn-b1 already exists   (exit=1)
+
+# 同名 ACL 重复创建
+$ targetcli /iscsi/<iqn>/tpg1/acls create iqn.1998-10.org.naslo.test:host1   # 第二次
+This NodeACL already exists in configFS   (exit=1)
+
+# 缺席路径上的动词
+$ targetcli /iscsi/iqn.2026-01.org.naslo.test:ndrn/tpg1/acls delete iqn.1998-10.org.naslo.test:host1   # target 已删
+No such path /iscsi/iqn.2026-01.org.naslo.test:ndrn   (exit=1)
+
+# 已有 0.0.0.0:3260 portal 时再建指定 IP portal(rtslib 词形;kernel mkdir EINVAL 被吞)
+$ targetcli /iscsi/<iqn>/tpg1/portals create 192.168.79.11 3260
+Using default IP port 3260
+Could not create NetworkPortal in configFS   (exit=1)
+
+# targetcli 的 delete 是级联删除(rtslib 便利行为,不是 kernel configfs 语义):
+#   backstores/block delete naslo-ndrn-b1 在 b1 仍被 lun_0 链接时成功:"Deleted storage object naslo-ndrn-b1." (exit=0)
+#   /iscsi delete <iqn> 在 portal+acl+lun 全在时成功:"Deleted Target iqn.2026-01.org.naslo.test:ndrn." (exit=0)
+# helper 必须比 targetcli 更严:仅空 target(portal 摘除后、无 ACL 无 LUN)才允许销毁(nvmet 家族同款)。
+
+## kernel configfs 原生错误词形(helper 直写时实际面对的)
+
+# 被占端口上建 np(sshd 持有 :22)
+$ mkdir /sys/kernel/config/target/iscsi/<iqn>/tpgt_1/np/0.0.0.0:22
+mkdir: cannot create directory '...': Invalid argument        (exit=1,EINVAL)
+
+# 重复 portal
+$ mkdir /sys/kernel/config/target/iscsi/<iqn>/tpgt_1/np/0.0.0.0:3260   # 第二次
+mkdir: cannot create directory '...': File exists             (exit=1,EEXIST)
+
+# 重复 target
+$ mkdir /sys/kernel/config/target/iscsi/iqn.2026-01.org.naslo.test:ndrn2   # 第二次
+mkdir: cannot create directory '...': File exists             (exit=1,EEXIST)
+
+# 非 empty target 目录直接 rmdir(tpgt_1 还在)
+$ rmdir /sys/kernel/config/target/iscsi/<iqn>
+rmdir: failed to remove '...': Directory not empty            (ENOTEMPTY)
+
+# 同一文件挂两个 fileio 对象:control 写 fd_dev_name 成功,enable=1 时 I/O error(kernel 独占打开失败)
+# 空文件/不存在的文件作 fileio backing:enable=1 同样 I/O error(Size: 0)
+# helper 的策略:这两类冲突在动作前用 typed 门拒绝(configfs 同源扫描 + O_EXCL 探测),不依赖 kernel 词形。

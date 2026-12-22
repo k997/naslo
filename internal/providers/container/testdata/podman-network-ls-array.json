@@ -1,0 +1,24 @@
+[
+  {
+    "name": "nas-0123456789abcdef_app",
+    "id": "c1649b9d5d1a3dd0785967084ea3323ab915dc939a64e8409ac574be677f6017",
+    "driver": "bridge",
+    "network_interface": "podman1",
+    "created": "2026-10-07T09:09:10.785899397+08:00",
+    "subnets": [
+      {
+        "subnet": "10.89.0.0/24",
+        "gateway": "10.89.0.1"
+      }
+    ],
+    "ipv6_enabled": false,
+    "internal": false,
+    "dns_enabled": true,
+    "labels": {
+      "com.docker.compose.project": "nas-0123456789abcdef"
+    },
+    "ipam_options": {
+      "driver": "host-local"
+    }
+  }
+]

@@ -1,0 +1,24 @@
+# naslo-d3z.3 VM 实跑 --fail→--remove 时序双形态钉死(2026-10-07,nas-b 真机;
+# 对照 2026-10-06 容器腿 mdadm-effect-fail-remove-add.txt 的 remove-busy 形态)。
+# remove 立即成功(真机无 resync 占用)→ 成员整行消失,降级证据=健康位+State:
+# (F) 只在 faulty 成员仍在阵时出现(容器腿形态),不是降级的必要证据。
+# 逐字来源:tests/vm/build/mdadm-vertical-20261007-171842.log。
+
+## /proc/mdstat(降级,成员已移除;无 (F) 行):
+md0 : active raid1 sda[0]
+      8379392 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+## mdadm --detail(成员已移除形态):State : active, degraded / Active 1 / Failed 0 / Total 1:
+             State : active, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+## --add 回补瞬间:rebuilding spare 形态((S)=spare 位,重建进行中):
+md0 : active raid1 sdc[2](S) sda[0]
+      8379392 blocks super 1.2 [2/1] [U_]

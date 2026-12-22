@@ -1,0 +1,99 @@
+/* Desktop wallpaper controls; artwork stays in semantic wallpaper tokens. */
+.wallpaper-settings {
+  display: grid;
+  gap: var(--naslo-space-3);
+  max-width: 760px;
+}
+
+.wallpaper-settings-title {
+  margin: 0;
+  font-size: var(--naslo-font-size-lg);
+}
+
+.wallpaper-settings-copy,
+.wallpaper-current {
+  margin: 0;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.wallpaper-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--naslo-space-3);
+}
+
+.wallpaper-option {
+  display: grid;
+  gap: var(--naslo-space-2);
+  min-width: 0;
+  padding: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-md);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wallpaper-option:hover:not(:disabled) {
+  border-color: var(--naslo-color-border-strong);
+}
+
+.wallpaper-option.is-selected {
+  border-color: var(--naslo-color-primary);
+  box-shadow: 0 0 0 1px var(--naslo-color-primary);
+}
+
+.wallpaper-swatch {
+  display: block;
+  height: clamp(72px, 14vw, 116px);
+  border-radius: var(--naslo-radius-sm);
+  background-size: cover;
+  background-position: center;
+}
+
+.wallpaper-option[data-wallpaper-swatch="aurora"] .wallpaper-swatch {
+  background-image: var(--naslo-wallpaper);
+}
+
+.wallpaper-option[data-wallpaper-swatch="dusk"] .wallpaper-swatch {
+  background-image: var(--naslo-wallpaper-dusk);
+}
+
+.wallpaper-option[data-wallpaper-swatch="lagoon"] .wallpaper-swatch {
+  background-image: var(--naslo-wallpaper-lagoon);
+}
+
+.wallpaper-option-label {
+  overflow-wrap: anywhere;
+  font-size: var(--naslo-font-size-sm);
+  font-weight: 600;
+}
+
+.wallpaper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--naslo-space-2);
+}
+
+.wallpaper-error {
+  margin: 0;
+  color: var(--naslo-color-danger);
+  font-size: var(--naslo-font-size-sm);
+}
+
+@media (max-width: 520px) {
+  .wallpaper-presets {
+    grid-template-columns: 1fr;
+  }
+
+  .wallpaper-option {
+    grid-template-columns: minmax(96px, 1fr) 1fr;
+    align-items: center;
+  }
+
+  .wallpaper-swatch {
+    height: 64px;
+  }
+}

@@ -1,0 +1,17 @@
+# naslo-d3z.3 VM 实跑 attr 词形漂移钉死记录(2026-10-07,nas-b,Debian 13
+# golden 自带 LVM;与 2026-10-06 Arch 容器 LVM 2.03.43 的 golden 对照)。
+# 结论:attr 词是状态/版本相关位串——产品解析面 Attr 逐字透传不断言;
+# 下游不得对 attr 词形做等值裁决。逐字来源:tests/vm/build/lvm-vertical-20261007-170541.log。
+
+## pv_attr:创建后、入组前 = "---"(Arch golden 的 "a--" 是入组后形态;pvs.json)
+{"pv_name":"/dev/sda", "pv_uuid":"LIUME6-N4lG-mmTe-c2L9-2cqa-UgN4-PHgMg1", "vg_name":"", "pv_size":"8589934592B", "pv_free":"8589934592B", "pv_attr":"---", "pv_fmt":"lvm2", "dev_size":"8589934592B"}
+
+## vg_attr:Debian 渲染 6 位 "wz--n-"(Arch 2.03.43 = 7 位 "wz--n--",vgs.json)
+{"vg_name":"vg0", "vg_uuid":"IU1riN-7KsM-f46z-Xeib-M1xK-k8IS-6EVDqH", "vg_size":"17171480576B", "vg_free":"17171480576B", "lv_count":"0", "pv_count":"2", "vg_attr":"wz--n-"}
+
+## lv_attr:lvcreate 刚激活瞬间带 open 位 "-wi-ao----"(leg3 umount 后/leg4 实证 = "-wi-a-----",lvs.json)
+{"lv_name":"data", "vg_name":"vg0", "lv_uuid":"p17ysu-4Ty3-rgWC-NZVC-fx8m-atBS-B2VVTM", "lv_size":"1073741824B", "lv_attr":"-wi-ao----", "lv_layout":"linear", "segtype":"linear", "lv_path":"/dev/vg0/data", "lv_dm_path":"/dev/mapper/vg0-data"}
+
+## 版本与宿主形态对照(leg3,udev 宿主):聚合 LV 节点身份在册
+## /dev/vg0/data: fstype=ext4 uuid=695a551f-2d87-49ea-bddf-35a35be706c1
+## (容器无 udev 时身份列缺席形态见 doc.go;写后必观察的 fs 身份裁决在 VM 闭环。)

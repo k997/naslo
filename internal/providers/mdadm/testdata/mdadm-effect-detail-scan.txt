@@ -1,0 +1,6 @@
+===== MDADM DETAIL --scan READBACK =====
+
+--- RUN: mdadm --detail --scan
+ARRAY /dev/md0 metadata=1.2 UUID=7eebfe1f:49624e8a:5c71206a:6c6ef764
+RC=0
+

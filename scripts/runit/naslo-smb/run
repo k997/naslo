@@ -1,0 +1,14 @@
+#!/bin/sh
+# naslo-smb runit service. The run script stays in the foreground for runsv.
+# naslo-managed-service: naslo-smb
+#
+# naslo-b26o/x3ko 部署拓扑裁决（独立 systemd 管理域的 runit 同族落点）：
+# smbd 以 root 常驻（标准 Samba 多系统用户权限语义——按连接切换 uid；
+# 裁决不强制固定非 root uid）。受管配置由 Manager 首落盘
+# （/var/lib/naslo-smb/smb.conf）：片段缺席时 run 脚本等待而非退出——
+# runsv 不因「配置还没渲染」进入重启风暴，片段一落盘即 exec 同一进程。
+umask 022
+while [ ! -f /var/lib/naslo-smb/smb.conf ]; do
+	sleep 5
+done
+exec /usr/sbin/smbd --foreground --no-process-group --configfile=/var/lib/naslo-smb/smb.conf -l /var/lib/naslo-smb/log

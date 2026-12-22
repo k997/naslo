@@ -1,0 +1,279 @@
+/*
+ * Design tokens — the single file of CSS custom properties for the naslo
+ * Web shell (issue naslo-53j.1, audit web.md §4: 语义 token + 控制别名
+ * two layers, CSS variables, manual theme via [data-theme]; restyle per
+ * the reference design-system board, bd naslo-62rx).
+ *
+ * Rules:
+ *  - Components consume ONLY the --naslo-* aliases below, never raw
+ *    palette values; future surfaces restyle by editing this file.
+ *  - Themes are switched by data-theme on <html> ("light" | "dark"),
+ *    set exclusively by src/theme.ts. There is deliberately NO
+ *    prefers-color-scheme rule: the user picks, the system never does.
+ *  - Visual direction: Clean / Calm / Dense / Professional
+ *    (architecture.md §11.1) — weak shadows, 1px borders, small radii.
+ *  - Palette (naslo-62rx, reference board 配色系统, verbatim; four values
+ *    re-pinned against the board per naslo-95tl, evidence dt8q):
+ *    Light Background #F7F8FA / Surface #FFFFFF / Secondary #ECEEF2 /
+ *    Border #D7DAE1 / Text #2C313A / Accent #2F6FED;
+ *    Dark Background #14161B / Surface #1D2026 / Raised #2B2F38 /
+ *    Text #E6E9EF / Accent #4F83F2;
+ *    semantic Success #2E7D4F / Warning #9A6700 / Error #D23F3F /
+ *    Info #51749C. Neutral base + a single blue accent + four semantic
+ *    colors used ONLY for status, never decoration (qna/07 §G stands).
+ *  - Type (reference 字体与间距): 标题 22/600, 小标题 16/600,
+ *    正文 14/400, 辅助 13/400; spacing 4/8/12/16/24; radius 12 (window)
+ *    and 6–10 (controls); control heights 32 compact / 36 relaxed.
+ *  - Motion (reference 动效时长): Hover 100ms, Tooltip/Menu 120ms,
+ *    Dialog 160ms, Window Open 180ms, Tab 120ms, Minimize 200ms, on the
+ *    board's single curve cubic-bezier(0.2, 0, 0, 1).
+ */
+
+:root {
+  /* Traffic-light window-control colors. Form comes from the naslo-62rx
+   * design board; semantics follow TRUE macOS (2026-10-10 user ruling,
+   * naslo-7vsj): close=red / min=yellow / max=green. The macOS mapping is
+   * pinned HERE in the token values; classes and DOM order keep the dots
+   * visually left red / middle yellow / right green — visuals unchanged.
+   * (fnOS, the product reference, has no colored lights at all.) Artwork
+   * values, identical in both themes, + the glyph tint revealed inside a
+   * dot on titlebar hover, and the modal scrim (chrome artwork,
+   * theme-independent). Feature CSS consumes these as vars ONLY. */
+  --naslo-traffic-min: #f4bf4f;
+  --naslo-traffic-max: #61c554;
+  --naslo-traffic-close: #ec6a5e;
+  --naslo-traffic-glyph: rgb(0 0 0 / 55%);
+  --naslo-scrim: rgb(20 22 27 / 42%);
+  --naslo-badge-size: 18px;
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* palette */
+  --naslo-palette-white: #ffffff;
+  --naslo-palette-black: #16181d;
+  --naslo-palette-gray-50: #f7f8fa;
+  --naslo-palette-gray-100: #eceef2;
+  --naslo-palette-gray-200: #d7dae1;
+  --naslo-palette-gray-400: #9aa3b2;
+  --naslo-palette-gray-600: #5e657e;
+  --naslo-palette-gray-800: #2c313a;
+  --naslo-palette-blue-500: #2f6fed;
+  --naslo-palette-blue-600: #1c7ce0;
+  --naslo-palette-red-500: #d23f3f;
+  --naslo-palette-red-50: #fdeceb;
+  --naslo-palette-green-500: #2e7d4f;
+  --naslo-palette-green-50: #e9f5ee;
+  --naslo-palette-amber-500: #9a6700;
+  --naslo-palette-amber-50: #faf1d7;
+  --naslo-palette-steel-500: #51749c;
+  --naslo-palette-steel-50: #e9eff6;
+  --naslo-palette-focus: #7aa2f7;
+
+  /* semantic surfaces */
+  --naslo-color-bg: var(--naslo-palette-gray-50);
+  --naslo-color-surface: var(--naslo-palette-white);
+  --naslo-color-surface-raised: var(--naslo-palette-white);
+  --naslo-color-border: var(--naslo-palette-gray-200);
+  --naslo-color-border-strong: var(--naslo-palette-gray-400);
+  /* Desktop materials: translucent plates stay distinct from the artwork
+   * beneath while keeping the reference board's frosted glass language. */
+  --naslo-color-glass-window: rgb(249 250 255 / 94%);
+  --naslo-color-glass-chrome: rgb(244 247 255 / 76%);
+  --naslo-color-glass-dock: rgb(231 237 255 / 74%);
+  --naslo-color-glass-edge: rgb(255 255 255 / 74%);
+  --naslo-shadow-glass-inset: inset 0 1px 0 rgb(255 255 255 / 78%), inset 0 -1px 0 rgb(54 69 112 / 8%);
+
+  /* semantic text */
+  --naslo-color-text: var(--naslo-palette-gray-800);
+  --naslo-color-text-muted: var(--naslo-palette-gray-600);
+  --naslo-color-text-inverse: var(--naslo-palette-white);
+  --naslo-color-on-primary: var(--naslo-palette-white);
+
+  /* semantic actions */
+  --naslo-color-primary: var(--naslo-palette-blue-500);
+  --naslo-color-primary-hover: var(--naslo-palette-blue-600);
+  --naslo-color-danger: var(--naslo-palette-red-500);
+  --naslo-color-danger-bg: var(--naslo-palette-red-50);
+  --naslo-color-success: var(--naslo-palette-green-500);
+  --naslo-color-success-bg: var(--naslo-palette-green-50);
+  --naslo-color-warning: var(--naslo-palette-amber-500);
+  --naslo-color-warning-bg: var(--naslo-palette-amber-50);
+  --naslo-color-info: var(--naslo-palette-steel-500);
+  --naslo-color-info-bg: var(--naslo-palette-steel-50);
+  --naslo-color-focus-ring: var(--naslo-palette-focus);
+
+  /* mono faces (metrics, paths, raw identifiers): platform mono stack so
+   * dashboard numbers and file paths stop hand-rolling font stacks */
+  --naslo-font-family-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  /* interaction fills (naslo-l0be): one neutral hover/pressed wash and one
+   * accent selection wash shared by rows, nav items, tables and lists —
+   * feature CSS previously re-derived these with ad-hoc color-mix calls. */
+  --naslo-fill-hover: color-mix(in srgb, var(--naslo-color-text) 5%, transparent);
+  --naslo-fill-active: color-mix(in srgb, var(--naslo-color-text) 9%, transparent);
+  --naslo-fill-selected: color-mix(in srgb, var(--naslo-color-primary) 13%, transparent);
+
+  /* elevation for floating chrome INSIDE a window (menus, popovers,
+   * panels): lighter than the focused-window shadow, heavier than a card */
+  --naslo-shadow-popover: 0 6px 20px rgb(22 24 29 / 12%), 0 1px 4px rgb(22 24 29 / 8%);
+
+  /* density & geometry (reference 字体与间距: window radius 12, controls
+   * 6–10, control heights 32 compact / 36 relaxed) */
+  --naslo-space-1: 4px;
+  --naslo-space-2: 8px;
+  --naslo-space-3: 12px;
+  --naslo-space-4: 16px;
+  --naslo-space-6: 24px;
+  --naslo-radius-sm: 4px;
+  --naslo-radius-md: 6px;
+  --naslo-radius-lg: 10px;
+  --naslo-radius-xl: 12px;
+  --naslo-radius-pill: 999px;
+  /* 字号阶梯(参考规范 §3):xs 供文档查看器 chrome 的辅助标签(缩放比例/
+   * 脏状态/状态行)与紧凑 chip 使用——files.css 有 8 处引用,缺定义时
+   * 这些标签会静默继承父级字号。 */
+  --naslo-font-size-xs: 12px;
+  --naslo-font-size-sm: 13px;
+  --naslo-font-size-md: 14px;
+  --naslo-font-size-title: 13px;
+  --naslo-font-size-lg: 16px;
+  --naslo-font-size-xl: 22px;
+  --naslo-font-size-metric: 26px;
+  --naslo-line-height: 1.45;
+  --naslo-border-width: 1px;
+  --naslo-shadow-raised: 0 1px 2px rgb(22 24 29 / 8%);
+  --naslo-control-height: 32px;
+  --naslo-control-height-relaxed: 36px;
+  --naslo-state-disabled-opacity: 0.58;
+
+  /* motion (reference 动效时长): one token per interaction class so
+   * surfaces stay coherent; reduced-motion collapses these in base.css */
+  --naslo-motion-hover: 100ms;
+  --naslo-motion-menu: 120ms;
+  --naslo-motion-tab: 120ms;
+  --naslo-motion-dialog: 160ms;
+  --naslo-motion-window: 180ms;
+  --naslo-motion-minimize: 200ms;
+  --naslo-motion-chart: 200ms;
+  --naslo-ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* elevation: the focused window carries the soft spec shadow, an
+   * inactive one a reduced-strength sibling (spec §3 造型) */
+  --naslo-shadow-window-active: 0 12px 32px rgb(22 24 29 / 18%), 0 2px 8px rgb(22 24 29 / 10%);
+  --naslo-shadow-window-inactive: 0 4px 14px rgb(22 24 29 / 8%);
+  --naslo-shadow-dock: 0 8px 28px rgb(22 24 29 / 16%), 0 1px 4px rgb(22 24 29 / 8%);
+
+  /* z-index tiers (naslo-9o28c): the five standing layers of the desktop
+   * shell, consumed by the shell stylesheets instead of scattered
+   * literals. Windows paint an inline z from the wm store
+   * (syncWindowGeometry) inside the window tier's floor; that counter is
+   * capped at Z_WINDOW_CAP (4900) and whole-tier rotated (naslo-y2ho4),
+   * so it can never reach the panel tier — the numbers below stay the
+   * fixed floors of the floating chrome. Values pin today's facts:
+   * launcher/panels 5000, toasts 7000, confirm 8000 (ui/notify.css,
+   * ui/confirm.css precedent). */
+  --naslo-z-window: 0;
+  --naslo-z-chrome: 40;
+  --naslo-z-panel: 5000;
+  --naslo-z-toast: 7000;
+  --naslo-z-modal: 8000;
+
+  /* chrome artwork ON the wallpaper (icon ground shadows, label glow,
+   * translucent hover veil): theme-addressable like the wallpapers —
+   * artwork VALUES here, feature CSS only ever vars. */
+  --naslo-glow-on-wallpaper: 0 1px 3px rgb(11 24 48 / 88%), 0 1px 7px rgb(11 24 48 / 44%);
+  --naslo-veil-hover: rgb(255 255 255 / 55%);
+  --naslo-icon-shadow: drop-shadow(0 4px 10px rgb(22 24 29 / 22%));
+  --naslo-icon-shadow-dock: drop-shadow(0 2px 5px rgb(22 24 29 / 20%));
+
+  /* theme-addressable artwork (§J: a theme descriptor swaps these like
+   * any token — artwork VALUES here, never component colors) */
+  --naslo-font-family-ui: system-ui, -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
+  --naslo-font-family-brand: var(--naslo-font-family-ui);
+  --naslo-wallpaper:
+    linear-gradient(180deg, rgb(18 28 48 / 26%) 0%, rgb(18 28 48 / 5%) 38%, transparent 58%),
+    url("../assets/wallpapers/naslo-lake-morning.png");
+  --naslo-wallpaper-dusk:
+    radial-gradient(900px 700px at 16% 16%, rgb(232 151 117 / 34%), transparent 72%),
+    radial-gradient(1100px 760px at 84% 24%, rgb(157 139 223 / 30%), transparent 72%),
+    linear-gradient(145deg, #f3e3db 0%, #eee4f1 52%, #dce5f5 100%);
+  --naslo-wallpaper-lagoon:
+    radial-gradient(1000px 760px at 22% 24%, rgb(102 190 190 / 30%), transparent 72%),
+    radial-gradient(1000px 720px at 83% 80%, rgb(111 149 220 / 24%), transparent 72%),
+    linear-gradient(145deg, #e3f1ef 0%, #e7edf6 52%, #eff0fa 100%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* palette (dark needs its own ramp; aliases stay name-identical).
+   * Reference Dark row: Background #14161B, Surface #1D2026,
+   * Raised #2B2F38, Text #E6E9EF, Accent #4F83F2. */
+  --naslo-palette-gray-50: #14161b;
+  --naslo-palette-gray-100: #1d2026;
+  --naslo-palette-gray-200: #2b2f38;
+  --naslo-palette-gray-400: #454c59;
+  --naslo-palette-gray-600: #b3bdc9;
+  --naslo-palette-gray-800: #e6e9ef;
+  --naslo-palette-blue-500: #4f83f2;
+  --naslo-palette-blue-600: #6d99f5;
+  --naslo-palette-red-500: #e26565;
+  --naslo-palette-red-50: #3a1d1f;
+  --naslo-palette-green-500: #4fae76;
+  --naslo-palette-green-50: #1c2f24;
+  --naslo-palette-amber-500: #d9b25e;
+  --naslo-palette-amber-50: #2e2712;
+  --naslo-palette-steel-500: #8fa9c9;
+  --naslo-palette-steel-50: #202a36;
+  --naslo-palette-focus: #8ab0ff;
+
+  --naslo-color-bg: var(--naslo-palette-gray-50);
+  --naslo-color-surface: var(--naslo-palette-gray-100);
+  --naslo-color-surface-raised: var(--naslo-palette-gray-200);
+  --naslo-color-border: var(--naslo-palette-gray-200);
+  --naslo-color-border-strong: var(--naslo-palette-gray-400);
+  --naslo-color-glass-window: rgb(25 28 35 / 94%);
+  --naslo-color-glass-chrome: rgb(29 33 43 / 84%);
+  --naslo-color-glass-dock: rgb(27 33 47 / 82%);
+  --naslo-color-glass-edge: rgb(255 255 255 / 20%);
+  --naslo-shadow-glass-inset: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 28%);
+
+  --naslo-color-text: var(--naslo-palette-gray-800);
+  --naslo-color-text-muted: var(--naslo-palette-gray-600);
+  /* Keep the board's brighter dark accent and use a dark foreground on
+   * filled accent controls so normal-sized labels retain AA contrast. */
+  --naslo-color-on-primary: var(--naslo-color-bg);
+
+  --naslo-color-primary: var(--naslo-palette-blue-500);
+  --naslo-color-primary-hover: var(--naslo-palette-blue-600);
+  --naslo-color-danger: var(--naslo-palette-red-500);
+  --naslo-color-danger-bg: var(--naslo-palette-red-50);
+  --naslo-color-success: var(--naslo-palette-green-500);
+  --naslo-color-success-bg: var(--naslo-palette-green-50);
+  --naslo-color-warning: var(--naslo-palette-amber-500);
+  --naslo-color-warning-bg: var(--naslo-palette-amber-50);
+  --naslo-color-info: var(--naslo-palette-steel-500);
+  --naslo-color-info-bg: var(--naslo-palette-steel-50);
+
+  --naslo-shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
+  --naslo-shadow-popover: 0 6px 20px rgb(0 0 0 / 34%), 0 1px 4px rgb(0 0 0 / 24%);
+  --naslo-shadow-window-active: 0 12px 32px rgb(0 0 0 / 45%), 0 2px 8px rgb(0 0 0 / 30%);
+  --naslo-shadow-window-inactive: 0 4px 14px rgb(0 0 0 / 25%);
+  --naslo-shadow-dock: 0 8px 28px rgb(0 0 0 / 40%), 0 1px 4px rgb(0 0 0 / 30%);
+  --naslo-glow-on-wallpaper: 0 1px 3px rgb(0 0 0 / 70%);
+  --naslo-veil-hover: rgb(255 255 255 / 10%);
+  --naslo-icon-shadow: drop-shadow(0 4px 12px rgb(0 0 0 / 55%));
+  --naslo-icon-shadow-dock: drop-shadow(0 2px 6px rgb(0 0 0 / 50%));
+  --naslo-wallpaper:
+    linear-gradient(180deg, rgb(10 16 34 / 48%), rgb(8 14 31 / 38%)),
+    url("../assets/wallpapers/naslo-lake-morning.png");
+  --naslo-wallpaper-dusk:
+    radial-gradient(900px 700px at 16% 16%, rgb(201 111 87 / 20%), transparent 72%),
+    radial-gradient(1100px 760px at 84% 24%, rgb(127 105 191 / 22%), transparent 72%),
+    linear-gradient(145deg, #211b24 0%, #211e2c 52%, #18212e 100%);
+  --naslo-wallpaper-lagoon:
+    radial-gradient(1000px 760px at 22% 24%, rgb(75 157 156 / 20%), transparent 72%),
+    radial-gradient(1000px 720px at 83% 80%, rgb(84 120 190 / 20%), transparent 72%),
+    linear-gradient(145deg, #172326 0%, #1a202c 52%, #1b1d2b 100%);
+}

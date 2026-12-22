@@ -1,0 +1,1 @@
+[{"type":"throw","dst":"192.0.2.0/28","flags":[]},{"type":"unreachable","dst":"192.0.2.0/24","flags":[]},{"type":"blackhole","dst":"192.0.2.1","flags":[]},{"type":"prohibit","dst":"192.0.2.2","flags":[]}]

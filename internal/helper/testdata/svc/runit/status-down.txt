@@ -1,0 +1,1 @@
+down: /var/service/naslo-pin: 0s, normally up; run: log: (pid 697) 6s

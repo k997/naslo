@@ -1,0 +1,79 @@
+# nvmet configfs 树形状:全链在位态(naslo-hk3x)
+
+采集:nas-a,2026-10-12 23:11 +08:00。状态=helper 全链建立后
+(subsystem nqn.2026-01.org.naslo:hk3x-main + nsid 1(/dev/sda 裸盘)+
+ nsid 2(file /var/tmp/naslo-hk3x-files/disk.img)+ 2 个 host allow +
+ port 1(tcp/4420,0.0.0.0))。出处命令:见各段头。
+
+## `sudo find /sys/kernel/config/nvmet -maxdepth 4 | sort`(目录骨架)
+
+/sys/kernel/config/nvmet
+/sys/kernel/config/nvmet/discovery_nqn
+/sys/kernel/config/nvmet/hosts
+/sys/kernel/config/nvmet/hosts/nqn.2026-01.org.naslo:hk3x-host
+/sys/kernel/config/nvmet/hosts/nqn.2026-01.org.naslo:hk3x-host-2
+/sys/kernel/config/nvmet/ports
+/sys/kernel/config/nvmet/ports/1
+/sys/kernel/config/nvmet/ports/1/ana_groups/1
+/sys/kernel/config/nvmet/ports/1/referrals
+/sys/kernel/config/nvmet/ports/1/subsystems
+/sys/kernel/config/nvmet/ports/1/subsystems/nqn.2026-01.org.naslo:hk3x-main
+/sys/kernel/config/nvmet/subsystems
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/allowed_hosts
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/allowed_hosts/nqn.2026-01.org.naslo:hk3x-host
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/allowed_hosts/nqn.2026-01.org.naslo:hk3x-host-2
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/namespaces
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/namespaces/1
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/namespaces/2
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/passthru
+
+(骨架中省略的属性文件:hosts/<nqn>/{dhchap_ctrl_key,dhchap_dhgroup,
+dhchap_hash,dhchap_key};ports/1/{addr_adrfam,addr_traddr,addr_treq,
+addr_trsvcid,addr_trtype,addr_tsas,ana_groups,param_inline_data_size,
+param_max_queue_size,param_pi_enable};subsystems/<nqn>/{attr_allow_any_host,
+attr_cntlid_max,attr_cntlid_min,attr_firmware,attr_ieee_oui,attr_model,
+attr_pi_enable,attr_qid_max,attr_serial,attr_version};namespaces/<n>/
+{ana_grpid,buffered_io,device_nguid,device_path,device_uuid,enable,
+revalidate_size};passthru/{admin_timeout,clear_ids,device_path,enable,
+io_timeout})
+
+## 关键属性值(`sudo cat`,与 helper 写入假设逐项对账)
+
+ports/1/addr_adrfam = ipv4            ← helper 写 "ipv4"
+ports/1/addr_traddr = 0.0.0.0         ← helper 写 0.0.0.0
+ports/1/addr_trsvcid = 4420           ← helper 写 4420(NvmetTCPPort)
+ports/1/addr_trtype = tcp             ← helper 写 "tcp"
+ports/1/addr_treq = not specified     ← 内核缺省噪声,helper 不写不读
+ports/1/addr_tsas = none              ← 同上
+subsystems/<nqn>/attr_allow_any_host = 0   ← helper 显式写 "0"
+namespaces/1/device_path = /dev/sda         ← helper 写裸盘路径
+namespaces/2/device_path = /var/tmp/naslo-hk3x-files/disk.img  ← file 型
+namespaces/{1,2}/enable = 1                 ← helper 最后写 enable=1
+namespaces/{1,2}/device_nguid = 00000000-…  ← 内核分配噪声
+namespaces/1/device_uuid = 67526f80-601c-4be8-819b-95b63a8dbe79
+namespaces/2/device_uuid = e9f21b13-3eaf-4552-b70d-e4502a355677
+subsystems/<nqn>/attr_serial = fce8fcfe767b73d59985   ← 内核生成噪声
+subsystems/<nqn>/attr_version = 1.3
+subsystems/<nqn>/attr_model = Linux
+
+注意:namespaces/<n>/revalidate_size 是 write-only 属性,root `cat` 得
+"Permission denied"——configfs 写只属性对读返回 EACCES。
+
+## `sudo find /sys/kernel/config/nvmet -type l -printf "%p -> %l\n"`
+
+(全部是相对链接!helper verifyConfigfsLink 的相对分支即此词形)
+
+/sys/kernel/config/nvmet/ports/1/subsystems/nqn.2026-01.org.naslo:hk3x-main -> ../../../../nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/allowed_hosts/nqn.2026-01.org.naslo:hk3x-host-2 -> ../../../../nvmet/hosts/nqn.2026-01.org.naslo:hk3x-host-2
+/sys/kernel/config/nvmet/subsystems/nqn.2026-01.org.naslo:hk3x-main/allowed_hosts/nqn.2026-01.org.naslo:hk3x-host -> ../../../../nvmet/hosts/nqn.2026-01.org.naslo:hk3x-host
+
+## kernel 真实监听(`ss -ltnp | grep 4420`;configfs 写完 4 元组即出现)
+
+LISTEN 0      128          0.0.0.0:4420      0.0.0.0:*
+
+## 缺省组语义(清理词形,实测)
+
+- subsystem 的 namespaces/allowed_hosts/passthru 是 configfs default group:
+  对 default group 本身 rmdir → "Operation not permitted"(EPERM);
+  正确清理=对 subsystem 目录本身 rmdir(组随空而消)。

@@ -1,0 +1,8 @@
+=== RUN   TestMfe2CollectionAddDualFaceProbeRealDocker
+=== PAUSE TestMfe2CollectionAddDualFaceProbeRealDocker
+=== CONT  TestMfe2CollectionAddDualFaceProbeRealDocker
+    mfe2_probe_test.go:175: collection create 0: OPERATION_UNCERTAIN: jellyfin accepted member set of collection 23f3e3c530282e1c74dfb2befd11a36a (items c468286511a405f664e56af2cfeccfe0) but the read-back did not settle within 10s
+--- FAIL: TestMfe2CollectionAddDualFaceProbeRealDocker (250.37s)
+FAIL
+FAIL	naslo/internal/integrations/jellyfin	250.397s
+FAIL

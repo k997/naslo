@@ -1,0 +1,14 @@
+#!/bin/sh
+# nas-manager runit service. The run script stays in the foreground for runsv.
+# naslo-managed-service: nas-manager
+# 运行身份（两进程拓扑，架构 §1）：专用账号 naslo-manager（install.sh 创建，
+# 主组 naslo；helper 的 -allow-uid 钉其数字 uid）——chpst -u naslo-manager:
+# naslo 与 systemd 单元 User=naslo-manager Group=naslo 同一事实，主组 naslo
+# 即 helper socket（0750 root:naslo / 0660 root:naslo）的组可达性。
+# 服务令牌：install.sh 铸造的 /etc/naslo/manager-token（0600 root:root，
+# 两进程同值共享；source 注入词形与 contentd run 脚本相同——启动必填，
+# 缺席即 typed 拒，fail-closed）。
+umask 077
+[ -r /etc/naslo/manager-token ] && . /etc/naslo/manager-token
+export NASLO_MANAGER_TOKEN
+exec chpst -u naslo-manager:naslo @NAS_MANAGER_BIN@ serve -addr 127.0.0.1:8092 -core-url http://127.0.0.1:8091 -data-dir /var/lib/naslo-manager

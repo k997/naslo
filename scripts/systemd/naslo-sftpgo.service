@@ -1,0 +1,57 @@
+# naslo-sftpgo.service — naslo 托管 SFTPGo 实例的 systemd 单元（naslo-jlu5m；
+# 六协议裁决的 SFTP/FTP 承载后端，feature-provider-matrix §2/§5/§6）。
+#
+# 字段来源（对齐 sharingwiring_ftpsftp.go 的装配事实与 VM 竖切实测
+# naslo-ipkw7.6.1 的 serve 形态）：
+#   ExecStart   /usr/local/bin/sftpgo serve --config-dir=/var/lib/naslo-manager/sftpgo
+#               --config-file=/var/lib/naslo-manager/sftpgo/sftpgo.json
+#               实例身份 = 配置（§3.2/§5.2）：--config-file 钉 NAS 受管
+#               配置（Manager 渲染，naslo 标记携带实例 UID）；--config-dir
+#               钉数据 provider 目录（users.json 同树）。VM 竖切逐字实测
+#               的 serve 形态（zz_sftp_vm_legs_test.go vmSFTPSupervisor）。
+#   条件        ConditionPathExists：受管配置由 Manager 首落盘（首个
+#               binding + 凭据供给驱动 Apply）。缺席 = 启动跳过（单元
+#               inactive 零 crash loop）——新鲜安装到首个供给之间 SFTP/FTP
+#               诚实缺席（端口无监听者）。与 naslo-smb.service 的
+#               ConditionPathExists 同款裁决。
+#               ConditionFileIsExecutable：sftpgo 二进制缺席（未用
+#               install.sh --with-sftpgo 安装）同样跳过——能力缺席是宿主
+#               事实，不是部署失败。
+#   运行身份    naslo-manager：受管配置与 users dump 是 Manager 渲染产物
+#               （受控目录 0700、文件 0600，属主 = Manager 运行身份
+#               naslo-manager）——最小特权身份保证可读；协议面账号的文件
+#               访问由 SFTPGo 的用户语义落到共享目录挂载点（/srv/spaces，
+#               部署已赋服务用户属主）。与 smbd 的 root 形态不同：SFTPGo
+#               的账号是虚拟用户（memory data provider），无 per-connection
+#               setuid 需求。
+#   Restart     on-failure + RestartSec：首代际落盘前 unit 是 inactive
+#               （ConditionPathExists），不会失败重启；运行期异常退出重启。
+#
+# 硬化基线（与 naslo-smb.service 同族裁剪）：ProtectSystem=full 禁写
+# /usr /boot /etc——sftpgo 的写面只有受控目录内的宿主密钥与数据 provider
+# 状态。不设 PrivateTmp/Protect*：sftpgo 跨共享数据面工作（用户文件读写
+# 在 /srv/spaces），私有 ns 会把数据面隔进不可见的世界（nas-helper
+# naslo-w10 同款教训）。NoNewPrivileges 显式不设：sftpgo 以 naslo-manager
+# 身份运行，无特权 juggling；安全边界在配置属主与受控目录，不在该开关。
+
+[Unit]
+Description=naslo managed SFTPGo instance (SFTP/FTP/FTPS on the NAS-managed config)
+After=network.target nas-manager.service
+ConditionPathExists=/var/lib/naslo-manager/sftpgo/sftpgo.json
+ConditionFileIsExecutable=/usr/local/bin/sftpgo
+
+[Service]
+Type=simple
+User=naslo-manager
+Group=naslo-manager
+ExecStart=/usr/local/bin/sftpgo serve --config-dir=/var/lib/naslo-manager/sftpgo --config-file=/var/lib/naslo-manager/sftpgo/sftpgo.json
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+
+ProtectSystem=full
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

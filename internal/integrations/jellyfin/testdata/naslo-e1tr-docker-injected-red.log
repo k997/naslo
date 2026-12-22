@@ -1,0 +1,11 @@
+=== RUN   TestMfe2CollectionAddDualFaceProbeRealDocker
+    dockerorphans.go:203: docker-orphans: no nas-* compose stacks on host
+    dockerorphans.go:454: docker-orphans: no bare vertical containers in the sweep namespaces on host
+=== PAUSE TestMfe2CollectionAddDualFaceProbeRealDocker
+=== CONT  TestMfe2CollectionAddDualFaceProbeRealDocker
+    mfe2_probe_test.go:113: collection create 0: OPERATION_UNCERTAIN: jellyfin accepted member set of collection 91d6dac77cd2e9c4f4d1969146b5c3d8 (items e831803e2b5017d492e510f5039ec909) but the read-back did not settle within 15s
+--- FAIL: TestMfe2CollectionAddDualFaceProbeRealDocker (248.00s)
+FAIL
+FAIL	naslo/internal/integrations/jellyfin	248.016s
+FAIL
+exit=1

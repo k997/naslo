@@ -1,0 +1,33 @@
+# 持久化语义与 boot 恢复单元事实(naslo-hk3x)
+
+采集:nas-a(Debian 13 trixie,golden=nas-block),2026-10-12 23:19 +08:00。
+
+## nvmet.service 在 trixie 缺席(Probe Detail "requires the upstream nvmet.service
+## to be installed and enabled" 的实机依据)
+
+出处:`systemctl list-unit-files | grep -i nvmet`
+(无输出)grep rc=1 (1 = absent)
+
+→ golden 的 block profile 里没有任何 nvmet boot-restore 单元;configfs 重启
+  失忆是现实,不是假设。helper Probe 的 persistence=snapshot-only 措辞如实。
+
+## 快照缺省路径
+
+- nvmet 0.9-1 自带模块钉死:DEFAULT_SAVE_FILE = '/etc/nvmet/config.json'
+  (nvme.py:33;deb 的 data.tar 同时自带空目录 /etc/nvmet/)
+- helper DefaultNvmetConfigPath = /etc/nvmet/config.json 同值
+- deb 布局里 /etc/nvmet 由包提供;install-tools 自包含安装按同布局补齐
+  (实测:缺它则 helper 在首次 mutation 前 typed 拒绝:
+   DEPENDENCY_BLOCKED: nvmet persistence directory "/etc/nvmet" is unsafe or
+   unavailable: lstat "/etc/nvmet": no such file or directory)
+
+## helper 家族的持久化姿态(与 M18.2 targetcli 家族同构)
+
+1. 每次 mutation = configfs 写 + kernel 读回 + `nvmetcli save <path>` +
+   快照字节/哈希读回(inspect:present/bytes/sha256,不透明字节,不解析 JSON)。
+2. spawnEffect argv 恒为 `save <绝对路径 config.json>`,不取缺省词
+   (路径由部署 flag -nvmet-config-path 固定)。
+3. 快照文件模式 0600(nvme.py fchmod IRUSR|IWUSR),root 属主——helper 的
+   检查要求 private regular file,实测一致。
+4. nvmet.service 缺席 ⇒ "重启存活"当前只能靠 lab 快照复位;产品级 boot
+   恢复链(装/启用 nvmet.service + restore)归 naslo-12pu。

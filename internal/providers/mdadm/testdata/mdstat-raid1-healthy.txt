@@ -1,0 +1,6 @@
+Personalities : [raid1] 
+md1 : active raid1 loop1[1] loop0[0]
+      523264 blocks super 1.2 [2/2] [UU]
+      [=======>.............]  resync = 38.4% (201216/523264) finish=0.0min speed=201216K/sec
+      
+unused devices: <none>

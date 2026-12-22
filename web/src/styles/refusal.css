@@ -1,0 +1,85 @@
+/*
+ * Refusal box styles (naslo-nts). Tokens only — no raw colors/spacing
+ * (design-system rule in tokens.css). The legacy alert line keeps the
+ * .settings-error face defined by the settings stylesheet; this file only
+ * dresses the new mapped layer and the details fold around it.
+ */
+.naslo-refusal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--naslo-space-2);
+  margin: var(--naslo-space-2) 0;
+  padding: var(--naslo-space-3);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-inline-start: 3px solid var(--naslo-color-danger);
+  border-radius: var(--naslo-radius-lg);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text);
+  box-shadow: var(--naslo-shadow-raised);
+  overflow-wrap: anywhere;
+}
+
+.naslo-refusal[data-uncertain="true"] {
+  border-inline-start-color: var(--naslo-color-warning);
+  background: color-mix(in srgb, var(--naslo-color-warning-bg) 52%, var(--naslo-color-surface));
+}
+
+.naslo-refusal-unavailable {
+  border-inline-start-color: var(--naslo-color-info);
+  background: color-mix(in srgb, var(--naslo-color-info-bg) 46%, var(--naslo-color-surface));
+  box-shadow: none;
+}
+
+.naslo-refusal-message {
+  margin: 0 0 var(--naslo-space-1);
+  font-weight: 600;
+}
+
+.naslo-refusal-action {
+  margin: 0 0 var(--naslo-space-1);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.naslo-refusal-raw {
+  /* The user-facing message leads. The exact wire envelope remains in the
+   * collapsed details fold for diagnosis instead of repeating here. */
+  display: none;
+  margin: 0 0 var(--naslo-space-1);
+}
+
+.naslo-refusal-details summary {
+  cursor: pointer;
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+}
+
+.naslo-refusal-details-body {
+  margin-top: var(--naslo-space-1);
+  padding: var(--naslo-space-2);
+  border: var(--naslo-border-width) solid var(--naslo-color-border);
+  border-radius: var(--naslo-radius-sm);
+  background: var(--naslo-color-surface);
+  color: var(--naslo-color-text-muted);
+  font-size: var(--naslo-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.naslo-refusal-detail-line {
+  font-family: inherit;
+}
+
+.naslo-refusal-detail-label {
+  margin-top: var(--naslo-space-1);
+  font-weight: 600;
+}
+
+/* Compact windows (the ≤840px fitted mode, base.css): touch targets in
+ * refusal boxes grow to the relaxed control height — a 28px retry is
+ * below thumb reach (naslo-l0be pad/mobile acceptance). */
+@media (max-width: 840px) {
+  .naslo-refusal-retry {
+    min-height: var(--naslo-control-height-relaxed);
+  }
+}

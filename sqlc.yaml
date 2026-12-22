@@ -1,0 +1,20 @@
+# sqlc 生成配置(naslo-3ny)。工具版本固定在 Makefile 的 SQLC_VERSION
+# (v1.31.1,经 go run github.com/sqlc-dev/sqlc/cmd/sqlc@<版本> 调用,不进
+# go.mod);再生成入口 make gen-sqlc,漂移门 make gen-check。
+#
+# schema 源是迁移注册表的导出目录(internal/sqlite/schema/,由
+# internal/sqlite/schemadump 生成,漂移门 schemadump.TestCommittedSchemaMatchesRegistry
+# 把守)——注册表仍是 schema 唯一事实源,导出目录只是它的机械快照
+# (naslo-3ny 边界①,现有 Go 迁移器不变)。
+version: "2"
+sql:
+  - engine: "sqlite"
+    schema: "internal/sqlite/schema"
+    queries: "internal/sqlite/queries"
+    gen:
+      go:
+        package: "opdb"
+        out: "internal/sqlite/opdb"
+        # 只产出查询实际引用的表模型:首店是 operations,其余 40+ 张表
+        # 的生成模型不进入树,生成面保持最小。
+        omit_unused_structs: true

@@ -1,0 +1,57 @@
+===== MDADM CREATE RAID1 (效应词形: --create <node> --run --metadata 1.2 --level 1 --raid-devices 2 <m1> <m2>) =====
+
+--- RUN: mdadm --create /dev/md0 --run --metadata 1.2 --level 1 --raid-devices 2 /dev/loop0 /dev/loop1
+mdadm: array /dev/md0 started.
+RC=0
+
+--- RUN: cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] 
+md0 : active raid1 loop1[1] loop0[0]
+      523264 blocks super 1.2 [2/2] [UU]
+      [>....................]  resync =  0.0% (1/523264) finish=545.0min speed=0K/sec
+      
+unused devices: <none>
+RC=0
+
+--- RUN: cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid4] [raid5] [raid6] [raid10] 
+md0 : active raid1 loop1[1] loop0[0]
+      523264 blocks super 1.2 [2/2] [UU]
+      [===============>.....]  resync = 76.6% (401792/523264) finish=0.0min speed=200896K/sec
+      
+unused devices: <none>
+RC=0
+
+===== MDADM DETAIL READBACK (收据读回腿: UUID/成员表) =====
+
+--- RUN: mdadm --detail /dev/md0
+/dev/md0:
+           Version : 1.2
+     Creation Time : Wed Oct  7 08:38:45 2026
+        Raid Level : raid1
+        Array Size : 523264 (511.00 MiB 535.82 MB)
+     Used Dev Size : 523264 (511.00 MiB 535.82 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Wed Oct  7 08:38:47 2026
+             State : clean, resyncing 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+     Resync Status : 76% complete
+
+              Name : eef6e7777939:0  (local to host eef6e7777939)
+              UUID : 7eebfe1f:49624e8a:5c71206a:6c6ef764
+            Events : 12
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      active sync   /dev/loop1
+RC=0
+

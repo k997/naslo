@@ -1,0 +1,48 @@
+{
+  "naslo": {
+    "managed": true
+  },
+  "users": [
+    {
+      "id": 1,
+      "username": "alice",
+      "password": "$5$naslonaslo$mxJi5yAkGbdjlTs1zU1p8jzP/ddRp366Crt8E03bf16",
+      "home_dir": "/srv/naslo/shares/media",
+      "permissions": {
+        "/": [
+          "*"
+        ]
+      },
+      "status": 1
+    },
+    {
+      "id": 2,
+      "username": "bob",
+      "public_keys": [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyMaterialForGolden naslo-bob"
+      ],
+      "home_dir": "/srv/naslo/shares/media",
+      "permissions": {
+        "/": [
+          "list",
+          "download"
+        ]
+      },
+      "status": 1
+    },
+    {
+      "id": 3,
+      "username": "carol",
+      "password": "$5$nasloden$SomeHashMaterialForGoldenFixture",
+      "home_dir": "/srv/naslo/shares/media",
+      "permissions": {
+        "/": [
+          "list"
+        ]
+      },
+      "status": 0
+    }
+  ],
+  "folders": [],
+  "groups": []
+}

@@ -1,0 +1,8 @@
+# quota 未设值词面:zfs get -H -p -o value quota tank(leg7 池根,rc=0)
+0
+# quota 写入读回:zfs set quota=67108864 后同命令读回(leg7)
+67108864
+# quota=none 移除读回(leg7)——与未设词面同字
+0
+# EDQUOT 负向 stderr 逐字(leg7,dd 80M 进 64M 配额,载荷必须不可压缩)
+dd: error writing '/srv/nas/leaf0/over.bin': Disk quota exceeded
